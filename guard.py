@@ -1,5 +1,6 @@
 # 올리기 전 안전 검사 — 다른 방이 올린 것을 지우지 않는지 GitHub 최신본과 견준다 (2026-10-20, 인계문서 376번)
 # 쓰는 법:  git fetch origin main  →  python3 guard.py --allow 23:7-9 [--index index.html] [--zip gruance_tools.zip] [--doc 그루앙스_작업인계문서.md]
+#   도구 묶음은 gruance_tools.zip과(있으면) gruance_tools_2.zip을 함께 본다 — 2026-11-29부터 새 도구 폴더는 _2.zip에(인계문서 721번 뒤 선생님 결정)
 #   --allow  이 방이 맡은 칸. 「유형:레벨」을 쉼표로. 레벨은 7-9처럼 범위도 됨. 예) --allow 23:7-9,35:9
 #   --app    앱 코드(두 상수 밖)를 일부러 고친 경우에만 붙인다.
 # 통과하면 「올려도 됩니다」, 아니면 무엇이 걸렸는지 말하고 멈춘다(끝 코드 1).
@@ -64,13 +65,20 @@ def main():
     else: print('② 앱 코드(두 상수 밖): 최신본과 같음')
 
     # 2) 도구 묶음: 최신본 zip에 있던 파일이 하나도 빠지면 안 되고, 공용 문서는 줄이 지워지면 알린다
-    if os.path.exists(o.zip):
-        bz = zipfile.ZipFile(io.BytesIO(git_show('gruance_tools.zip'))); nz = zipfile.ZipFile(o.zip)
+    # 2026-11-29 선생님 결정(인계문서 721번 뒤 · 소식 [349]): 새 도구 폴더는 둘째 묶음 gruance_tools_2.zip에 — 있으면 둘 다 본다
+    for zp in [o.zip] + [z for z in [os.path.join(REPO, 'gruance_tools_2.zip')] if os.path.exists(z) and os.path.abspath(z) != os.path.abspath(o.zip)]:
+      if not os.path.exists(zp): continue
+      try: bzb = git_show(os.path.basename(zp))
+      except subprocess.CalledProcessError: bzb = None  # 최신본에 아직 없는 묶음(처음 만든 판)
+      if True:
+        if os.path.getsize(zp) > 100 * 1024 * 1024: ok = False; print('③ ✗ %s가 %.1fMiB — GitHub 한 파일 한도(100MiB)를 넘어 올리기가 거절됩니다' % (os.path.basename(zp), os.path.getsize(zp) / 1048576))
+        if bzb is None: print('③ %s: 최신본에 없던 새 묶음 — 파일 %d개' % (os.path.basename(zp), len(zipfile.ZipFile(zp).namelist()))); continue
+        bz = zipfile.ZipFile(io.BytesIO(bzb)); nz = zipfile.ZipFile(zp)
         bn, nn = set(bz.namelist()), set(nz.namelist())
         lost = sorted(bn - nn); added = sorted(nn - bn)
         edited = sorted(n for n in bn & nn if bz.read(n) != nz.read(n))
-        if lost: ok = False; print('③ ✗ 도구 묶음에서 최신본에 있던 파일 %d개가 빠짐: %s' % (len(lost), lost[:8]))
-        else: print('③ 도구 묶음: 최신본 파일 모두 있음 · 새 파일 %d개 · 고친 파일 %d개 %s' % (len(added), len(edited), edited[:8]))
+        if lost: ok = False; print('③ ✗ 도구 묶음(%s)에서 최신본에 있던 파일 %d개가 빠짐: %s' % (os.path.basename(zp), len(lost), lost[:8]))
+        else: print('③ 도구 묶음(%s · %.1fMiB): 최신본 파일 모두 있음 · 새 파일 %d개 · 고친 파일 %d개 %s' % (os.path.basename(zp), os.path.getsize(zp) / 1048576, len(added), len(edited), edited[:8]))
         for n in edited:
             if n.endswith(('.md', '.txt')):
                 bl = bz.read(n).decode('utf-8', 'replace').splitlines(); nl = set(nz.read(n).decode('utf-8', 'replace').splitlines())
