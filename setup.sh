@@ -3,6 +3,7 @@
 #   git clone https://github.com/sehyeongjung-web/Gruance-English.git /home/claude/Gruance-English
 #   unzip -o /home/claude/Gruance-English/gruance_tools.zip -d /home/claude/work
 #   [ -f /home/claude/Gruance-English/gruance_tools_2.zip ] && unzip -o /home/claude/Gruance-English/gruance_tools_2.zip -d /home/claude/work   # 둘째 묶음(2026-11-29부터 새 도구 폴더)
+#   ln -sfn /home/claude/Gruance-English /home/claude/gruance-english   # t720 · t722 도구가 이 경로를 씀(722번)
 #   bash /home/claude/work/setup.sh
 set -e
 REPO=/home/claude/Gruance-English
