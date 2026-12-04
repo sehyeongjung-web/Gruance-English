@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1B3A2D">
+<title>그루앙스 기초영문법 — 확인 문제 복습</title>
+<link rel="icon" href="data:,">
+<!--
+  그루앙스 기초영문법 복습 앱 (한 쪽짜리, 바깥 파일·서버 없이 동작)
+  이 파일은 tools/build_app.py 가 tools/review_template.html 과 chNN_questions.json 으로 만듭니다.
+  직접 고치지 말고 템플릿이나 JSON을 고친 뒤 다시 빌드하세요.
+  © 정세형 · 그루앙스 기초영문법
+-->
+<style>
+:root{
+  --brand:#1B3A2D; --brand-2:#24503D; --gold:#C8A84B; --gold-ink:#8A6D1C;
+  --bg:#F5F3EC; --card:#FFFFFF; --ink:#1E221F; --muted:#5B625C; --line:#E0DBCD; --soft:#EEF1EB;
+  --ok:#17703F; --okbg:#E5F3EA; --okline:#7CC39A;
+  --no:#B3261E; --nobg:#FCEBE9; --noline:#E8A39D;
+  --btn:#FFFFFF; --btn-line:#CEC8B8;
+  --c-verb:#1A5BB5; --c-verb-bg:#E6EFFC;
+  --c-core:#B35300; --c-core-bg:#FFEFDD;
+  --c-mod:#6A6F76; --c-mod-bg:#F0F0EE;
+  --c-adj:#1B7A43; --c-adv:#7438AB;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --brand:#1B3A2D; --brand-2:#24503D; --gold:#D4B65C; --gold-ink:#E2C877;
+    --bg:#0D1411; --card:#17211C; --ink:#E8EDE9; --muted:#A5AFA8; --line:#2B3932; --soft:#1E2A24;
+    --ok:#6BD69A; --okbg:#143323; --okline:#2F7A50;
+    --no:#FF8E85; --nobg:#3A1B19; --noline:#8A3B35;
+    --btn:#1C2822; --btn-line:#3A4B42;
+    --c-verb:#8DBBFF; --c-verb-bg:#1A2A43;
+    --c-core:#FFB566; --c-core-bg:#3A2915;
+    --c-mod:#A3AAB2; --c-mod-bg:#232B28;
+    --c-adj:#74D9A0; --c-adv:#CDA6FF;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Segoe UI",Roboto,sans-serif;
+  font-size:18px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;
+  padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:480px;margin:0 auto;min-height:calc(100vh - 64px)}
+button{font:inherit;color:inherit}
+b,strong{font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:16px}
+
+/* 머리 띠 */
+.hero{background:var(--brand);color:#fff;padding:22px 18px 20px;border-bottom:4px solid var(--gold)}
+.hero .brandline{color:var(--gold);font-size:17px;font-weight:700;letter-spacing:.02em;margin:0}
+.hero h1{margin:4px 0 2px;font-size:26px;line-height:1.3}
+.hero p{margin:4px 0 0;color:#DCE6DF;font-size:17px}
+.topbar{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;border-bottom:3px solid var(--gold)}
+.topbar .in{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;min-height:52px}
+.topbar .back{flex:none;min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:17px;cursor:pointer}
+.topbar .back:active{background:rgba(255,255,255,.12)}
+.topbar .ttl{flex:1;min-width:0;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .cnt{flex:none;color:var(--gold);font-weight:700;font-size:17px;padding-right:6px}
+.pbar{height:6px;background:rgba(255,255,255,.18)}
+.pbar i{display:block;height:100%;background:var(--gold);transition:width .25s}
+
+main{padding:16px 14px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+h2{font-size:21px;line-height:1.35;margin:0 0 8px}
+h3{font-size:18px;margin:16px 0 8px}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--btn-line);background:var(--btn);font-size:18px;font-weight:700;cursor:pointer;text-align:center;line-height:1.3}
+.btn:active{transform:translateY(1px)}
+.btn.block{display:flex;width:100%;margin-top:12px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme: dark){.btn.primary{background:var(--gold);border-color:var(--gold);color:#17211C}}
+.btn.ghost{background:transparent}
+.btn.small{min-height:44px;font-size:16px;font-weight:600;padding:8px 12px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.okbtn{border-color:var(--okline);background:var(--okbg);color:var(--ok)}
+.btn.nobtn{border-color:var(--noline);background:var(--nobg);color:var(--no)}
+.row{display:flex;gap:10px;margin-top:12px}
+.row>.btn{flex:1}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* 첫 화면 */
+.stats{display:flex;gap:8px;margin:0 0 4px}
+.stat{flex:1;text-align:center;background:var(--soft);border-radius:12px;padding:8px 4px}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:15px;color:var(--muted)}
+.chlist{list-style:none;margin:0;padding:0}
+.chlist li{margin:0 0 10px}
+.chap{display:flex;align-items:stretch;gap:12px;width:100%;min-height:72px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.chap:active{background:var(--soft)}
+.chno{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--brand);color:#fff;border-radius:10px;font-weight:800;font-size:18px;line-height:1.2}
+.chno small{font-size:14px;font-weight:700;color:var(--gold)}
+.chmain{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.chtitle{font-size:17px;font-weight:700;line-height:1.4}
+.chmeta{font-size:15px;color:var(--muted)}
+.bar{display:block;height:7px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.notice{background:var(--nobg);color:var(--ink);border:1px solid var(--noline);border-radius:12px;padding:10px 12px;font-size:16px;margin:0 0 14px}
+.flash{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:16px;margin:0 0 14px}
+
+/* 문제 카드 */
+.qtags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.tag.t-choice{background:var(--c-verb-bg);color:var(--c-verb)}
+.tag.t-short{background:var(--c-core-bg);color:var(--c-core)}
+.tag.t-mark{background:var(--c-mod-bg);color:var(--c-mod)}
+.tag.t-ch{background:var(--brand);color:#fff}
+.qid{font-size:14px;color:var(--muted);margin-left:auto}
+.streak{font-size:14px;color:var(--gold-ink);font-weight:700}
+.ins{margin:0 0 10px;color:var(--muted);font-size:17px}
+.en{margin:0 0 6px;font-size:20px;line-height:1.55;font-weight:500}
+.whole{margin:0 0 6px;font-size:19px;line-height:1.6}
+.hl{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.bk{white-space:nowrap}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid var(--btn-line);background:var(--btn);font-size:19px;font-weight:600;text-align:left;cursor:pointer;line-height:1.4}
+.choice:active{background:var(--soft)}
+.choice:disabled{cursor:default;opacity:1;color:var(--ink)}
+.choice.is-ans{border-color:var(--okline);background:var(--okbg)}
+.choice.is-wrong{border-color:var(--noline);background:var(--nobg)}
+.choice.is-dim{opacity:.55}
+.cmark{flex:none;font-size:15px;font-weight:800;white-space:nowrap}
+.is-ans .cmark{color:var(--ok)}
+.is-wrong .cmark{color:var(--no)}
+.lab{display:block;font-size:16px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.inp{width:100%;min-height:52px;padding:10px 12px;border-radius:12px;border:2px solid var(--btn-line);background:var(--btn);color:var(--ink);font-size:19px;font-family:inherit}
+.inp:focus{border-color:var(--gold);outline:none}
+.hint{font-size:15px;color:var(--muted);margin:10px 0 0}
+.note{margin-top:14px;padding:12px;border-radius:12px;background:var(--soft);font-size:17px}
+.given{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:18px}
+.k{display:inline-block;font-size:14px;font-weight:800;color:var(--muted);margin-right:4px;letter-spacing:.02em}
+.skip{display:block;margin:12px auto 0;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--muted);font-size:16px;text-decoration:underline;cursor:pointer}
+
+/* 채점 결과 */
+.fb{border-radius:16px;padding:16px;margin:0 0 14px;border:2px solid var(--line);background:var(--card)}
+.fb.ok{border-color:var(--okline);background:var(--okbg)}
+.fb.no{border-color:var(--noline);background:var(--nobg)}
+.fb-title{margin:0 0 10px;font-size:22px;font-weight:800}
+.fb.ok .fb-title{color:var(--ok)}
+.fb.no .fb-title{color:var(--no)}
+.ansbox{background:var(--card);border-radius:12px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line)}
+.ans{font-size:19px;font-weight:600;line-height:1.6}
+.exp{margin:0 0 10px;font-size:17px}
+.formula{margin:0 0 4px;font-size:15px}
+.chip{display:inline-block;font-weight:800;font-size:15px;padding:2px 10px;border-radius:999px;background:var(--brand);color:#fff}
+.self-q{margin:12px 0 0;font-weight:700}
+.sym{display:inline-block;width:1em;height:1em;vertical-align:-.15em;line-height:0;margin:0 .05em}
+.sym svg{width:100%;height:100%;display:block}
+.gpart{display:block}
+.c-adj{color:var(--c-adj);font-weight:700}
+.c-adv{color:var(--c-adv);font-weight:700}
+
+/* 문장 성분 표시(색 약속: 주황 뼈대, 파랑 시계석, 회색 빼도 되는 말) */
+.markans{font-weight:500;line-height:2.1}
+.mk{border-radius:6px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mk-core{color:var(--c-core);background:var(--c-core-bg);font-weight:700}
+.mk-v{color:var(--c-verb);background:var(--c-verb-bg);font-weight:700}
+.mk-m{color:var(--c-mod);background:var(--c-mod-bg)}
+.mk-plain{font-weight:700}
+.mk .lb{font-size:1em;font-weight:800;margin-left:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:15px;color:var(--muted);margin:0 0 10px}
+.legend span.mk{font-size:15px}
+
+/* 결과·오답 */
+.big{font-size:22px;margin:4px 0 8px}
+.wlist{list-style:none;margin:8px 0 0;padding:0}
+.wlist li{padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.wlist li:first-child{border-top:0}
+.wlist .wid{font-weight:800;margin-right:6px}
+.boxrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:0 0 8px;cursor:pointer;text-align:left;font-size:17px}
+.boxrow b{font-size:17px}
+.boxrow .n{flex:none;font-weight:800;color:var(--gold-ink)}
+.howto{margin:0;padding-left:20px;font-size:16px}
+.howto li{margin:4px 0}
+
+footer{max-width:480px;margin:0 auto;padding:18px 14px 26px;text-align:center;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+footer .ver{display:block;font-size:13px;margin-top:4px;opacity:.85}
+.reset{margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app" class="wrap" aria-live="polite"></div>
+<noscript><p style="padding:16px">이 복습 앱은 자바스크립트가 켜져 있어야 동작합니다.</p></noscript>
+<footer><span>ⓒ 정세형 · 그루앙스 기초영문법. 무단 복제 및 배포를 금지합니다.</span><span class="ver" id="ver"></span></footer>
+<script type="application/json" id="qdata">{"meta":{"built":"2026-12-05","total":292,"hash":"8630e5db"},"chapters":[{"key":"ch01","label":"1장","title":"기초: 품사","questions":[{"id":"1-A-1","type":"choice","prompt":"굵은 단어의 품사를 쓰세요. (명사 / 동사 / 형용사 / 부사) She has a [beautiful] voice.","answer":"형용사","explanation":"명사 voice 앞에서 voice를 꾸밈","formula":"공식 ③","choices":["명사","동사","형용사","부사"]},{"id":"1-A-2","type":"choice","prompt":"굵은 단어의 품사를 쓰세요. (명사 / 동사 / 형용사 / 부사) They [work] at a bank.","answer":"동사","explanation":"주인 They 뒤 시계석","formula":"공식 ⑦","choices":["명사","동사","형용사","부사"]},{"id":"1-A-3","type":"choice","prompt":"굵은 단어의 품사를 쓰세요. (명사 / 동사 / 형용사 / 부사) I need some [advice].","answer":"명사","explanation":"need의 대상 자리. -ice는 명사 끝 모양","formula":"공식 ①","choices":["명사","동사","형용사","부사"]},{"id":"1-A-4","type":"choice","prompt":"굵은 단어의 품사를 쓰세요. (명사 / 동사 / 형용사 / 부사) He answered [politely].","answer":"부사","explanation":"동사 answered를 꾸밈. 빼도 문장 성립","formula":"공식 ④","choices":["명사","동사","형용사","부사"]},{"id":"1-A-5","type":"choice","prompt":"굵은 단어의 품사를 쓰세요. (명사 / 동사 / 형용사 / 부사) Her [work] is excellent.","answer":"명사","explanation":"Her 뒤, 주인 자리. 2번과 같은 단어지만 자리가 다름","formula":"공식 ⑦","choices":["명사","동사","형용사","부사"]},{"id":"1-B-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The test was (easy / easily).","answer":"easy","explanation":"was의 뒤에서 주인 The test를 설명 → 형용사","formula":"공식 ③","choices":["easy","easily"]},{"id":"1-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. She finished the test (easy / easily).","answer":"easily","explanation":"동사 finished를 꾸밈 → 부사. 빼도 문장 성립","formula":"공식 ④","choices":["easy","easily"]},{"id":"1-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. It is a (serious / seriously) problem.","answer":"serious","explanation":"명사 problem을 꾸밈 → 형용사","formula":"공식 ③","choices":["serious","seriously"]},{"id":"1-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. He was (serious / seriously) injured.","answer":"seriously","explanation":"injured(다친)를 꾸밈 → 부사. \"심각하게 다쳤다\"","formula":"공식 ④","choices":["serious","seriously"]},{"id":"1-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The soup smells (good / well).","answer":"good","explanation":"smells의 뒤에서 주인 The soup를 설명 → 형용사. \"좋은 냄새가 난다\"","formula":"공식 ③","choices":["good","well"]},{"id":"1-C-11","type":"short","prompt":"문장의 동사에 밑줄을 치세요. 동사가 없으면 ✕ 하고 고쳐 쓰세요. The students in my class study hard.","answer":"study","explanation":"in my class는 전치사구, hard는 부사입니다.","formula":"공식 ②"},{"id":"1-C-12","type":"short","prompt":"문장의 동사에 밑줄을 치세요. 동사가 없으면 ✕ 하고 고쳐 쓰세요. My sister very busy these days.","answer":"✕ → My sister is very busy these days.","explanation":"busy는 형용사라서 시계석에 앉을 수 없습니다.","formula":"공식 ②"},{"id":"1-C-13","type":"short","prompt":"문장의 동사에 밑줄을 치세요. 동사가 없으면 ✕ 하고 고쳐 쓰세요. I called him, but he didn't answer.","answer":"called, didn't answer","explanation":"동사가 두 개이므로 사이에 접속사 but가 있습니다.","formula":"공식 ⑥"},{"id":"1-D-14","type":"mark","prompt":"부사와 전치사구를 괄호로 묶고, 남는 뼈대를 쓰세요. My father usually reads the newspaper in the morning.","answer":"My father (usually) reads the newspaper (in the morning). → My father reads the newspaper.","explanation":"usually는 동사 reads를 꾸미는 부사, in the morning은 전치사 + 명사 묶음(전치사구)입니다. 둘 다 빼도 문장이 성립합니다.","formula":"공식 ④, ⑤"},{"id":"1-D-15","type":"mark","prompt":"부사와 전치사구를 괄호로 묶고, 남는 뼈대를 쓰세요. Many people in this town walk to work every day.","answer":"Many people (in this town) walk (to work) (every day). → Many people walk.","explanation":"every day는 명사처럼 생겼지만 \"매일\"이라는 부사 역할을 합니다.","formula":"공식 ④, ⑤"}]},{"key":"ch02","label":"2장","title":"기초: 문장 성분","questions":[{"id":"2-A-1","type":"choice","prompt":"굵은 부분은 어느 자리인가요? S / V / O / C / M 중에서 쓰세요. [The old man] walks slowly.","answer":"S","explanation":"시계석 walks 바로 앞. 중심 단어는 man","formula":"공식 ④","choices":["S","V","O","C","M"]},{"id":"2-A-2","type":"choice","prompt":"굵은 부분은 어느 자리인가요? S / V / O / C / M 중에서 쓰세요. She looks [tired] today.","answer":"C","explanation":"She = tired ○. looks 뒤의 짝 의자","formula":"공식 ⑥","choices":["S","V","O","C","M"]},{"id":"2-A-3","type":"choice","prompt":"굵은 부분은 어느 자리인가요? S / V / O / C / M 중에서 쓰세요. I bought [a new bike] yesterday.","answer":"O","explanation":"I = a new bike ✕. 산 물건, 받는 자리","formula":"공식 ⑦","choices":["S","V","O","C","M"]},{"id":"2-A-4","type":"choice","prompt":"굵은 부분은 어느 자리인가요? S / V / O / C / M 중에서 쓰세요. We played soccer [after school].","answer":"M","explanation":"전치사 + 명사. 빼도 문장이 섬","formula":"공식 ②","choices":["S","V","O","C","M"]},{"id":"2-A-5","type":"choice","prompt":"굵은 부분은 어느 자리인가요? S / V / O / C / M 중에서 쓰세요. They elected him [captain].","answer":"C","explanation":"him = captain ○. 목적어를 설명하는 보어(목적격보어)","formula":"공식 ⑥","choices":["S","V","O","C","M"]},{"id":"2-A-6","type":"choice","prompt":"굵은 부분은 어느 자리인가요? S / V / O / C / M 중에서 쓰세요. My mom sent [me] a letter.","answer":"O","explanation":"받는 사람. 간접목적어(받침 달린 의자). a letter는 직접목적어","formula":"공식 ⑧","choices":["S","V","O","C","M"]},{"id":"2-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The flowers smell (sweet / sweetly).","answer":"sweet","explanation":"The flowers = sweet. 짝 의자에는 형용사","formula":"공식 ⑥","choices":["sweet","sweetly"]},{"id":"2-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. One of my friends (live / lives) in Canada.","answer":"lives","explanation":"주어는 One. (of my friends)는 보조 의자","formula":"공식 ④","choices":["live","lives"]},{"id":"2-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. We discussed (the plan / about the plan).","answer":"the plan","explanation":"discuss는 받는 자리를 바로 뒤에. about을 넣지 않음","formula":"공식 ⑤","choices":["the plan","about the plan"]},{"id":"2-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The movie made us (sadly / sad).","answer":"sad","explanation":"us = sad. 목적어의 짝 의자에는 형용사","formula":"공식 ⑥","choices":["sadly","sad"]},{"id":"2-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The books on the shelf (is / are) old.","answer":"are","explanation":"주어의 중심은 books(여럿). (on the shelf)는 보조 의자","formula":"공식 ④","choices":["is","are"]},{"id":"2-C-12","type":"choice","prompt":"굵은 부분은 목적어인가요, 보어인가요? '=' 테스트로 가르세요. She became [a nurse].","answer":"보어","explanation":"She = a nurse ○ (그녀가 간호사가 되었다)","formula":"공식 ⑦","choices":["목적어","보어"]},{"id":"2-C-13","type":"choice","prompt":"굵은 부분은 목적어인가요, 보어인가요? '=' 테스트로 가르세요. She called [a nurse].","answer":"목적어","explanation":"She = a nurse ✕ (그녀가 간호사를 불렀다)","formula":"공식 ⑦","choices":["목적어","보어"]},{"id":"2-C-14","type":"choice","prompt":"굵은 부분은 목적어인가요, 보어인가요? '=' 테스트로 가르세요. They found the box [empty].","answer":"보어","explanation":"the box = empty ○ (그 상자가 비어 있다는 것을 알게 되었다). 목적어를 설명하는 보어","formula":"공식 ⑦","choices":["목적어","보어"]},{"id":"2-D-15","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 수식어는 괄호) My little sister often keeps her room very clean.","answer":"[My little sister]S (often) [keeps]V [her room]O [very clean]C.","explanation":"her room = very clean ○. 해석: 내 여동생은 자기 방을 자주 아주 깨끗하게 유지한다.","formula":"공식 ⑥"},{"id":"2-D-16","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 수식어는 괄호) The teacher gave each student a small gift on the last day.","answer":"[The teacher]S [gave]V [each student]O(간접) [a small gift]O(직접) (on the last day).","explanation":"사람 먼저, 물건 나중. 해석: 선생님은 마지막 날 학생 한 명 한 명에게 작은 선물을 주었다.","formula":"공식 ⑧"}]},{"key":"ch03","label":"3장","title":"기본 공식: 5형식, 동사가 줄을 정한다","questions":[{"id":"3-A-1","type":"short","prompt":"다음 문장은 몇 형식인가요? The bus finally arrived at the station.","answer":"1형식","explanation":"The bus (finally) arrived (at the station). 동사 뒤 뼈대 의자 0개. station은 전치사 at 뒤","formula":"공식 ②"},{"id":"3-A-2","type":"short","prompt":"다음 문장은 몇 형식인가요? The leaves turn red in autumn.","answer":"2형식","explanation":"The leaves = red ○. 상태 변화 동사 turn 뒤의 짝 의자","formula":"공식 ③"},{"id":"3-A-3","type":"short","prompt":"다음 문장은 몇 형식인가요? My grandmother told us a funny story.","answer":"4형식","explanation":"told 뒤에 us, a funny story 2개. us = a funny story ✕ → 받침 달린 의자 + 받는 자리","formula":"공식 ⑤"},{"id":"3-A-4","type":"short","prompt":"다음 문장은 몇 형식인가요? The warm weather made the students lazy.","answer":"5형식","explanation":"made 뒤에 the students, lazy 2개. the students = lazy ○ → 받는 자리 + 짝 의자","formula":"공식 ⑥"},{"id":"3-A-5","type":"short","prompt":"다음 문장은 몇 형식인가요? Our team won the game last night.","answer":"3형식","explanation":"Our team = the game ✕ → 받는 자리. last night은 보조 의자","formula":"공식 ④"},{"id":"3-A-6","type":"short","prompt":"다음 문장은 몇 형식인가요? The milk in the fridge went bad.","answer":"2형식","explanation":"The milk = bad ○. go bad 상하다","formula":"공식 ③"},{"id":"3-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The new library looks (beautiful / beautifully).","answer":"beautiful","explanation":"look 뒤는 주인석과 짝인 짝 의자. The new library = beautiful → 형용사","formula":"공식 ③","choices":["beautiful","beautifully"]},{"id":"3-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Our teacher always keeps the classroom (clean / cleanly).","answer":"clean","explanation":"keep + 받는 자리 + 짝 의자(5형식). the classroom = clean → 형용사","formula":"공식 ⑥","choices":["clean","cleanly"]},{"id":"3-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. We reached (the top / at the top) of the hill before noon.","answer":"the top","explanation":"reach는 타동사. 받는 자리를 전치사 없이 바로 받는다","formula":"공식 ⑧","choices":["the top","at the top"]},{"id":"3-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Many students waited (the bus / for the bus) in the rain.","answer":"for the bus","explanation":"wait는 자동사. 명사 앞에 전치사 for가 필요하다","formula":"공식 ⑧","choices":["the bus","for the bus"]},{"id":"3-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The teacher explained (us the rule / the rule to us).","answer":"the rule to us","explanation":"explain은 4형식으로 쓸 수 없는 동사(예외 상자). 3형식으로 쓴다","formula":"공식 ⑤","choices":["us the rule","the rule to us"]},{"id":"3-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The sound of the rain made me (sleepy / sleepily).","answer":"sleepy","explanation":"make + 받는 자리 + 짝 의자(5형식). me = sleepy → 형용사","formula":"공식 ⑥","choices":["sleepy","sleepily"]},{"id":"3-C-13","type":"short","prompt":"3형식으로 바꿔 쓰세요. My uncle sent me a long letter.","answer":"My uncle sent a long letter to me.","explanation":"물건을 받는 자리에 먼저 두고, 사람 앞에는 역할표 to를 단다. send는 give 무리라서 to","formula":"공식 ⑤"},{"id":"3-C-14","type":"short","prompt":"3형식으로 바꿔 쓰세요. My mom bought my sister a new bag.","answer":"My mom bought a new bag for my sister.","explanation":"buy 무리는 사람 앞에 for를 단다","formula":"공식 ⑤"},{"id":"3-C-15","type":"choice","prompt":"「She made us some sandwiches.」에서 made의 뜻은?","answer":"① 만들어 주었다","explanation":"made 뒤에 us, some sandwiches 2개. us = some sandwiches ✕ → 4형식","formula":"공식 ⑦","choices":["① 만들어 주었다","② ~하게 만들었다"]},{"id":"3-C-16","type":"choice","prompt":"「The noise kept me awake all night.」에서 kept의 뜻은?","answer":"② ~한 상태로 있게 했다","explanation":"kept 뒤에 me, awake 2개. me = awake ○ → 5형식. 5형식의 keep은 \"…을 ~한 상태로 유지하다\". 그 소음 때문에 나는 밤새 깨어 있었다","formula":"공식 ⑦","choices":["① 가지고 있었다","② ~한 상태로 있게 했다"]},{"id":"3-C-17","type":"choice","prompt":"「He got very angry about the news.」에서 got의 뜻은?","answer":"② ~하게 되었다","explanation":"got 뒤에 very angry 하나. He = very angry ○ → 2형식. (about the news)는 보조 의자","formula":"공식 ⑦","choices":["① 얻었다","② ~하게 되었다"]},{"id":"3-D-18","type":"mark","prompt":"문장 성분을 표시하고 몇 형식인지 쓰세요. Most people in the village consider him a hero.","answer":"[Most people]S (in the village) [consider]V [him]O [a hero]C. — 5형식","explanation":"him = a hero ○. 그 마을 사람들 대부분은 그를 영웅으로 여긴다","formula":"공식 ⑥"},{"id":"3-D-19","type":"mark","prompt":"문장 성분을 표시하고 몇 형식인지 쓰세요. The old bridge over the river still looks strong.","answer":"[The old bridge]S (over the river) (still) [looks]V [strong]C. — 2형식","explanation":"The old bridge = strong ○. 강 위의 그 오래된 다리는 여전히 튼튼해 보인다","formula":"공식 ③"},{"id":"3-D-20","type":"mark","prompt":"문장 성분을 표시하고 몇 형식인지 쓰세요. A strange thing happened in our classroom yesterday.","answer":"[A strange thing]S [happened]V (in our classroom) (yesterday). — 1형식","explanation":"동사 뒤 뼈대 의자 0개. 어제 우리 교실에서 이상한 일이 일어났다","formula":"공식 ②"},{"id":"3-D-21","type":"mark","prompt":"문장 성분을 표시하고 몇 형식인지 쓰세요. The school nurse gave the sick student some medicine.","answer":"[The school nurse]S [gave]V [the sick student]O(간접) [some medicine]O(직접). — 4형식","explanation":"the sick student = some medicine ✕. 사람 먼저, 물건 나중. 보건 선생님은 아픈 학생에게 약을 주셨다","formula":"공식 ⑤"},{"id":"3-D-22","type":"mark","prompt":"문장 성분을 표시하고 몇 형식인지 쓰세요. The students left the classroom quietly after the exam.","answer":"[The students]S [left]V [the classroom]O (quietly) (after the exam). — 3형식","explanation":"quietly는 부사라서 짝 의자에 앉지 못하고 보조 의자로 간다. 동사 뒤 뼈대 의자 1개, The students = the classroom ✕. 학생들은 시험이 끝난 뒤 조용히 교실을 떠났다","formula":"공식 ⑨"}]},{"key":"ch04","label":"4장","title":"동사의 모양: 시제와 조동사","questions":[{"id":"4-A-1","type":"short","prompt":"굵은 동사 덩어리에서 시계를 찬 단어 하나를 쓰세요. My father [has worked] at this hospital for twenty years.","answer":"has","explanation":"has worked(현재완료). 맨 앞의 has가 시계를 차고, worked는 p.p. 모양","formula":"공식 ③"},{"id":"4-A-2","type":"short","prompt":"굵은 동사 덩어리에서 시계를 찬 단어 하나를 쓰세요. The students [were talking] about the school festival.","answer":"were","explanation":"were talking(과거진행). 주어 The students(여럿)에 맞춘 과거 were","formula":"공식 ③"},{"id":"4-A-3","type":"short","prompt":"굵은 동사 덩어리에서 시계를 찬 단어 하나를 쓰세요. We [will visit] our grandparents next weekend.","answer":"will","explanation":"will visit(미래). visit는 시계를 내려놓은 원형","formula":"공식 ③"},{"id":"4-A-4","type":"short","prompt":"굵은 동사 덩어리에서 시계를 찬 단어 하나를 쓰세요. [Does] your brother [play] any musical instruments?","answer":"Does","explanation":"의문문에서 시계 찬 단어가 주어 앞으로 나감. play는 원형","formula":"공식 ③"},{"id":"4-A-5","type":"short","prompt":"굵은 동사 덩어리에서 시계를 찬 단어 하나를 쓰세요. She [should have taken] the bus.","answer":"should","explanation":"should have taken. have는 원형, taken은 p.p. 모양. 뜻은 '버스를 탔어야 했는데'","formula":"공식 ③"},{"id":"4-B-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I (lost / have lost) my umbrella yesterday.","answer":"lost","explanation":"yesterday는 과거의 한 점. 현재완료와 함께 쓰지 않음","formula":"공식 ⑦","choices":["lost","have lost"]},{"id":"4-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. They (lived / have lived) in this town since 2019.","answer":"have lived","explanation":"since 2019는 '2019년부터 지금까지'. 현재완료","formula":"공식 ⑥","choices":["lived","have lived"]},{"id":"4-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. When (did you finish / have you finished) your report?","answer":"did you finish","explanation":"When ~?은 과거의 한 점을 묻는 질문. 현재완료로 묻지 않음","formula":"공식 ⑦","choices":["did you finish","have you finished"]},{"id":"4-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. If it (rains / will rain) tomorrow, we will stay home.","answer":"rains","explanation":"if 줄 안에서는 미래도 현재 모양","formula":"공식 ⑨","choices":["rains","will rain"]},{"id":"4-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. When I got to the bus stop, the bus (has already left / had already left).","answer":"had already left","explanation":"버스가 떠난 일이 내가 도착한 과거(got)보다 더 먼저. 과거완료. has left는 현재가 기준이라 과거 got과 맞지 않음","formula":"공식 ⑧","choices":["has already left","had already left"]},{"id":"4-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. She can (speak / speaks) three languages.","answer":"speak","explanation":"조동사 can 뒤에는 동사원형","formula":"공식 ⑩","choices":["speak","speaks"]},{"id":"4-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The teacher insisted that every student (wear / wears) a helmet during the bike trip.","answer":"wear","explanation":"insist(~해야 한다고 주장하다) + that + 주어 + (should) 원형. every student가 한 명씩이어도 wears ✕","formula":"공식 ⑫","choices":["wear","wears"]},{"id":"4-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. He looks really tired. He (must / should) have stayed up late last night.","answer":"must","explanation":"지금 피곤해 보이는 것을 근거로 한 확신. must have p.p. = ~했음에 틀림없다. should have stayed up은 '늦게까지 깨어 있었어야 했다'라서 뜻이 맞지 않음","formula":"공식 ⑪","choices":["must","should"]},{"id":"4-B-14","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. My grandfather (used to / would) live in Busan, but now he lives in Seoul.","answer":"used to","explanation":"예전에는 부산에 살았지만 지금은 아니라는 뜻. live(살다)는 상태라서 would를 쓰지 않음","formula":"공식 ⑩","choices":["used to","would"]},{"id":"4-C-15","type":"short","prompt":"틀린 곳을 찾아 바르게 고쳐 쓰세요. I have met her two years ago.","answer":"have met → met","explanation":"two years ago는 과거의 한 점이라 현재완료와 함께 쓰지 않음. I met her two years ago.","formula":"공식 ⑦"},{"id":"4-C-16","type":"short","prompt":"틀린 곳을 찾아 바르게 고쳐 쓰세요. He will can finish the project soon.","answer":"will can finish → will be able to finish","explanation":"조동사는 동사 덩어리 하나에 하나만. He will be able to finish the project soon.","formula":"공식 ⑩"},{"id":"4-C-17","type":"short","prompt":"틀린 곳을 찾아 바르게 고쳐 쓰세요. We will start the meeting when everyone will arrive.","answer":"will arrive → arrives","explanation":"when 줄 안에서는 미래도 현재 모양. everyone은 한 사람씩 가리키므로 -s. We will start the meeting when everyone arrives.","formula":"공식 ⑨"},{"id":"4-C-18","type":"short","prompt":"틀린 곳을 찾아 바르게 고쳐 쓰세요. You should have came to the party earlier.","answer":"came → come","explanation":"have 뒤에는 p.p. 모양. come의 p.p.는 come. You should have come to the party earlier.","formula":"공식 ⑪"},{"id":"4-D-19","type":"choice","prompt":"다음 문장의 뜻으로 알맞은 것을 고르세요. She cannot have said such a thing.","answer":"그녀가 그런 말을 했을 리가 없다.","explanation":"cannot have p.p.는 '~했을 리가 없다'. ①은 must have said, ③은 should have said의 뜻","formula":"공식 ⑪","choices":["그녀가 그런 말을 했음에 틀림없다.","그녀가 그런 말을 했을 리가 없다.","그녀가 그런 말을 했어야 했다."]},{"id":"4-D-20","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 덩어리 V, 목적어 O, 수식어는 괄호) Many students in my class have never visited the science museum downtown.","answer":"[Many students]S (in my class) [have (never) visited]V [the science museum]O (downtown).","explanation":"시계는 맨 앞의 have가 찬다. never는 덩어리 사이에 낀 부사, downtown은 보조 의자. 해석: 우리 반의 많은 학생들은 시내에 있는 과학관에 한 번도 가 본 적이 없다.","formula":"공식 ③"},{"id":"4-D-21","type":"choice","prompt":"빈칸에 알맞은 것을 고르세요. By the time the firefighters arrived, the fire ______ most of the house.","answer":"had destroyed","explanation":"도착한 때(arrived, 과거)가 기준점이고 불이 집을 태운 것은 그보다 더 먼저이므로 과거완료. has destroyed는 지금이 기준, will destroy는 미래라서 맞지 않음","formula":"공식 ⑧","choices":["has destroyed","had destroyed","will destroy"]}]},{"key":"ch05","label":"5장","title":"확장 공식 ①: 전치사 + 명사","questions":[{"id":"5-A-1","type":"short","prompt":"전치사구를 괄호로 묶고, 그 전치사구가 꾸미는 말과 형용사 노릇·부사 노릇을 쓰세요: The girl with short hair is my cousin.","answer":"(with short hair) → girl, 형용사 노릇","explanation":"\"어떤 소녀? 짧은 머리의 소녀.\" 주어 덩어리 안에 있음","formula":"공식 ③"},{"id":"5-A-2","type":"short","prompt":"전치사구를 괄호로 묶고, 그 전치사구가 꾸미는 말과 형용사 노릇·부사 노릇을 쓰세요: We played basketball after school.","answer":"(after school) → played, 부사 노릇","explanation":"\"언제 했나? 방과 후에.\"","formula":"공식 ④"},{"id":"5-A-3","type":"short","prompt":"전치사구를 괄호로 묶고, 그 전치사구가 꾸미는 말과 형용사 노릇·부사 노릇을 쓰세요: The pictures on the wall are beautiful.","answer":"(on the wall) → pictures, 형용사 노릇","explanation":"\"어떤 그림? 벽에 걸린 그림.\" 그래서 동사는 pictures에 맞춘 are","formula":"공식 ③"},{"id":"5-A-4","type":"short","prompt":"전치사구를 괄호로 묶고, 그 전치사구가 꾸미는 말과 형용사 노릇·부사 노릇을 쓰세요: My brother goes to school by bus.","answer":"(to school) (by bus) → 둘 다 goes, 부사 노릇","explanation":"\"어디로? 학교로. 어떻게? 버스로.\"","formula":"공식 ④"},{"id":"5-A-5","type":"short","prompt":"전치사구를 괄호로 묶고, 그 전치사구가 꾸미는 말과 형용사 노릇·부사 노릇을 쓰세요: Students in our club meet in the music room.","answer":"(in our club) → Students, 형용사 노릇 / (in the music room) → meet, 부사 노릇","explanation":"같은 in이라도 앞의 것은 주어를 꾸미고, 뒤의 것은 \"어디서 모이나?\"에 답함","formula":"공식 ③, 공식 ④"},{"id":"5-B-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: We stayed indoors (during / while) the storm.","answer":"during","explanation":"뒤에 명사 the storm. 시계를 가진 동사 없음 → 전치사","formula":"공식 ⑦","choices":["during","while"]},{"id":"5-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: She fell asleep (during / while) she was watching TV.","answer":"while","explanation":"뒤에 주어 she + 동사 was watching → 접속사","formula":"공식 ⑦","choices":["during","while"]},{"id":"5-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: We canceled the game (because / because of) the heavy rain.","answer":"because of","explanation":"the heavy 뒤의 rain은 명사. 시계 없음 → 전치사","formula":"공식 ⑦","choices":["because","because of"]},{"id":"5-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: Many people still use cash (because / because of) it is simple.","answer":"because","explanation":"뒤에 주어 it + 동사 is → 접속사","formula":"공식 ⑦","choices":["because","because of"]},{"id":"5-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: (Despite / Although) the cold weather, the children played outside.","answer":"Despite","explanation":"뒤에 명사 덩어리 the cold weather → 전치사","formula":"공식 ⑦","choices":["Despite","Although"]},{"id":"5-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: (Despite / Although) he was tired, he finished his homework.","answer":"Although","explanation":"뒤에 주어 he + 동사 was → 접속사","formula":"공식 ⑦","choices":["Despite","Although"]},{"id":"5-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: The teacher sat between Minsu and (I / me).","answer":"me","explanation":"전치사 between 뒤. Minsu and me 둘 다 역할표 뒤이므로 목적격","formula":"공식 ②","choices":["I","me"]},{"id":"5-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요: She smiled (despite / in spite) of the pain.","answer":"in spite","explanation":"in spite of는 있지만 despite of는 없음","formula":"공식 ⑦","choices":["despite","in spite"]},{"id":"5-C-14","type":"choice","prompt":"괄호 안에서 알맞은 역할표를 고르세요: The class starts (at / on / in) 9 o'clock.","answer":"at","explanation":"9시는 시각, 한 점 → at","formula":"공식 ⑥","choices":["at","on","in"]},{"id":"5-C-15","type":"choice","prompt":"괄호 안에서 알맞은 역할표를 고르세요: My birthday is (at / on / in) June 10.","answer":"on","explanation":"날짜, 달력의 하루 한 칸 → on","formula":"공식 ⑥","choices":["at","on","in"]},{"id":"5-C-16","type":"choice","prompt":"괄호 안에서 알맞은 역할표를 고르세요: My grandmother has kept a diary (for / during) forty years.","answer":"for","explanation":"forty years는 숫자로 센 길이 → for","formula":"공식 ⑥","choices":["for","during"]},{"id":"5-C-17","type":"choice","prompt":"괄호 안에서 알맞은 역할표를 고르세요: Please return the book (by / until) Friday.","answer":"by","explanation":"책 돌려주기는 한 번 하면 끝나는 일 → by (until이면 금요일까지 계속 돌려준다는 이상한 뜻)","formula":"공식 ⑥","choices":["by","until"]},{"id":"5-C-18","type":"choice","prompt":"괄호 안에서 알맞은 역할표를 고르세요: He sent his grandmother a long letter. → He sent a long letter (to / for) his grandmother.","answer":"to","explanation":"4형식을 3형식으로 바꾼 문장. send는 받는 사람에게 물건이 건너가는 일 → 도착점의 to","formula":"공식 ⑨","choices":["to","for"]},{"id":"5-C-19","type":"choice","prompt":"괄호 안에서 알맞은 역할표를 고르세요: My dad cooked dinner (to / for) us.","answer":"for","explanation":"cook은 혼자서도 하는 일. 우리를 위해 해 준 것 → for","formula":"공식 ⑨","choices":["to","for"]},{"id":"5-D-20","type":"mark","prompt":"전치사구를 괄호로 묶고, 문장 성분(S, V, O, C)을 표시하세요: The students from the school near the river planted trees in the park.","answer":"[The students]S (from the school) (near the river) [planted]V [trees]O (in the park).","explanation":"주어의 중심 단어는 students. school과 river는 전치사 뒤라서 주어가 아님. 해석: 강 근처 학교에서 온 학생들이 공원에 나무를 심었다.","formula":"공식 ⑤"},{"id":"5-D-21","type":"mark","prompt":"전치사구를 괄호로 묶고, 문장 성분(S, V, O, C)을 표시하세요: The price of vegetables at the markets in our town rose sharply this month.","answer":"[The price]S (of vegetables) (at the markets) (in our town) [rose]V (sharply) (this month).","explanation":"주어의 중심 단어는 price. 뒤에 뼈대 의자가 없는 1형식. sharply는 부사, this month는 \"이번 달에\"라는 부사 노릇. 해석: 우리 동네 시장들의 채소 가격이 이번 달에 급격히 올랐다.","formula":"공식 ⑤"},{"id":"5-D-22","type":"mark","prompt":"전치사구를 괄호로 묶고, 문장 성분(S, V, O, C)을 표시하세요: A good relationship with classmates helps students with their schoolwork.","answer":"[A good relationship]S (with classmates) [helps]V [students]O (with their schoolwork).","explanation":"앞의 with classmates는 relationship을 꾸미는 형용사 노릇, 뒤의 with their schoolwork는 students를 꾸미는 말이 아니라 helps를 꾸미는 부사 노릇(무엇에 관해 돕나?). help A with B는 \"A가 B 하는 것을 돕다\"라는 짝으로 익혀 둔다. 해석: 반 친구들과의 좋은 관계는 학생들이 학교 공부를 하는 데 도움이 된다.","formula":"공식 ③, 공식 ④"}]},{"key":"ch06a","label":"6장 (1)","title":"확장 공식 ②: to부정사와 동명사","questions":[{"id":"6a-A-1","type":"choice","prompt":"[ ]로 묶은 덩어리는 어떤 노릇을 하나요? My goal is [to run a marathon next year].","answer":"명사","explanation":"My goal = to run a marathon next year ○. 짝 의자에 앉은 to부정사.","formula":"공식 ④","choices":["명사","형용사","부사"]},{"id":"6a-A-2","type":"choice","prompt":"[ ]로 묶은 덩어리는 어떤 노릇을 하나요? She saved money for a year [to buy a new laptop].","answer":"부사","explanation":"\"새 노트북을 사려고\" — 목적. 빼도 She saved money for a year.가 선다. 그녀는 새 노트북을 사려고 1년 동안 돈을 모았다.","formula":"공식 ⑦","choices":["명사","형용사","부사"]},{"id":"6a-A-3","type":"choice","prompt":"[ ]로 묶은 덩어리는 어떤 노릇을 하나요? There are many books [to read] in this library.","answer":"형용사","explanation":"books 바로 뒤에서 \"읽을 책\"으로 꾸민다.","formula":"공식 ⑥","choices":["명사","형용사","부사"]},{"id":"6a-A-4","type":"choice","prompt":"[ ]로 묶은 덩어리는 어떤 노릇을 하나요? [Learning a musical instrument] takes a lot of patience.","answer":"명사","explanation":"시계석 takes 앞의 주인석에 앉은 동명사 덩어리.","formula":"공식 ⑩","choices":["명사","형용사","부사"]},{"id":"6a-A-5","type":"choice","prompt":"[ ]로 묶은 덩어리는 어떤 노릇을 하나요? I was glad [to see my old friends again].","answer":"부사","explanation":"glad라는 감정의 원인 \"다시 만나서\".","formula":"공식 ⑦","choices":["명사","형용사","부사"]},{"id":"6a-B-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Many students enjoy (to listen / listening) to music after dinner.","answer":"listening","explanation":"enjoy는 사진 옷(-ing)을 받는다. 즐기려면 그 일이 실제로 벌어지고 있어야 한다.","formula":"공식 ⑫","choices":["to listen","listening"]},{"id":"6a-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Our class decided (to plant / planting) trees around the school.","answer":"to plant","explanation":"decide는 아직 하지 않은 일을 정하므로 화살표 옷.","formula":"공식 ⑫","choices":["to plant","planting"]},{"id":"6a-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I'm looking forward to (meet / meeting) my cousins this weekend.","answer":"meeting","explanation":"look forward to의 to는 전치사. 전치사 to 뒤에는 -ing.","formula":"공식 ⑪","choices":["meet","meeting"]},{"id":"6a-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Reading comic books in English (is / are) a fun way to learn new words.","answer":"is","explanation":"동명사 주어는 '읽는 일' 하나 → 단수. books는 식구일 뿐.","formula":"공식 ⑩","choices":["is","are"]},{"id":"6a-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. It was very kind (for / of) you to carry my bag.","answer":"of","explanation":"kind는 성격 형용사. You were kind. ○ → of.","formula":"공식 ⑨","choices":["for","of"]},{"id":"6a-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. My little brother is not (enough tall / tall enough) to ride the roller coaster.","answer":"tall enough","explanation":"enough는 형용사 뒤에 온다. \"롤러코스터를 탈 만큼 키가 크지 않다\".","formula":"공식 ⑧","choices":["enough tall","tall enough"]},{"id":"6a-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Would you mind (to turn / turning) down the music?","answer":"turning","explanation":"mind는 사진 옷(-ing)을 받는다. \"음악 소리를 좀 줄여 주시겠어요?\"","formula":"공식 ⑫","choices":["to turn","turning"]},{"id":"6a-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. My uncle gave up (to eat / eating) fast food for his health.","answer":"eating","explanation":"give up(그만두다)은 하던 일을 그만두는 것이라 사진 옷.","formula":"공식 ⑫","choices":["to eat","eating"]},{"id":"6a-C-14","type":"choice","prompt":"remember visiting의 뜻으로 알맞은 것을 고르세요. I remember visiting this museum when I was a child.","answer":"방문한 것을 기억한다","explanation":"remember + -ing = 머릿속에 실제 장면이 있다(있었던 일). 어릴 때 방문한 장면을 기억한다.","formula":"공식 ⑬","choices":["방문한 것을 기억한다","방문할 것을 기억한다"]},{"id":"6a-C-15","type":"choice","prompt":"forget to bring의 뜻으로 알맞은 것을 고르세요. Don't forget to bring your gym clothes tomorrow.","answer":"가져올 것을 잊지 마라","explanation":"forget + to = 아직 하지 않은 일. 내일 가져올 것을 잊지 마라.","formula":"공식 ⑬","choices":["가져온 것을 잊지 마라","가져올 것을 잊지 마라"]},{"id":"6a-C-16","type":"choice","prompt":"stopped to buy의 뜻으로 알맞은 것을 고르세요. On the way home, he stopped to buy some bread.","answer":"빵을 사려고 멈춰 섰다","explanation":"stop + to의 to buy는 보조 의자(목적). 빵을 사려고 멈춰 섰다.","formula":"공식 ⑦ ⑬","choices":["빵 사는 것을 그만두었다","빵을 사려고 멈춰 섰다"]},{"id":"6a-C-17","type":"choice","prompt":"try drinking의 뜻으로 알맞은 것을 고르세요. If you can't sleep, try drinking a glass of warm milk.","answer":"시험 삼아 마셔 보라","explanation":"try + -ing = 시험 삼아 실제로 해 보다. \"잠이 안 오면 따뜻한 우유를 한 잔 마셔 봐\".","formula":"공식 ⑬","choices":["마시려고 애써 보라","시험 삼아 마셔 보라"]},{"id":"6a-D-18","type":"short","prompt":"가주어 it을 써서 다시 쓰세요. To swim in this river is dangerous.","answer":"It is dangerous to swim in this river.","explanation":"긴 주인 to swim in this river를 뒤로 보내고 주인석에 가주어 it을 앉혔다. 이 강에서 수영하는 것은 위험하다.","formula":"공식 ⑤"},{"id":"6a-D-19","type":"short","prompt":"빈칸에 알맞은 한 단어를 쓰세요. I found ___ hard to finish the report in one day.","answer":"it","explanation":"가목적어 it. 진짜 받는 대상 to finish the report in one day가 뒤로 갔다. 나는 하루 만에 보고서를 끝내는 것이 어렵다는 것을 알게 되었다.","formula":"공식 ⑤"},{"id":"6a-D-20","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 수식어는 괄호) My sister decided to study abroad next year.","answer":"[My sister]S [decided]V [to study abroad next year]O.","explanation":"to study는 abroad와 next year를 식구로 데리고 덩어리째 decided의 받는 자리에 앉았다. 우리 언니(누나)는 내년에 유학 가기로 결심했다.","formula":"공식 ③ ④"}]},{"key":"ch06b","label":"6장 (2)","title":"확장 공식 ②: 분사, 그리고 동사 자리 vs 준동사 자리","questions":[{"id":"6b-A-1","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The police found the (stealing / stolen) bike behind the library.","answer":"stolen","explanation":"자전거는 도둑맞은 쪽(당함) → p.p. 한 낱말이라 명사 앞","formula":"공식 ③","choices":["stealing","stolen"]},{"id":"6b-A-2","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The man (wearing / worn) a blue cap is our new coach.","answer":"wearing","explanation":"남자가 모자를 직접 씀 → -ing. 뒤에 받는 자리 a blue cap도 단서","formula":"공식 ③","choices":["wearing","worn"]},{"id":"6b-A-3","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. English is a language (speaking / spoken) in many countries.","answer":"spoken","explanation":"언어는 사람들에게 말해지는 쪽(당함) → p.p.","formula":"공식 ③","choices":["speaking","spoken"]},{"id":"6b-A-4","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Look at the birds (flying / flown) over the lake.","answer":"flying","explanation":"새들이 직접 낢 → -ing","formula":"공식 ③","choices":["flying","flown"]},{"id":"6b-A-5","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The vegetables (selling / sold) at this market come from nearby farms.","answer":"sold","explanation":"채소는 팔리는 쪽(당함) → p.p. 시계는 come","formula":"공식 ③","choices":["selling","sold"]},{"id":"6b-A-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Students (wanting / wanted) to join the club should talk to Ms. Kim.","answer":"wanting","explanation":"학생들이 가입하기를 직접 원함 → -ing. 뒤에 받는 자리 to join the club","formula":"공식 ③","choices":["wanting","wanted"]},{"id":"6b-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The long speech was really (boring / bored).","answer":"boring","explanation":"연설은 지루함을 일으키는 쪽 → -ing","formula":"공식 ④","choices":["boring","bored"]},{"id":"6b-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Many students felt (boring / bored) during the long speech.","answer":"bored","explanation":"학생들은 지루함을 느끼는 쪽 → p.p.","formula":"공식 ④","choices":["boring","bored"]},{"id":"6b-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The children were (exciting / excited) about the school trip.","answer":"excited","explanation":"아이들은 신나는 감정을 느끼는 쪽 → p.p.","formula":"공식 ④","choices":["exciting","excited"]},{"id":"6b-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. My grandfather is a very (interesting / interested) storyteller.","answer":"interesting","explanation":"할아버지는 사람이지만 남에게 흥미를 일으키는 이야기꾼 → -ing","formula":"공식 ④","choices":["interesting","interested"]},{"id":"6b-C-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. My parents won't let me (go / to go) to the concert alone.","answer":"go","explanation":"사역동사 let + O + 동사원형(옷을 입지 않은 맨 모양)","formula":"공식 ⑥","choices":["go","to go"]},{"id":"6b-C-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The coach told us (drink / to drink) plenty of water.","answer":"to drink","explanation":"tell + O + to + 동사","formula":"공식 ⑤","choices":["drink","to drink"]},{"id":"6b-C-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The teacher made the students (rewrite / to rewrite) their essays.","answer":"rewrite","explanation":"사역동사 make + O + 동사원형(맨 모양)","formula":"공식 ⑥","choices":["rewrite","to rewrite"]},{"id":"6b-C-14","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I heard someone (call / to call) my name in the hallway.","answer":"call","explanation":"지각동사 hear + O + 동사원형(맨 모양, 또는 -ing). to는 쓰지 않음","formula":"공식 ⑦","choices":["call","to call"]},{"id":"6b-C-15","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I had my old laptop (repair / repaired) last week.","answer":"repaired","explanation":"노트북은 수리를 당하는 쪽 → have + O + p.p.","formula":"공식 ⑧","choices":["repair","repaired"]},{"id":"6b-C-16","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. This app helps students (manage / managing) their time better.","answer":"manage","explanation":"예외 상자의 help + O + (to) 동사. -ing는 쓰지 않음","formula":"공식 ⑥","choices":["manage","managing"]},{"id":"6b-C-17","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. She got her brother (help / to help) her with the dishes.","answer":"to help","explanation":"예외 상자의 get. 시키는 뜻이어도 get + O + to + 동사","formula":"공식 ⑤","choices":["help","to help"]},{"id":"6b-D-18","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Many people (visit / visiting) the old palace every spring.","answer":"visit","explanation":"괄호 밖에 시계를 가진 동사가 없음. 시계석이 비었으므로 동사 자리","formula":"공식 ⑨","choices":["visit","visiting"]},{"id":"6b-D-19","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The people (visit / visiting) the old palace every spring often take pictures by the pond.","answer":"visiting","explanation":"시계석은 take가 찼고 줄을 잇는 말이 없음 → 준동사 자리. 사람들이 직접 방문 → -ing","formula":"공식 ⑨, ③","choices":["visit","visiting"]},{"id":"6b-D-20","type":"short","prompt":"괄호 두 개에서 각각 알맞은 것을 고르세요. The letter (writing / written) by the students (make / made) their old teacher cry.","answer":"written, made","explanation":"writing·written은 어느 쪽도 시계를 갖지 못함(write의 과거형은 wrote) → 시계석은 둘째 괄호. 주어 letter가 하나라 make ✕ → made. 편지는 쓰임을 당함 → written. made + O + cry는 사역동사 + 동사원형","formula":"공식 ⑨, ③, ⑥"},{"id":"6b-D-21","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 수식어와 꾸미는 분사 덩어리는 괄호) The boy sitting next to me in class speaks three languages.","answer":"[The boy]S (sitting next to me in class) [speaks]V [three languages]O.","explanation":"시계는 speaks. sitting 덩어리는 boy를 꾸미는 사진 옷(소년이 직접 앉아 있음)","formula":"공식 ②, ⑨"},{"id":"6b-D-22","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 수식어와 꾸미는 분사 덩어리는 괄호) The volunteers asked the children waiting in line to stay calm.","answer":"[The volunteers]S [asked]V [the children]O (waiting in line) [to stay calm]C.","explanation":"시계는 asked. waiting in line은 children을 꾸미는 사진 옷. to stay calm은 받는 자리 the children과 짝인 짝 의자(ask O to V)","formula":"공식 ②, ⑤, ⑨"}]},{"key":"ch07a","label":"7장 (1)","title":"확장 공식 ③: 접속사, 줄과 줄을 잇는 고리","questions":[{"id":"7a-A-1","type":"short","prompt":"시계를 찬 동사가 몇 개인지 쓰고, 줄과 줄 사이의 고리를 모두 쓰세요(보이지 않는 고리는 그 자리를 쓰세요). The bus was late, so we walked to school.","answer":"2개, so","explanation":"시계 was, walked. 등위접속사 so가 대등한 두 줄을 잇는다.","formula":"공식 ①②"},{"id":"7a-A-2","type":"short","prompt":"시계를 찬 동사가 몇 개인지 쓰고, 줄과 줄 사이의 고리를 모두 쓰세요(보이지 않는 고리는 그 자리를 쓰세요). I believe that music can reduce stress.","answer":"2개, that","explanation":"시계 believe, can reduce(덩어리 하나). that절이 believe의 받는 자리에 앉았다.","formula":"공식 ①⑥"},{"id":"7a-A-3","type":"short","prompt":"시계를 찬 동사가 몇 개인지 쓰고, 줄과 줄 사이의 고리를 모두 쓰세요(보이지 않는 고리는 그 자리를 쓰세요). When the rain stopped, the children ran outside to play.","answer":"2개, When","explanation":"시계 stopped, ran. to play는 화살표 옷이라 세지 않는다.","formula":"공식 ①④"},{"id":"7a-A-4","type":"short","prompt":"시계를 찬 동사가 몇 개인지 쓰고, 줄과 줄 사이의 고리를 모두 쓰세요(보이지 않는 고리는 그 자리를 쓰세요). She thinks her brother is too young to drive.","answer":"2개, 숨은 that (thinks 바로 뒤)","explanation":"시계 thinks, is. 보이는 고리가 없어 모자라므로 thinks 뒤에 that이 숨었다. to drive는 세지 않는다.","formula":"공식 ①⑦"},{"id":"7a-A-5","type":"short","prompt":"시계를 찬 동사가 몇 개인지 쓰고, 줄과 줄 사이의 고리를 모두 쓰세요(보이지 않는 고리는 그 자리를 쓰세요). Although he studied hard, he failed the test because he was sick that day.","answer":"3개, Although, because","explanation":"시계 studied, failed, was. 고리 수 = 3 − 1 = 2. that day의 that은 「그」라는 뜻으로 day를 꾸미는 낱말이라 고리가 아니다.","formula":"공식 ①④"},{"id":"7a-B-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I don't know where (does she live / she lives).","answer":"she lives","explanation":"간접의문문은 의문사 + 주어 + 동사 순서.","formula":"공식 ⑨","choices":["does she live","she lives"]},{"id":"7a-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (Whether / If) the plan will work is still unclear.","answer":"Whether","explanation":"주인석에 앉은 「~인지」절에는 if를 쓰지 않는다.","formula":"공식 ⑧","choices":["Whether","If"]},{"id":"7a-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. That students need more sleep (is / are) clear to most doctors.","answer":"is","explanation":"That절이 통째로 주인석에 앉았다. 명사절 주어는 단수.","formula":"공식 ⑥","choices":["is","are"]},{"id":"7a-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Can you tell me what time (the store opens / does the store open)?","answer":"the store opens","explanation":"큰 줄이 물음이어도 안에 앉은 줄은 주어 + 동사 순서.","formula":"공식 ⑨","choices":["the store opens","does the store open"]},{"id":"7a-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Hurry up! You will be late for school (unless / if) you leave now.","answer":"unless","explanation":"서두르라고 했으므로 「지금 떠나지 않으면 학교에 늦는다」가 맞다. if면 「지금 떠나면 늦는다」가 되어 앞의 Hurry up!과 어긋난다.","formula":"공식 ④","choices":["unless","if"]},{"id":"7a-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (Although / Because) it was raining heavily, the game continued.","answer":"Although","explanation":"비가 많이 왔는데도 경기가 계속됐다. 예상과 반대이므로 양보.","formula":"공식 ④","choices":["Although","Because"]},{"id":"7a-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Because it was very cold, (so we stayed inside / we stayed inside).","answer":"we stayed inside","explanation":"시계 2개에 고리는 1개. Because와 so를 함께 쓰면 고리가 2개가 된다.","formula":"공식 ①④","choices":["so we stayed inside","we stayed inside"]},{"id":"7a-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I asked my teacher (if / that) I could leave early.","answer":"if","explanation":"「일찍 가도 되는지」를 물었다. 물음을 받는 자리에 앉힐 때 「~인지」는 if(whether).","formula":"공식 ⑧","choices":["if","that"]},{"id":"7a-C-14","type":"choice","prompt":"굵은 고리의 뜻을 고르세요. **Since** it was a holiday, the streets were empty.","answer":"~ 때문에","explanation":"휴일이라서 거리가 비었다. 앞 줄이 이유이고 주절이 현재완료가 아니다.","formula":"공식 ⑤","choices":["~할 때","~ 때문에","~ 이후로","~함에 따라","~하는 동안","~인 반면에"]},{"id":"7a-C-15","type":"choice","prompt":"굵은 고리의 뜻을 고르세요. My grandmother has lived in this town **since** she was born.","answer":"~ 이후로","explanation":"주절이 현재완료(has lived). 태어난 이후로 쭉 살았다.","formula":"공식 ⑤","choices":["~할 때","~ 때문에","~ 이후로","~함에 따라","~하는 동안","~인 반면에"]},{"id":"7a-C-16","type":"choice","prompt":"굵은 고리의 뜻을 고르세요. **As** the population grew, the city needed more and more schools.","answer":"~함에 따라","explanation":"grew(변화)와 more and more(점점 더 많은)가 함께 쓰였다. 인구가 늘어남에 따라 학교가 점점 더 많이 필요해졌다.","formula":"공식 ⑤","choices":["~할 때","~ 때문에","~ 이후로","~함에 따라","~하는 동안","~인 반면에"]},{"id":"7a-C-17","type":"choice","prompt":"굵은 고리의 뜻을 고르세요. **While** my sister loves horror movies, I can't stand them.","answer":"~인 반면에","explanation":"언니는 공포 영화를 좋아하고 나는 못 견딘다. 두 줄이 대조된다.","formula":"공식 ⑤","choices":["~할 때","~ 때문에","~ 이후로","~함에 따라","~하는 동안","~인 반면에"]},{"id":"7a-D-18","type":"mark","prompt":"명사절을 [ ]로 묶고, 어느 의자에 앉았는지 쓰세요. — The good news is that the library will open on weekends.","answer":"The good news is [that the library will open on weekends]. — 짝 의자(보어)","explanation":"The good news = 「도서관이 주말에 문을 연다는 것」이 성립한다.","formula":"공식 ⑥"},{"id":"7a-D-19","type":"mark","prompt":"가주어 It이 대신하는 진짜 주인(진주어)을 [ ]로 묶으세요. — It is surprising that so many teenagers skip breakfast.","answer":"It is surprising [that so many teenagers skip breakfast].","explanation":"It은 자리만 지키는 가주어, that절이 진주어.","formula":"공식 ⑥"},{"id":"7a-D-20","type":"short","prompt":"두 문장을 한 문장으로 이으세요. — Where did he go? + Nobody knows.","answer":"Nobody knows where he went.","explanation":"물음의 did가 사라지고 시계가 went로 돌아온다. 의문사 + 주어 + 동사.","formula":"공식 ⑨"},{"id":"7a-D-21","type":"short","prompt":"두 문장을 한 문장으로 이으세요. — Is the store open on Sundays? + I want to know.","answer":"I want to know whether(if) the store is open on Sundays.","explanation":"예·아니요 물음은 whether나 if를 고리로. 순서는 주어 + 동사(the store is). 이 줄은 know의 받는 자리에 앉았다.","formula":"공식 ⑧"},{"id":"7a-D-22","type":"short","prompt":"굵은 that절은 어느 명사의 내용을 풀어 주나요? 그리고 주절의 시계석에 앉은 동사를 쓰세요. — The news **that our team won the final** made everyone happy.","answer":"news, made","explanation":"the news = 「우리 팀이 결승에서 이겼다」(동격). won은 that절 안의 시계이고 주절의 시계석은 made.","formula":"공식 ⑩"}]},{"key":"ch07b","label":"7장 (2)","title":"확장 공식 ③: 관계사, 명사 뒤에 붙는 작은 줄","questions":[{"id":"7b-A-1","type":"choice","prompt":"작은 줄(관계사절) 안에서 비어 있는 의자는 어디인가요? The man who repaired our roof was very friendly.","answer":"주인석","explanation":"who를 가리면 repaired our roof. repaired 앞의 주인석이 비어 있다. 주격 관계대명사.","formula":"공식 ③","choices":["주인석","받는 자리","전치사 뒤","없음"]},{"id":"7b-A-2","type":"choice","prompt":"작은 줄(관계사절) 안에서 비어 있는 의자는 어디인가요? The cake that my brother baked tasted great.","answer":"받는 자리","explanation":"that을 가리면 my brother baked. baked 뒤의 받는 자리가 비어 있다. 목적격 관계대명사(생략 가능).","formula":"공식 ④","choices":["주인석","받는 자리","전치사 뒤","없음"]},{"id":"7b-A-3","type":"choice","prompt":"작은 줄(관계사절) 안에서 비어 있는 의자는 어디인가요? I know a girl whose brother plays in a band.","answer":"없음","explanation":"whose brother가 한 덩어리로 주인석에 앉는다. her brother plays in a band로 되돌리면 완전한 줄. 소유격 관계대명사.","formula":"공식 ⑤","choices":["주인석","받는 자리","전치사 뒤","없음"]},{"id":"7b-A-4","type":"choice","prompt":"작은 줄(관계사절) 안에서 비어 있는 의자는 어디인가요? The library where I study on weekends opens at nine.","answer":"없음","explanation":"where는 보조 의자(in the library)를 대신한 관계부사. I study on weekends는 빈 의자 없는 완전한 줄.","formula":"공식 ⑧","choices":["주인석","받는 자리","전치사 뒤","없음"]},{"id":"7b-A-5","type":"choice","prompt":"작은 줄(관계사절) 안에서 비어 있는 의자는 어디인가요? This is the song which everyone is talking about.","answer":"전치사 뒤","explanation":"which를 가리면 everyone is talking about. about 뒤의 명사가 비어 있다. 목적격 관계대명사.","formula":"공식 ④","choices":["주인석","받는 자리","전치사 뒤","없음"]},{"id":"7b-B-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I met a woman (who / which) grew up in my hometown.","answer":"who","explanation":"선행사 a woman이 사람이고 grew 앞 주인석이 비어 있다. 주격 who.","formula":"공식 ③","choices":["who","which"]},{"id":"7b-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The bike (who / which) I bought last week already has a flat tire.","answer":"which","explanation":"선행사 The bike가 사물이고 bought 뒤 받는 자리가 비어 있다. 목적격 which.","formula":"공식 ④","choices":["who","which"]},{"id":"7b-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (What / That) I want for my birthday is a new pair of shoes.","answer":"What","explanation":"앞에 선행사가 없고 want 뒤 받는 자리가 비어 있다. what(~하는 것). 진짜 동사는 is.","formula":"공식 ⑦","choices":["What","That"]},{"id":"7b-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. This is the bag (what / that) my aunt gave me.","answer":"that","explanation":"선행사 the bag이 있으므로 what은 쓸 수 없다. gave me 뒤 직접목적어가 비어 있다.","formula":"공식 ⑦","choices":["what","that"]},{"id":"7b-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The students who (study / studies) in the library are very quiet.","answer":"study","explanation":"주격 관계대명사 뒤 시계는 선행사에 맞춘다. 선행사 The students가 여럿.","formula":"공식 ③","choices":["study","studies"]},{"id":"7b-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. That is the village (which / where) my father grew up.","answer":"where","explanation":"grow up은 받는 자리가 없는 동사라 my father grew up은 완전한 줄. 관계부사 where.","formula":"공식 ⑪","choices":["which","where"]},{"id":"7b-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. That is the village (which / where) we visited during the vacation.","answer":"which","explanation":"visited 뒤 받는 자리가 비어 있어 불완전. 장소 명사 뒤라도 which.","formula":"공식 ⑪","choices":["which","where"]},{"id":"7b-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. My best friend, (that / who) moved to Daegu last year, still calls me every week.","answer":"who","explanation":"콤마 뒤(계속적 용법)에는 that을 쓰지 않는다. 사람 선행사이므로 who.","formula":"공식 ⑩","choices":["that","who"]},{"id":"7b-B-14","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. She told me (what / that) she was going to quit the club.","answer":"that","explanation":"she was going to quit the club은 받는 자리까지 찬 완전한 줄. 접속사 that. me는 선행사가 아니다.","formula":"공식 ⑪","choices":["what","that"]},{"id":"7b-B-15","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. I gave him (what / that) he needed.","answer":"what","explanation":"him은 선행사가 아니다(그가 필요한 그 남자 ✕). he needed 뒤 받는 자리가 비어 있다. what(그가 필요한 것).","formula":"공식 ⑦","choices":["what","that"]},{"id":"7b-B-16","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The town in (which / that) she lives is very quiet.","answer":"which","explanation":"전치사 바로 뒤에는 that을 쓰지 않는다. in which 뒤 she lives는 완전한 줄.","formula":"공식 ⑨","choices":["which","that"]},{"id":"7b-C-17","type":"short","prompt":"두 문장을 관계사를 써서 한 문장으로 합치세요. The boy is my cousin. + He is singing on the stage.","answer":"The boy who(that) is singing on the stage is my cousin.","explanation":"He를 주격 who로 바꿔 The boy 바로 뒤에 붙인다. 무대에서 노래하고 있는 소년은 내 사촌이다.","formula":"공식 ③"},{"id":"7b-C-18","type":"short","prompt":"두 문장을 관계사를 써서 한 문장으로 합치세요. I lost the umbrella. + My mom bought it for me.","answer":"I lost the umbrella which(that) my mom bought for me.","explanation":"it을 목적격 which로 바꿔 줄 맨 앞으로 옮긴다. which를 생략한 I lost the umbrella my mom bought for me.도 정답. 나는 엄마가 사 주신 우산을 잃어버렸다.","formula":"공식 ④"},{"id":"7b-C-19","type":"short","prompt":"두 문장을 관계사를 써서 한 문장으로 합치세요. I remember the day. + We first met on that day.","answer":"I remember the day when we first met.","explanation":"on that day는 보조 의자이므로 관계부사 when으로 바꾼다. I remember the day on which we first met.도 정답. 나는 우리가 처음 만난 날을 기억한다.","formula":"공식 ⑧"},{"id":"7b-D-20","type":"mark","prompt":"관계사절을 괄호로 묶고, 큰 줄의 주어(S)와 동사(V)를 표시하세요. The pictures that my grandfather took in the 1970s show a very different Seoul.","answer":"[The pictures]S (that my grandfather took in the 1970s) [show]V [a very different Seoul]O.","explanation":"괄호 밖 첫 시계는 show. 주어 pictures가 여럿이라 -s가 없다. 할아버지께서 1970년대에 찍으신 사진들은 매우 다른 서울을 보여 준다.","formula":"공식 ⑥"},{"id":"7b-D-21","type":"mark","prompt":"관계사절을 괄호로 묶고, 큰 줄의 주어(S)와 동사(V)를 표시하세요. The food we throw away every year could feed millions of people.","answer":"[The food]S (we throw away every year) [could feed]V [millions of people]O.","explanation":"The food + we + throw는 숨은 고리. throw away 뒤 받는 자리가 비어 있다. 우리가 해마다 버리는 음식은 수백만 명을 먹일 수 있을 것이다.","formula":"공식 ④"},{"id":"7b-D-22","type":"mark","prompt":"관계사절을 괄호로 묶고, 큰 줄의 주어(S)와 동사(V)를 표시하세요. Anyone who wants to join the club should talk to Ms. Kim by Friday.","answer":"[Anyone]S (who wants to join the club) [should talk]V (to Ms. Kim) (by Friday).","explanation":"선행사 Anyone이 단수라서 작은 줄은 wants. 괄호 밖 첫 시계는 should talk. 그 동아리에 들어오고 싶은 사람은 누구든 금요일까지 김 선생님께 말해야 한다.","formula":"공식 ⑥"}]},{"key":"ch08","label":"8장","title":"파생: 분사구문","questions":[{"id":"8-A-1","type":"short","prompt":"두 줄을 분사구문으로 줄여 쓰세요. When Mina entered the room, she turned on the light.","answer":"Entering the room, Mina turned on the light.","explanation":"① When 치우기 ② 겹치는 주어 she 치우기 ③ entered가 시계를 내려놓고 사진 옷 Entering. (방에 들어가서 미나는 불을 켰다.)","formula":"공식 ①"},{"id":"8-A-2","type":"short","prompt":"두 줄을 분사구문으로 줄여 쓰세요. Because Jun didn't have an umbrella, he got wet in the rain.","answer":"Not having an umbrella, Jun got wet in the rain.","explanation":"시계를 대신 차던 did는 사라지고 not은 분사 바로 앞에 섭니다. 이름 Jun은 주절로 옮겨 he 자리에 앉힙니다. (우산이 없어서 준은 비에 젖었다.)","formula":"공식 ①, ⑤"},{"id":"8-A-3","type":"short","prompt":"두 줄을 분사구문으로 줄여 쓰세요. Because the book is written in easy English, it is popular with young readers.","answer":"Written in easy English, the book is popular with young readers.","explanation":"is written의 is가 Being이 되고 Being은 생략됩니다. 책은 쓰인 쪽이므로 도장 옷입니다. 이름 the book은 주절로 옮깁니다. (쉬운 영어로 쓰여서 그 책은 어린 독자들에게 인기가 있다.)","formula":"공식 ①, ④"},{"id":"8-A-4","type":"short","prompt":"두 줄을 분사구문으로 줄여 쓰세요. After Tom had cleaned his room, he went out to meet his friends. (주절보다 먼저 일어난 일임을 드러내어)","answer":"Having cleaned his room, Tom went out to meet his friends.","explanation":"had cleaned의 had가 having이 됩니다. 방 청소가 나가기보다 먼저 일어난 일입니다. After cleaning his room, …도 맞는 문장이지만 문제는 Having p.p.를 묻습니다. (방을 청소한 뒤 톰은 친구들을 만나러 나갔다.)","formula":"공식 ⑨"},{"id":"8-B-5","type":"choice","prompt":"분사구문을 두 줄로 되돌릴 때 빈칸에 가장 알맞은 고리를 고르세요. Feeling very hungry, the kids ate all the cookies. → ___ the kids felt very hungry, they ate all the cookies.","answer":"Because","explanation":"배가 고픈 것이 과자를 다 먹은 이유입니다. 앞뒤가 반대가 아니라 Although는 어색하고, 이미 일어난 과거 일이라 If도 맞지 않습니다.","formula":"공식 ②, ③","choices":["Because","If","Although"]},{"id":"8-B-6","type":"choice","prompt":"분사구문을 두 줄로 되돌릴 때 빈칸에 가장 알맞은 고리를 고르세요. Taking this bus, you will get to the station in ten minutes. → ___ you take this bus, you will get to the station in ten minutes.","answer":"If","explanation":"「이 버스를 타면 10분 만에 도착할 것이다」. 주절이 will로 앞으로의 일이고 조건이 자연스럽습니다.","formula":"공식 ②, ③","choices":["If","Although","Before"]},{"id":"8-B-7","type":"choice","prompt":"분사구문을 두 줄로 되돌릴 때 빈칸에 가장 알맞은 고리를 고르세요. Arriving at the airport, we called our parents. → ___ we arrived at the airport, we called our parents.","answer":"When","explanation":"공항에 도착했을 때 전화했습니다. 과거에 실제로 일어난 일이라 If는 맞지 않고, 앞뒤가 반대가 아니라 Although도 아닙니다.","formula":"공식 ②, ③","choices":["When","If","Although"]},{"id":"8-B-8","type":"choice","prompt":"분사구문을 두 줄로 되돌릴 때 빈칸에 가장 알맞은 고리를 고르세요. Knowing the answer, he said nothing when the teacher asked. → ___ he knew the answer, he said nothing when the teacher asked.","answer":"Although","explanation":"답을 알았는데도 아무 말도 하지 않았습니다. 앞뒤가 반대이므로 양보입니다.","formula":"공식 ②, ③","choices":["Although","If","Because"]},{"id":"8-C-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) (Seeing / Seen) from the top of the mountain, the village looks very small.","answer":"Seen","explanation":"주절의 주인 the village는 사람들 눈에 「보이는」 쪽(보는 동작을 당하는 쪽)이므로 도장 옷입니다.","formula":"공식 ④","choices":["Seeing","Seen"]},{"id":"8-C-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) (Looking / Looked) out the window, Sora saw the first snow of the year.","answer":"Looking","explanation":"소라가 창밖을 「보는」 쪽이므로 사진 옷입니다. Looked를 쓰면 주인석 없는 시계가 생깁니다.","formula":"공식 ④","choices":["Looking","Looked"]},{"id":"8-C-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) The students cleaned the classroom, (talking / talked) about their summer plans.","answer":"talking","explanation":"시계 cleaned가 이미 있고 고리가 없으므로 콤마 뒤는 분사입니다.","formula":"공식 ⑥","choices":["talking","talked"]},{"id":"8-C-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) The students cleaned the classroom and (talking / talked) about their summer plans.","answer":"talked","explanation":"고리 and가 있으므로 시계가 두 개 필요합니다. 그래서 동사 talked입니다.","formula":"공식 ⑥","choices":["talking","talked"]},{"id":"8-C-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) (Not knowing / Knowing not) his phone number, I couldn't call him.","answer":"Not knowing","explanation":"Not은 분사 바로 앞, 덩어리의 맨 앞에 둡니다.","formula":"공식 ⑤","choices":["Not knowing","Knowing not"]},{"id":"8-C-14","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) (Leaving / Left) alone in the house, the puppy cried all night.","answer":"Left","explanation":"강아지는 집에 혼자 「남겨진」 쪽이므로 도장 옷입니다. (leave ~ alone = ~을 혼자 두다)","formula":"공식 ④","choices":["Leaving","Left"]},{"id":"8-C-15","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) (Having finished / Finished) the test early, Minsu checked his answers again.","answer":"Having finished","explanation":"민수가 시험을 끝낸 쪽(하는 쪽)이고, 답을 다시 확인한 것보다 먼저 일어난 일입니다. Finished는 민수가 끝내진 것이 되어 틀립니다. 뒤에 받는 자리 the test가 남은 것도 단서입니다.","formula":"공식 ④, ⑨","choices":["Having finished","Finished"]},{"id":"8-C-16","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) She sat on the sofa with her legs (crossing / crossed).","answer":"crossed","explanation":"with 바로 뒤의 명사 her legs는 「꼬아진」 쪽이므로 p.p.입니다.","formula":"공식 ⑧","choices":["crossing","crossed"]},{"id":"8-C-17","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Feeling tired after the long trip, my father (going / went) to bed early.","answer":"went","explanation":"앞의 Feeling 덩어리는 분사구문이고 문장에 시계가 하나도 없습니다. 시계석은 비워 둘 수 없으므로 시계를 찬 went입니다.","formula":"공식 ⑥","choices":["going","went"]},{"id":"8-D-18","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 분사구문과 수식어는 괄호) Walking along the river, we saw many birds.","answer":"(Walking along the river), [we]S [saw]V [many birds]O.","explanation":"우리가 걷는 쪽이라 사진 옷입니다. 되돌리면 While we were walking along the river, we saw many birds. (강을 따라 걸으며 우리는 많은 새를 보았다.)","formula":"공식 ①, ②"},{"id":"8-D-19","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 분사구문과 수식어는 괄호) Built in 1920, the old school building still stands in the center of the town.","answer":"(Built in 1920), [the old school building]S (still) [stands]V (in the center) (of the town).","explanation":"건물은 「지어진」 쪽이라 도장 옷입니다. 되돌리면 Although it was built in 1920, the old school building still stands in the center of the town. (1920년에 지어졌지만 그 오래된 학교 건물은 아직도 마을 한가운데에 서 있다.)","formula":"공식 ②, ④"},{"id":"8-D-20","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 분사구문과 수식어는 괄호) My sister finished her homework quickly, singing her favorite song.","answer":"[My sister]S [finished]V [her homework]O (quickly), (singing her favorite song).","explanation":"시계 finished가 있고 고리가 없으므로 singing은 분사입니다. 동시동작. (내 여동생은 가장 좋아하는 노래를 부르면서 숙제를 빨리 끝냈다.)","formula":"공식 ③, ⑥"}]},{"key":"ch09","label":"9장","title":"변형: 수동태","questions":[{"id":"9-A-1","type":"short","prompt":"다음 능동태 문장을 수동태로 바꾸세요. 누가 했는지 모르거나 뻔하면 by 부분은 빼세요. Many tourists visit this museum every year.","answer":"This museum is visited by many tourists every year.","explanation":"받는 자리 this museum이 주인석으로. 현재이고 museum이 하나라서 is visited. by many tourists는 정보라서 남겼지만 빼도 틀리지 않음. (매년 많은 관광객이 이 박물관을 찾는다.)","formula":"공식 ①"},{"id":"9-A-2","type":"short","prompt":"다음 능동태 문장을 수동태로 바꾸세요. 누가 했는지 모르거나 뻔하면 by 부분은 빼세요. The storm destroyed the old bridge.","answer":"The old bridge was destroyed by the storm.","explanation":"과거 destroyed → was destroyed. 폭풍이 원인이라는 정보라서 by를 남김. 빼도 틀리지 않음. (그 오래된 다리는 폭풍에 무너졌다.)","formula":"공식 ①"},{"id":"9-A-3","type":"short","prompt":"다음 능동태 문장을 수동태로 바꾸세요. 누가 했는지 모르거나 뻔하면 by 부분은 빼세요. They will open the new library next month.","answer":"The new library will be opened next month.","explanation":"맨 앞 will이 시계, 뒤는 be + p.p. by them은 뻔해서 뺌. (새 도서관은 다음 달에 문을 연다.)","formula":"공식 ⑥"},{"id":"9-A-4","type":"short","prompt":"다음 능동태 문장을 수동태로 바꾸세요. 누가 했는지 모르거나 뻔하면 by 부분은 빼세요. The workers are repairing the road.","answer":"The road is being repaired (by the workers).","explanation":"진행 + 수동 → is being p.p. 시계는 is. by the workers는 뻔해서 빼도 됨. (도로가 수리되고 있다.)","formula":"공식 ⑥"},{"id":"9-A-5","type":"short","prompt":"다음 능동태 문장을 수동태로 바꾸세요. 누가 했는지 모르거나 뻔하면 by 부분은 빼세요. Someone has stolen my bike.","answer":"My bike has been stolen.","explanation":"완료 + 수동 → has been p.p. by someone은 모르는 사람이라 뺌. (내 자전거를 도둑맞았다.)","formula":"공식 ⑥"},{"id":"9-A-6","type":"short","prompt":"다음 능동태 문장을 수동태로 바꾸세요. 누가 했는지 모르거나 뻔하면 by 부분은 빼세요. Ms. Park teaches us science. (두 가지로)","answer":"We are taught science by Ms. Park. / Science is taught to us by Ms. Park.","explanation":"4형식이라 두 가지. 받침 달린 의자의 us가 주인석으로 가면 We, science는 뒤에 남음. 받는 자리 science가 주인석으로 가면 us는 역할표 to를 달고 보조 의자로. (우리는 박 선생님께 과학을 배운다.)","formula":"공식 ⑤"},{"id":"9-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) A big change (occurred / was occurred) in our school last year.","answer":"occurred","explanation":"occur는 받는 자리가 없는 1형식 동사라서 수동태가 없음. (작년에 우리 학교에 큰 변화가 생겼다.)","formula":"공식 ③","choices":["occurred","was occurred"]},{"id":"9-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Spanish (speaks / is spoken) in most countries in South America.","answer":"is spoken","explanation":"스페인어는 말해지는 쪽이고 뒤에 받는 자리가 없음. 누가 쓰는지는 뻔해서 by 생략. (남아메리카 대부분의 나라에서는 스페인어를 쓴다.)","formula":"공식 ④","choices":["speaks","is spoken"]},{"id":"9-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) The students (cleaned / were cleaned) the classroom after school.","answer":"cleaned","explanation":"학생들이 청소함. 뒤에 받는 자리 the classroom이 남아 있으므로 능동. (학생들은 방과 후에 교실을 청소했다.)","formula":"공식 ④","choices":["cleaned","were cleaned"]},{"id":"9-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) A new bridge (is building / is being built) over the river now.","answer":"is being built","explanation":"다리는 짓는 쪽이 아니라 지어지는 쪽. 진행 수동 is being p.p. (지금 강 위에 새 다리가 지어지고 있다.)","formula":"공식 ⑥","choices":["is building","is being built"]},{"id":"9-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) This town is known (for / to) its beautiful beaches.","answer":"for","explanation":"be known for = ~로 유명하다(이유). be known to는 「~에게 알려져 있다」라서 뜻이 맞지 않음. (이 마을은 아름다운 해변으로 유명하다.)","formula":"공식 ⑦","choices":["for","to"]},{"id":"9-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) My grandmother's house (consists / is consisted) of three small rooms.","answer":"consists","explanation":"consist of는 1형식 동사 + 역할표. 받는 자리가 없어 수동태가 없음. (할머니 댁은 작은 방 세 개로 되어 있다.)","formula":"공식 ③","choices":["consists","is consisted"]},{"id":"9-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) The baby (was taken care of / was taken care) by her uncle.","answer":"was taken care of","explanation":"동사구 take care of는 덩어리째 수동태가 됨. of를 빼면 안 됨. (그 아기는 삼촌이 돌봐 주었다.)","formula":"공식 ⑧","choices":["was taken care of","was taken care"]},{"id":"9-B-14","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Smartphones should not (use / be used) during the test.","answer":"be used","explanation":"스마트폰은 사용되는 쪽이고 뒤에 받는 자리가 없음. 조동사 should + be p.p. (시험 중에는 스마트폰을 사용해서는 안 된다.)","formula":"공식 ⑥","choices":["use","be used"]},{"id":"9-C-15","type":"short","prompt":"어법상 틀린 곳을 찾아 바르게 고치세요. 틀린 곳이 없으면 ○ 하세요. A rainbow was appeared after the rain.","answer":"was appeared → appeared","explanation":"appear는 받는 자리가 없는 1형식 동사. A rainbow appeared after the rain. (비가 그친 뒤 무지개가 떴다.)","formula":"공식 ③"},{"id":"9-C-16","type":"short","prompt":"어법상 틀린 곳을 찾아 바르게 고치세요. 틀린 곳이 없으면 ○ 하세요. The letter was written in English by my cousin.","answer":"○","explanation":"편지는 쓰이는 쪽이고 받는 자리가 없으며, 원래 주인은 by my cousin. 맞는 문장. (그 편지는 사촌이 영어로 썼다.)","formula":"공식 ①"},{"id":"9-C-17","type":"short","prompt":"어법상 틀린 곳을 찾아 바르게 고치세요. 틀린 곳이 없으면 ○ 하세요. Many trees were planted the volunteers last spring.","answer":"the volunteers → by the volunteers","explanation":"원래 주인은 역할표 by를 달아야 보조 의자에 앉을 수 있음. Many trees were planted by the volunteers last spring. (지난봄 자원봉사자들이 많은 나무를 심었다.)","formula":"공식 ①"},{"id":"9-C-18","type":"short","prompt":"어법상 틀린 곳을 찾아 바르게 고치세요. 틀린 곳이 없으면 ○ 하세요. The festival has held every October since 2010.","answer":"has held → has been held","explanation":"축제는 열리는 쪽이고 뒤에 받는 자리가 없음. 완료 수동 has been p.p. The festival has been held every October since 2010. (그 축제는 2010년부터 매년 10월에 열려 왔다.)","formula":"공식 ⑥"},{"id":"9-C-19","type":"short","prompt":"어법상 틀린 곳을 찾아 바르게 고치세요. 틀린 곳이 없으면 ○ 하세요. We were made wait outside for an hour.","answer":"made wait → made to wait","explanation":"사역 make의 수동태에서 원형은 to V로 바뀜. We were made to wait outside for an hour. (우리는 한 시간 동안 밖에서 기다려야 했다.)","formula":"공식 ⑤"},{"id":"9-D-20","type":"mark","prompt":"문장 성분을 표시하세요(주어 S, 동사 V, 목적어 O, 보어 C, 수식어는 괄호). 그리고 능동인지 수동인지 쓰세요. The long speech made the audience sleepy.","answer":"[The long speech]S [made]V [the audience]O [sleepy]C. — 능동","explanation":"연설이 만듦. 받는 자리 the audience가 남아 있음. the audience = sleepy ○. (긴 연설은 청중을 졸리게 했다.)","formula":"공식 ④"},{"id":"9-D-21","type":"mark","prompt":"문장 성분을 표시하세요(주어 S, 동사 V, 목적어 O, 보어 C, 수식어는 괄호). 그리고 능동인지 수동인지 쓰세요. I was given a second chance by my coach.","answer":"[I]S [was given]V [a second chance]O (by my coach). — 수동","explanation":"give는 원래 뒤에 의자 둘(사람·물건)인데 a second chance 하나만 남음. 받침 달린 의자의 me가 주인석으로 옮겨 앉아 I가 됨. (나는 코치님께 두 번째 기회를 받았다.)","formula":"공식 ⑤"},{"id":"9-D-22","type":"mark","prompt":"문장 성분을 표시하세요(주어 S, 동사 V, 목적어 O, 보어 C, 수식어는 괄호). 그리고 능동인지 수동인지 쓰세요. The old tree near the gate is called the Wish Tree by the students.","answer":"[The old tree]S (near the gate) [is called]V [the Wish Tree]C (by the students). — 수동","explanation":"5형식 call의 받는 자리가 주인석으로 옮겨 앉았고, 짝 의자 the Wish Tree는 이제 주인석의 짝. The old tree = the Wish Tree ○. (교문 근처의 오래된 나무는 학생들에게 소원 나무라고 불린다.)","formula":"공식 ⑤"}]},{"key":"ch10","label":"10장","title":"변형: 가정법","questions":[{"id":"10-A-1","type":"choice","prompt":"다음 문장이 실제로 일어날 수 있는 일(직설법)인지, 사실과 반대인 일(가정법)인지 고르세요. If it snows tonight, the school bus will come late.","answer":"직설법","explanation":"if 줄이 현재 snows, 주절이 will. 오늘 밤 눈이 올 수도 있는 일","formula":"공식 ①","choices":["직설법","가정법"]},{"id":"10-A-2","type":"choice","prompt":"다음 문장이 실제로 일어날 수 있는 일(직설법)인지, 사실과 반대인 일(가정법)인지 고르세요. If I lived near the sea, I would swim every morning.","answer":"가정법","explanation":"if 줄 과거 lived, 주절 would swim. 실제로는 바다 근처에 살지 않아서 매일 아침 수영하지 않는다","formula":"공식 ③","choices":["직설법","가정법"]},{"id":"10-A-3","type":"choice","prompt":"다음 문장이 실제로 일어날 수 있는 일(직설법)인지, 사실과 반대인 일(가정법)인지 고르세요. If you finish your homework early, we can watch a movie.","answer":"직설법","explanation":"if 줄 현재 finish, 주절 can. 숙제를 일찍 끝낼 수도 있는 일","formula":"공식 ①","choices":["직설법","가정법"]},{"id":"10-A-4","type":"choice","prompt":"다음 문장이 실제로 일어날 수 있는 일(직설법)인지, 사실과 반대인 일(가정법)인지 고르세요. If the bridge had been stronger, it would not have fallen down.","answer":"가정법","explanation":"had been, would not have fallen. 실제로는 다리가 튼튼하지 않아서 무너졌다","formula":"공식 ④","choices":["직설법","가정법"]},{"id":"10-B-5","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) If I (have / had) a car, I would drive you to the station.","answer":"had","explanation":"주절 would drive → 가정법 과거. if 줄도 과거형. 실제로는 차가 없다","formula":"공식 ③","choices":["have","had"]},{"id":"10-B-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) If she had left home earlier, she (would catch / would have caught) the train yesterday.","answer":"would have caught","explanation":"if 줄 had left, yesterday → 과거의 반대. 주절은 would have p.p.","formula":"공식 ④","choices":["would catch","would have caught"]},{"id":"10-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) If I (were / am) you, I would tell the teacher the truth.","answer":"were","explanation":"가정법 과거의 be동사는 주어가 I여도 were","formula":"공식 ③","choices":["were","am"]},{"id":"10-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) If it (rains / will rain) tomorrow, the game will be canceled.","answer":"rains","explanation":"일어날 수 있는 일(직설법). 4장에서 배운 대로 조건 줄에서는 미래 일도 현재 모양","formula":"공식 ①","choices":["rains","will rain"]},{"id":"10-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) I wish I (can / could) speak Chinese well.","answer":"could","explanation":"I wish 뒤 지금의 바람은 시계를 한 칸 뒤로. can → could","formula":"공식 ⑦","choices":["can","could"]},{"id":"10-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) He talks as if he (knows / knew) everything about the plan, but in fact he knows very little.","answer":"knew","explanation":"but in fact he knows very little → 사실이 아닌 비유. as if + 과거형","formula":"공식 ⑧","choices":["knows","knew"]},{"id":"10-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) It's time you (go / went) to bed.","answer":"went","explanation":"It's time + 주어 + 과거형 = 벌써 했어야 할 일","formula":"공식 ⑩","choices":["go","went"]},{"id":"10-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) (Without / With) your help, I could not have finished the project.","answer":"Without","explanation":"주절 could not have finished = 끝낼 수 없었을 텐데. 「도움이 없었다면」이어야 뜻이 통함","formula":"공식 ⑨","choices":["Without","With"]},{"id":"10-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) If he had studied harder last year, he (would be / would have been) a college student now.","answer":"would be","explanation":"last year의 반대(had studied) + now의 반대 → 혼합 가정법. 주절은 would + 원형","formula":"공식 ⑤","choices":["would be","would have been"]},{"id":"10-C-14","type":"short","prompt":"가정법 문장을 실제 상황(직설법)으로 바꿔 쓸 때, 빈칸에 알맞은 말을 쓰세요. If I knew her address, I could send her a card. → I ( ) know her address, so I ( ) send her a card.","answer":"don't / can't","explanation":"시계를 현재로 되돌리고(knew → know, could → can) 긍정·부정을 뒤집음. 그녀의 주소를 몰라서 카드를 보낼 수 없다","formula":"공식 ⑥"},{"id":"10-C-15","type":"short","prompt":"가정법 문장을 실제 상황(직설법)으로 바꿔 쓸 때, 빈칸에 알맞은 말을 쓰세요. If it were not raining, we could play outside. → It ( ) raining, so we ( ) play outside.","answer":"is / can't","explanation":"were not → is, could → can't. 비가 오고 있어서 밖에서 놀 수 없다","formula":"공식 ⑥"},{"id":"10-C-16","type":"short","prompt":"가정법 문장을 실제 상황(직설법)으로 바꿔 쓸 때, 빈칸에 알맞은 말을 쓰세요. If he had taken the medicine, he would have gotten better. → He ( ) take the medicine, so he ( ) get better.","answer":"didn't / didn't","explanation":"가정법 과거완료 → 과거의 사실. 약을 먹지 않아서 낫지 않았다","formula":"공식 ⑥"},{"id":"10-C-17","type":"short","prompt":"가정법 문장을 실제 상황(직설법)으로 바꿔 쓸 때, 빈칸에 알맞은 말을 쓰세요. I wish I had a pet. → I'm sorry that I ( ) a pet.","answer":"don't have","explanation":"I wish + 과거형은 지금의 바람. 실제로는 지금 애완동물이 없다","formula":"공식 ⑦"},{"id":"10-C-18","type":"short","prompt":"가정법 문장을 실제 상황(직설법)으로 바꿔 쓸 때, 빈칸에 알맞은 말을 쓰세요. She acts as if she were the leader of the team. → In fact, she ( ) the leader of the team.","answer":"isn't","explanation":"as if + 과거형(were)은 같은 때 사실의 반대. 실제로 그녀는 팀의 리더가 아니다","formula":"공식 ⑧"},{"id":"10-D-19","type":"short","prompt":"if를 넣어 문장을 다시 쓰고, 실제 상황을 우리말로 쓰세요. — Had I known about the test, I would have studied more.","answer":"If I had known about the test, I would have studied more. / 실제: 그 시험에 대해 몰라서 더 공부하지 않았다.","explanation":"Had + 주어 + p.p. = if가 숨은 가정법 과거완료","formula":"공식 ⑪"},{"id":"10-D-20","type":"short","prompt":"if를 넣어 문장을 다시 쓰고, 실제 상황을 우리말로 쓰세요. — Were I taller, I could reach the top shelf.","answer":"If I were taller, I could reach the top shelf. / 실제: 키가 크지 않아서 맨 위 선반에 손이 닿지 않는다.","explanation":"Were + 주어 = if가 숨은 가정법 과거","formula":"공식 ⑪"},{"id":"10-D-21","type":"mark","prompt":"문장 성분을 표시하세요. (주어 S, 동사 V, 목적어 O, 보어 C, 수식어는 괄호) — Without clean water, many people in the village would get sick.","answer":"(Without clean water), [many people]S (in the village) [would get]V [sick]C.","explanation":"many people = sick ○, 짝 의자. 깨끗한 물이 없다면 그 마을의 많은 사람들이 병에 걸릴 것이다. 실제: 깨끗한 물이 있어서 병에 걸리지 않는다","formula":"공식 ⑨"},{"id":"10-D-22","type":"mark","prompt":"두 줄 각각의 문장 성분을 표시하세요. — If I had more free time, I would learn the guitar.","answer":"If [I]S [had]V [more free time]O, [I]S [would learn]V [the guitar]O.","explanation":"시계 둘(had, would), 고리 if. 자유 시간이 더 있다면 기타를 배울 텐데. 실제: 자유 시간이 없어서 기타를 배우지 않는다","formula":"공식 ③"}]},{"key":"ch11a","label":"11장 (1)","title":"보충: 수 일치와 병렬","questions":[{"id":"11a-A-1","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The results of the survey that our school conducted last month (show / shows) that most students want longer lunch breaks.","answer":"show","explanation":"주인석 The results(복수). (of the survey) 전치사구, (that our school conducted last month) 관계사절을 걷어 냄. 해석: 우리 학교가 지난달 실시한 설문 조사의 결과는 대부분의 학생이 더 긴 점심시간을 원한다는 것을 보여 준다.","formula":"공식 ①②③","choices":["show","shows"]},{"id":"11a-A-2","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. A small garden filled with colorful flowers and fresh vegetables (make / makes) the old building look much brighter.","answer":"makes","explanation":"주인석 A small garden(단수). (filled with ...)는 도장 옷을 입은 분사구. 해석: 알록달록한 꽃과 싱싱한 채소로 가득한 작은 정원이 그 낡은 건물을 훨씬 더 밝아 보이게 한다.","formula":"공식 ③","choices":["make","makes"]},{"id":"11a-A-3","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Finding reliable information among the thousands of websites on the internet (take / takes) a lot of time and patience.","answer":"takes","explanation":"동명사 Finding 덩어리가 통째로 주인석 → 단수. information은 Finding의 식구(받는 자리), websites는 전치사 뒤. 해석: 인터넷의 수천 개 웹사이트 가운데서 믿을 만한 정보를 찾는 것은 많은 시간과 인내가 필요하다.","formula":"공식 ④","choices":["take","takes"]},{"id":"11a-A-4","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Whether the new rules will actually reduce noise in the classrooms (remain / remains) unclear to many teachers.","answer":"remains","explanation":"whether절이 통째로 주인석 → 단수. 해석: 새 규칙이 실제로 교실의 소음을 줄일지는 많은 선생님에게 여전히 분명하지 않다.","formula":"공식 ④","choices":["remain","remains"]},{"id":"11a-A-5","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Each of the volunteers who joined the beach cleanup last weekend (was / were) given a pair of gloves and a trash bag.","answer":"was","explanation":"Each of + 복수명사 → 단수. (who joined ...)는 관계사절. 해석: 지난 주말 해변 청소에 참여한 자원봉사자들은 한 명 한 명 장갑 한 켤레와 쓰레기봉투를 받았다.","formula":"공식 ⑤","choices":["was","were"]},{"id":"11a-A-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. About seventy percent of the Earth's surface (is / are) covered with water, but only a small part of that water is fresh.","answer":"is","explanation":"부분 표현 percent of는 of 뒤 명사 the Earth's surface(단수)에 맞춤. 해석: 지구 표면의 약 70퍼센트는 물로 덮여 있지만, 그 물 가운데 아주 일부만 민물이다.","formula":"공식 ⑥","choices":["is","are"]},{"id":"11a-A-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. There (is / are) many reasons why teenagers today find it hard to get enough sleep on school nights.","answer":"are","explanation":"there 구문은 be 뒤 명사 many reasons(복수)에 맞춤. 해석: 오늘날 십 대들이 학교 가는 날 밤에 충분히 자기 어려운 이유는 많다.","formula":"공식 ⑥","choices":["is","are"]},{"id":"11a-A-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Many students who (live / lives) far from school say that the long bus ride is the most tiring part of their day.","answer":"live","explanation":"주격 관계대명사 who 뒤의 동사는 선행사 Many students(복수)에 맞춤. 해석: 학교에서 멀리 사는 많은 학생들은 긴 버스 이동이 하루 중 가장 피곤한 부분이라고 말한다.","formula":"공식 ③","choices":["live","lives"]},{"id":"11a-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The new program teaches students how to save money, plan a budget, and (avoid / avoiding) unnecessary spending.","answer":"avoid","explanation":"how to save, (to) plan, and (to) avoid. to가 생략된 to부정사의 짝. 해석: 그 새 프로그램은 학생들에게 돈을 모으고, 예산을 세우고, 불필요한 소비를 피하는 방법을 가르친다.","formula":"공식 ⑦⑧","choices":["avoid","avoiding"]},{"id":"11a-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Reading books on paper rather than on a screen helps students focus better and (remember / remembering) more details.","answer":"remember","explanation":"help + 목적어 + 동사원형(6장 (2)). and의 짝은 원형 focus. 해석: 화면이 아니라 종이로 책을 읽는 것은 학생들이 더 잘 집중하고 더 많은 세부 내용을 기억하도록 돕는다.","formula":"공식 ⑦⑧","choices":["remember","remembering"]},{"id":"11a-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. The school library is a place where students can read quietly, study with friends, or (borrow / borrowing) laptops for free.","answer":"borrow","explanation":"can 뒤의 원형 read, study와 짝. 해석: 학교 도서관은 학생들이 조용히 책을 읽거나, 친구들과 공부하거나, 노트북을 무료로 빌릴 수 있는 곳이다.","formula":"공식 ⑦⑧","choices":["borrow","borrowing"]},{"id":"11a-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Good leaders listen carefully to others, admit their own mistakes, and (encourage / encouraging) team members to try new ideas.","answer":"encourage","explanation":"시계를 찬 동사 listen, admit과 짝. 주인석 Good leaders(복수)에 맞춘 현재형. 해석: 좋은 리더는 다른 사람의 말을 주의 깊게 듣고, 자신의 실수를 인정하고, 팀원들이 새로운 생각을 시도하도록 격려한다.","formula":"공식 ⑦⑧","choices":["encourage","encouraging"]},{"id":"11a-B-13","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. After the heavy rain, the hiking trail behind our school was muddy, slippery, and (dangerous / dangerously).","answer":"dangerous","explanation":"was 뒤 짝 의자의 형용사 muddy, slippery와 짝. 짝 의자에 부사는 앉지 못함. 해석: 폭우가 내린 뒤 학교 뒤 등산로는 질척거리고 미끄럽고 위험했다.","formula":"공식 ⑦","choices":["dangerous","dangerously"]},{"id":"11a-B-14","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Not only the students but also their science teacher (was / were) surprised by the results of the experiment.","answer":"was","explanation":"not only A but also B는 B(their science teacher, 단수)에 맞춤. 해석: 학생들뿐만 아니라 그들의 과학 선생님도 실험 결과에 놀랐다.","formula":"공식 ⑨","choices":["was","were"]},{"id":"11a-B-15","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. Neither the coach nor the players (was / were) happy with the result of the final match.","answer":"were","explanation":"neither A nor B는 B(the players, 복수)에 맞춤. 해석: 감독도 선수들도 결승전 결과에 만족하지 않았다.","formula":"공식 ⑨","choices":["was","were"]},{"id":"11a-C-16","type":"short","prompt":"굵은 부분이 맞으면 ○, 틀리면 바르게 고쳐 쓰세요. The key to solving these environmental problems **lie** in small changes to our daily habits.","answer":"lies","explanation":"주인석 The key(단수). (to solving these environmental problems)는 전치사구. 해석: 이 환경 문제들을 해결하는 열쇠는 우리 일상 습관의 작은 변화에 있다.","formula":"공식 ②"},{"id":"11a-C-17","type":"short","prompt":"굵은 부분이 맞으면 ○, 틀리면 바르게 고쳐 쓰세요. In many villages, the elderly **needs** more buses to get to the hospital.","answer":"need","explanation":"the + 형용사 = ~한 사람들(복수). 해석: 많은 마을에서 노인들은 병원에 가기 위해 더 많은 버스가 필요하다.","formula":"공식 ⑤"},{"id":"11a-C-18","type":"short","prompt":"굵은 부분이 맞으면 ○, 틀리면 바르게 고쳐 쓰세요. A number of students in our class **have** signed up for the science fair this year.","answer":"○","explanation":"a number of = 많은(꾸밈말). 중심 단어 students(복수)에 맞춰 have. 해석: 올해 우리 반의 많은 학생들이 과학 박람회에 참가 신청을 했다.","formula":"공식 ⑤"},{"id":"11a-C-19","type":"short","prompt":"굵은 부분이 맞으면 ○, 틀리면 바르게 고쳐 쓰세요. The best way to improve your English is to read widely and **listening** to English songs every day.","answer":"(to) listen","explanation":"is 뒤의 짝 의자 to read와 짝. 뒤의 to는 생략 가능. 해석: 영어 실력을 늘리는 가장 좋은 방법은 폭넓게 읽고 매일 영어 노래를 듣는 것이다.","formula":"공식 ⑧"},{"id":"11a-C-20","type":"short","prompt":"굵은 부분이 맞으면 ○, 틀리면 바르게 고쳐 쓰세요. What surprised me most about the trip **were** the kindness of the local people.","answer":"was","explanation":"what절이 통째로 주인석 → 단수. 해석: 그 여행에서 나를 가장 놀라게 한 것은 그 지역 사람들의 친절함이었다.","formula":"공식 ④"},{"id":"11a-C-21","type":"short","prompt":"굵은 부분이 맞으면 ○, 틀리면 바르게 고쳐 쓰세요. My grandmother, along with my parents, **visit** the farm every summer to help with the harvest.","answer":"visits","explanation":"along with my parents는 덧붙인 말이라 걷어 냄. 주인석 My grandmother(단수). 해석: 우리 할머니는 부모님과 함께 수확을 돕기 위해 여름마다 그 농장을 찾으신다.","formula":"공식 ②"},{"id":"11a-C-22","type":"short","prompt":"굵은 부분이 맞으면 ○, 틀리면 바르게 고쳐 쓰세요. Hiking in the mountains and **swim** in the sea are my favorite summer activities.","answer":"swimming","explanation":"and의 짝은 동명사 Hiking. 동명사 둘을 and로 이었으므로 are는 맞음. 해석: 산에서 등산하기와 바다에서 수영하기는 내가 가장 좋아하는 여름 활동이다.","formula":"공식 ④⑦"},{"id":"11a-D-23","type":"mark","prompt":"끼어든 말을 괄호로 묶고, 주어(S)·동사(V)·목적어(O)를 표시하세요. 주어의 중심 단어도 쓰세요. The bridges built over the river in the 1970s need serious repairs.","answer":"[The bridges]S (built over the river) (in the 1970s) [need]V [serious repairs]O. 중심 단어: bridges","explanation":"built는 bridges를 꾸미는 도장 옷(분사구). 중심 단어 bridges(복수) → need. 해석: 1970년대에 강 위에 지어진 다리들은 대대적인 수리가 필요하다.","formula":"공식 ②③"},{"id":"11a-D-24","type":"short","prompt":"and가 이어 주는 두 짝을 찾아 쓰고, 큰 줄 시계석이 왜 is인지 쓰세요. The goal of the campaign is to help people understand climate change and to encourage them to use less energy.","answer":"to help people understand climate change / to encourage them to use less energy. 주인석의 중심 단어 goal이 단수라서 is","explanation":"and 뒤가 to + 동사원형이므로 앞에서 to help를 찾음. understand는 help + 목적어 뒤의 원형이라 짝이 아님. (of the campaign)은 전치사구. 해석: 그 캠페인의 목표는 사람들이 기후 변화를 이해하도록 돕고 그들이 에너지를 덜 쓰도록 격려하는 것이다.","formula":"공식 ①⑧"}]},{"key":"ch11b","label":"11장 (2)","title":"보충: 비교, 그리고 도치·강조·생략","questions":[{"id":"11b-A-1","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) The new library is twice as (large / larger) as the old one.","answer":"large","explanation":"배수사 + as + 원급 + as. as ~ as 사이에는 원급이 온다. 해석: 새 도서관은 옛 도서관보다 두 배 크다.","formula":"공식 ⑦","choices":["large","larger"]},{"id":"11b-A-2","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) This year's test was (very / much) harder than last year's.","answer":"much","explanation":"뒤가 비교급 harder이므로 강조는 much. very는 비교급을 꾸미지 못한다. 해석: 올해 시험은 작년 시험보다 훨씬 어려웠다.","formula":"공식 ④","choices":["very","much"]},{"id":"11b-A-3","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) The climate of Korea is different from (that / those) of Japan.","answer":"that","explanation":"견주는 명사는 The climate(하나). 단수이므로 that = the climate. 해석: 한국의 기후는 일본의 기후와 다르다.","formula":"공식 ⑤","choices":["that","those"]},{"id":"11b-A-4","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) The harder you practice, the (better / best) you will play.","answer":"better","explanation":"The 비교급 ~, the 비교급 ~. best는 최상급이라 맞지 않다. 해석: 열심히 연습할수록 더 잘하게 될 것이다.","formula":"공식 ⑥","choices":["better","best"]},{"id":"11b-A-5","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) She explained the problem as (clear / clearly) as her teacher did.","answer":"clearly","explanation":"as와 as her teacher did를 지우면 She explained the problem ___. 동사를 꾸미는 보조 의자이므로 부사. 해석: 그녀는 선생님만큼 그 문제를 분명하게 설명했다.","formula":"공식 ③","choices":["clear","clearly"]},{"id":"11b-A-6","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Mount Everest is higher than any other (mountain / mountains) in the world.","answer":"mountain","explanation":"비교급 + than any other + 단수명사. 해석: 에베레스트산은 세계의 다른 어떤 산보다 높다.","formula":"공식 ⑧","choices":["mountain","mountains"]},{"id":"11b-B-7","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Never (I have / have I) seen such a clean beach.","answer":"have I","explanation":"부정어 Never가 맨 앞이므로 시계를 찬 have가 주어 I 앞으로 나온다. 해석: 이렇게 깨끗한 해변은 본 적이 없다.","formula":"공식 ⑩","choices":["I have","have I"]},{"id":"11b-B-8","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Little (he knew / did he know) that his life would soon change.","answer":"did he know","explanation":"일반동사 knew뿐이므로 did가 시계를 차고 주어 앞에 서고, know는 원형. 해석: 자신의 삶이 곧 바뀌리라고는 그는 전혀 몰랐다.","formula":"공식 ⑩","choices":["he knew","did he know"]},{"id":"11b-B-9","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) On the wall (hang / hangs) several old photos of our school.","answer":"hang","explanation":"장소 부사구 On the wall이 맨 앞. 주어는 동사 뒤의 several old photos(복수). wall은 괄호 안의 명사. 해석: 벽에는 우리 학교의 옛 사진 몇 장이 걸려 있다.","formula":"공식 ⑬","choices":["hang","hangs"]},{"id":"11b-B-10","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Only after the rain stopped (we could / could we) start the game.","answer":"could we","explanation":"Only after the rain stopped 덩어리 뒤의 큰 줄이 도치된다. after 줄 안은 순서 그대로. 해석: 비가 그친 뒤에야 우리는 경기를 시작할 수 있었다.","formula":"공식 ⑩","choices":["we could","could we"]},{"id":"11b-B-11","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) Rarely (does / do) the students in this class forget their homework.","answer":"do","explanation":"주어는 the students (in this class), 중심 단어 students가 복수이므로 do. 해석: 이 반 학생들은 좀처럼 숙제를 잊지 않는다.","formula":"공식 ⑬","choices":["does","do"]},{"id":"11b-B-12","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. (수능 어법 방식) A: I didn't enjoy the movie. B: Neither (did I / I did).","answer":"did I","explanation":"앞 문장이 부정문이고 시계를 찬 단어가 did이므로 Neither + did + I. 해석: A: 그 영화 재미없었어. B: 나도 그랬어.","formula":"공식 ⑫","choices":["did I","I did"]},{"id":"11b-C-13","type":"choice","prompt":"강조구문이면 「강조」, 가주어 구문이면 「가주어」라고 쓰세요. It was in this room that the meeting was held.","answer":"강조","explanation":"It was와 that을 지우면 The meeting was held in this room. 완전한 문장이므로 강조구문. 해석: 회의가 열린 곳은 바로 이 방이었다.","formula":"공식 ⑭","choices":["강조","가주어"]},{"id":"11b-C-14","type":"choice","prompt":"강조구문이면 「강조」, 가주어 구문이면 「가주어」라고 쓰세요. It is surprising that he passed the test.","answer":"가주어","explanation":"지우면 surprising he passed the test가 되어 문장이 아니다. It이 that절을 대신하는 가주어. 해석: 그가 시험에 합격했다니 놀랍다.","formula":"공식 ⑭","choices":["강조","가주어"]},{"id":"11b-C-15","type":"choice","prompt":"강조구문이면 「강조」, 가주어 구문이면 「가주어」라고 쓰세요. It was my brother that found the lost key.","answer":"강조","explanation":"지우면 My brother found the lost key. 완전한 문장. 주어 my brother를 강조. 해석: 잃어버린 열쇠를 찾은 사람은 바로 우리 형이었다.","formula":"공식 ⑭","choices":["강조","가주어"]},{"id":"11b-C-16","type":"choice","prompt":"괄호 안에서 알맞은 것을 고르세요. She (do / does) look happy today.","answer":"does","explanation":"동사 강조. 주어 She(3인칭 단수, 현재)에 맞춰 does가 시계를 차고 look은 원형. 해석: 그녀는 오늘 정말 행복해 보인다.","formula":"공식 ⑭","choices":["do","does"]},{"id":"11b-C-17","type":"short","prompt":"생략된 주어 + be동사를 넣어 부사절을 다시 쓰세요. When asked about the plan, she smiled.","answer":"When she was asked about the plan","explanation":"부사절 주어가 큰 줄의 주어 she와 같고 동사가 be(수동태 was asked)라서 빠졌다. 해석: 계획에 대해 질문을 받자 그녀는 미소 지었다.","formula":"공식 ⑮"},{"id":"11b-C-18","type":"short","prompt":"생략된 주어 + be동사를 넣어 부사절을 다시 쓰세요. Though tired, he kept working late.","answer":"Though he was tired","explanation":"주어 he가 같고 be동사가 빠졌다. tired는 짝 의자. 해석: 그는 피곤했지만 늦게까지 계속 일했다.","formula":"공식 ⑮"},{"id":"11b-D-19","type":"choice","prompt":"괄호 안에서 고르고, 주어를 쓰세요. Among the students in my class (is / are) a girl who speaks three languages.","answer":"is","explanation":"주어는 a girl. Among the students in my class는 맨 앞에 나온 부사구. 주어는 동사 뒤의 a girl (who speaks three languages), 단수. 해석: 우리 반 학생들 가운데 3개 국어를 하는 여학생이 한 명 있다.","formula":"공식 ⑬","choices":["is","are"]},{"id":"11b-D-20","type":"choice","prompt":"괄호 안에서 고르세요. Not only (does / do) regular exercise improve your health, but it also lifts your mood.","answer":"does","explanation":"주어는 regular exercise(셀 수 없는 명사, 단수). 일반동사 improve뿐이므로 does가 시계를 찬다. 해석: 규칙적인 운동은 건강을 좋게 할 뿐만 아니라 기분도 북돋운다.","formula":"공식 ⑬","choices":["does","do"]},{"id":"11b-D-21","type":"short","prompt":"틀린 곳을 찾아 고쳐 쓰세요. Here comes the buses for the field trip.","answer":"comes → come","explanation":"Here 도치에서 주어는 동사 뒤의 the buses(복수). Here come the buses for the field trip. 해석: 현장 학습 갈 버스들이 온다.","formula":"공식 ⑪"},{"id":"11b-D-22","type":"mark","prompt":"문장 성분을 표시하세요(주어 S, 동사 V, 수식어는 괄호). Down the hill rolled the big red ball.","answer":"(Down the hill) [rolled]V [the big red ball]S.","explanation":"방향 부사구가 맨 앞에 나와 일반동사 rolled가 do 없이 그대로 주어 앞에 왔다. 원래 순서는 The big red ball rolled down the hill. 해석: 크고 빨간 공이 언덕 아래로 굴러 내려갔다.","formula":"공식 ⑪"}]}]}</script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- 문항 자료 ---------- */
+var DATA;
+try { DATA = JSON.parse(document.getElementById('qdata').textContent); }
+catch (e) { DATA = {meta:{}, chapters:[]}; }
+var CH = DATA.chapters || [];
+var META = DATA.meta || {};
+var CHMAP = {}, QMAP = {};
+CH.forEach(function(c){
+  CHMAP[c.key] = c;
+  c.questions.forEach(function(q, i){ QMAP[q.id] = {q:q, ch:c, n:i+1}; });
+});
+var TOTAL = CH.reduce(function(a, c){ return a + c.questions.length; }, 0);
+var TYPE_LABEL = {choice:'고르기', short:'쓰기', mark:'표시하기'};
+
+/* ---------- 기록(localStorage) — 모든 읽기·쓰기는 try/catch ---------- */
+var KEY = 'gruance-basic-grammar-review-v1';
+var canSave = false;
+function fresh(){ return {v:1, q:{}, w:{}, pos:{}}; }
+function isObj(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function loadState(){
+  var raw = null;
+  try { raw = window.localStorage.getItem(KEY); } catch (e) { raw = null; }
+  try {
+    var t = KEY + '-test';
+    window.localStorage.setItem(t, '1');
+    window.localStorage.removeItem(t);
+    canSave = true;
+  } catch (e) { canSave = false; }
+  if (!raw) return fresh();
+  try {
+    var s = JSON.parse(raw);
+    if (!isObj(s)) return fresh();
+    return {v:1, q:isObj(s.q) ? s.q : {}, w:isObj(s.w) ? s.w : {}, pos:isObj(s.pos) ? s.pos : {}};
+  } catch (e) { return fresh(); }
+}
+function saveState(){
+  if (!canSave) return;
+  try { window.localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { canSave = false; }
+}
+function clearState(){
+  S = fresh();
+  try { window.localStorage.removeItem(KEY); } catch (e) {}
+}
+var S = loadState();
+
+function snapshot(id){
+  return {q: S.q[id] ? Object.assign({}, S.q[id]) : null, w: S.w[id] ? Object.assign({}, S.w[id]) : null};
+}
+function restore(id, snap){
+  if (snap.q) S.q[id] = snap.q; else delete S.q[id];
+  if (snap.w) S.w[id] = snap.w; else delete S.w[id];
+}
+/* 오답 상자: 틀리면 상자에 넣고(연속 0), 맞히면 연속 +1, 두 번 연속 맞히면 상자에서 완전히 빠짐 */
+function record(id, ok){
+  var prev = S.q[id], now = Date.now();
+  S.q[id] = {r: ok ? 1 : 0, n: (prev && prev.n ? prev.n : 0) + 1, t: now};
+  if (!ok) {
+    S.w[id] = {k:0, t: now};
+  } else if (S.w[id]) {
+    var k = (S.w[id].k || 0) + 1;
+    if (k >= 2) delete S.w[id]; else S.w[id] = {k:k, t:S.w[id].t};
+  }
+  saveState();
+}
+function chStats(c){
+  var done = 0, ok = 0, wrong = 0;
+  c.questions.forEach(function(q){
+    var r = S.q[q.id];
+    if (r) { done++; if (r.r === 1) ok++; }
+    if (S.w[q.id]) wrong++;
+  });
+  var total = c.questions.length;
+  return {total:total, done:done, ok:ok, wrong:wrong, pct: total ? Math.round(ok * 100 / total) : 0};
+}
+function wrongIds(key){
+  var ids = [];
+  CH.forEach(function(c){
+    if (key && c.key !== key) return;
+    c.questions.forEach(function(q){ if (S.w[q.id]) ids.push(q.id); });
+  });
+  return ids;
+}
+
+/* ---------- 글자 다듬기 ---------- */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function roles(h){
+  return h.replace(/형용사 노릇/g, '<span class="c-adj">형용사 노릇</span>')
+          .replace(/부사 노릇/g, '<span class="c-adv">부사 노릇</span>');
+}
+/* ○·✕ 는 글꼴에 따라 영문 O·X처럼 보여서 그림(SVG)으로 바꿔 그림 */
+var ICON = {
+  o: '<span class="sym" role="img" aria-label="○"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>',
+  x: '<span class="sym" role="img" aria-label="✕"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>'
+};
+function syms(h){ return h.replace(/[○〇◯]/g, ICON.o).replace(/[✕✖×]/g, ICON.x); }
+/* **굵게**, [묶음] → 굵게(괄호는 그대로 보임) */
+function inline(s, withRoles){
+  var h = esc(s);
+  h = h.replace(/\*\*(.+?)\*\*/g, '<b class="hl">$1</b>');
+  h = h.replace(/\[([^\[\]]+)\]/g, '<span class="bk">[<b class="hl">$1</b>]</span>');
+  return syms(withRoles ? roles(h) : h);
+}
+/* 고르기 문항: 책의 지시문 "쓰세요"를 화면에서만 "고르세요"로 (JSON은 책 그대로) */
+function hasBatchim(ch){ var c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; }
+function choiceIns(t){
+  t = t.replace(/고르고,\s*(\S+?)[을를] 쓰세요/g, '고르고, $1도 찾아 보세요');
+  t = t.replace(/([가-힣])([」』"']?)(?:이)?라고 쓰세요/g, function(m, ch, q){ return ch + q + (hasBatchim(ch) ? '을' : '를') + ' 고르세요'; });
+  return t.replace(/쓰세요/g, '고르세요');
+}
+function findClose(s, i, open, close){
+  var d = 0;
+  for (var j = i; j < s.length; j++) {
+    if (s[j] === open) d++;
+    else if (s[j] === close) { d--; if (d === 0) return j; }
+  }
+  return -1;
+}
+/* 문장 성분 표시: [ ]S·O·C 주황, [ ]V 파랑, ( ) 회색 */
+function markHTML(s){
+  s = String(s || '');
+  var out = '', i = 0;
+  while (i < s.length) {
+    var ch = s[i];
+    if (ch === '[') {
+      var j = findClose(s, i, '[', ']');
+      if (j > 0) {
+        var inner = s.slice(i + 1, j), k = j + 1;
+        var m = /^(IO|DO|OC|SC|S|V|O|C|M)(\((간접|직접)\))?/.exec(s.slice(k));
+        var lab = m ? m[0] : '', base = m ? m[1] : '';
+        if (m) k += m[0].length;
+        var cls = base === 'V' ? 'mk-v' : base === 'M' ? 'mk-m' : base ? 'mk-core' : 'mk-plain';
+        out += '<span class="mk ' + cls + '">[' + markHTML(inner) + ']' + (lab ? '<span class="lb">' + esc(lab) + '</span>' : '') + '</span>';
+        i = k; continue;
+      }
+    }
+    if (ch === '(') {
+      var j2 = findClose(s, i, '(', ')');
+      if (j2 > 0) {
+        var in2 = s.slice(i + 1, j2);
+        if (/[A-Za-z]/.test(in2)) {
+          out += '<span class="mk mk-m">(' + markHTML(in2) + ')</span>';
+          i = j2 + 1; continue;
+        }
+      }
+    }
+    out += esc(ch); i++;
+  }
+  return syms(roles(out));
+}
+function legendHTML(){
+  return '<div class="legend" aria-label="색 약속">' +
+    '<span><span class="mk mk-core">[ ]<span class="lb">S·O·C</span></span> 뼈대</span>' +
+    '<span><span class="mk mk-v">[ ]<span class="lb">V</span></span> 시계석</span>' +
+    '<span><span class="mk mk-m">( )</span> 빼도 되는 말</span></div>';
+}
+
+/* 문제 글을 「우리말 지시」와 「영어 문장」으로 나눔 */
+var HANGUL = /[가-힣ㄱ-ㆎ]/;
+function splitPrompt(p){
+  p = String(p || '').trim();
+  var note = '';
+  var nm = /\s*(\([^()]*[가-힣][^()]*\))\s*$/.exec(p);
+  if (nm && nm.index > 0) { note = nm[1]; p = p.slice(0, nm.index); }
+  var last = -1;
+  for (var i = 0; i < p.length; i++) if (HANGUL.test(p[i])) last = i;
+  var res;
+  if (last < 0) res = {ins:'', en:p};
+  else {
+    var k = last + 1;
+    while (k < p.length && /[\s.)\]」』:;?!—–\-]/.test(p[k])) k++;
+    var en = p.slice(k).trim();
+    if (en.length < 6 || !/[A-Za-z]/.test(en)) res = {ins:p, en:''};
+    else res = {ins:p.slice(0, k).trim().replace(/[\s\u2014\u2013:\-]+$/, ''), en:en};
+  }
+  if (note) res.ins = (res.ins ? res.ins + ' ' : '') + note;
+  return res;
+}
+
+/* ---------- 쓰기 문제 채점(너그럽게) ---------- */
+function normAns(s){
+  s = String(s || '');
+  try { s = s.normalize('NFKC'); } catch (e) {}
+  s = s.toLowerCase();
+  s = s.replace(/[’‘‛`´ʼ]/g, "'");
+  s = s.replace(/\bwon't\b/g, 'will not').replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not')
+       .replace(/n't\b/g, ' not').replace(/'m\b/g, ' am').replace(/'re\b/g, ' are')
+       .replace(/'ll\b/g, ' will').replace(/'ve\b/g, ' have');
+  s = s.replace(/->|=>|⇒|➔|➜|⟶/g, '→');
+  s = s.replace(/[〇◯⭕]/g, '○');
+  s = s.replace(/(\d)\s*개/g, '$1').replace(/(\d)\s*형식/g, '$1');
+  s = s.replace(/["'“”„«»「」『』()\[\]{}*]/g, '');
+  s = s.replace(/[\s.,!?;:·\/…~]+/g, '');
+  return s;
+}
+function blanksIn(p){ var m = String(p).match(/\(\s*\)|_{2,}/g); return m ? m.length : 0; }
+function expandParens(a){
+  var list = [a], guard, next, changed;
+  /* who(that), whether(if) → 둘 중 아무거나 */
+  var rx = /([A-Za-z]+)\(([A-Za-z]+)\)/;
+  for (guard = 0; guard < 6; guard++) {
+    changed = false; next = [];
+    list.forEach(function(s){
+      var m = rx.exec(s);
+      if (m) {
+        changed = true;
+        next.push(s.slice(0, m.index) + m[1] + s.slice(m.index + m[0].length));
+        next.push(s.slice(0, m.index) + m[2] + s.slice(m.index + m[0].length));
+      } else next.push(s);
+    });
+    list = next; if (!changed) break;
+  }
+  /* (by the workers), (to) → 있어도 없어도 정답 ('→'가 있는 답은 제외) */
+  var out = [];
+  list.forEach(function(s){
+    if (s.indexOf('→') >= 0) { out.push(s); return; }
+    var vs = [s], orx = /\s*\(([^()]+)\)/;
+    for (var g = 0; g < 4; g++) {
+      var ch = false, nx = [];
+      vs.forEach(function(v){
+        var m = orx.exec(v);
+        if (m) {
+          ch = true;
+          nx.push(v.slice(0, m.index) + ' ' + m[1] + v.slice(m.index + m[0].length));
+          nx.push(v.slice(0, m.index) + v.slice(m.index + m[0].length));
+        } else nx.push(v);
+      });
+      vs = nx; if (!ch) break;
+    }
+    vs.forEach(function(v){ out.push(v); });
+  });
+  return out;
+}
+var OK_WORDS = ['o', '0', '맞음', '맞다', '맞습니다', '맞아요', '틀린곳없음', '고칠곳없음', '없음'];
+function acceptList(q){ return acceptFor(q.answer, q.prompt); }
+function acceptFor(answer, prompt){
+  var A = String(answer || '').trim();
+  var P = String(prompt || '');
+  var en = splitPrompt(P).en || '';
+  var isFix = /고쳐|고치/.test(P);
+  var base = [A];
+  var more = [];
+  base.forEach(function(a){
+    more.push(a);
+    var idx = a.indexOf('→');
+    if (idx >= 0 && isFix) {
+      var lhs = a.slice(0, idx).trim(), rhs = a.slice(idx + 1).trim();
+      if (rhs) more.push(rhs);
+      if (lhs && lhs !== '✕' && en) {
+        var pos = en.toLowerCase().indexOf(lhs.toLowerCase());
+        if (pos >= 0) more.push(en.slice(0, pos) + rhs + en.slice(pos + lhs.length));
+      }
+    }
+  });
+  var bm = /\*\*(.+?)\*\*/.exec(en);
+  if (bm && isFix && A.indexOf('→') < 0) {
+    if (A === '○') more.push(en.replace(/\*\*/g, ''));
+    else { more.push(bm[1] + ' → ' + A); more.push(en.replace(bm[0], A)); }
+  }
+  if (A === '○') OK_WORDS.forEach(function(x){ more.push(x); });
+  var set = {};
+  more.forEach(function(a){
+    var lit = normAns(a); if (lit) set[lit] = 1;   /* 정답을 적힌 그대로 쳐도 정답 */
+    expandParens(a).forEach(function(v){ var n = normAns(v); if (n) set[n] = 1; });
+  });
+  return Object.keys(set);
+}
+function checkShort(q, given){
+  var g = normAns(given);
+  if (!g) return false;
+  return acceptList(q).indexOf(g) >= 0;
+}
+
+/* 「A / B」로 나뉜 답: 칸을 나눠 받고, 모든 부분을 써야 정답.
+   빈칸 문제(빈칸 수 = 답의 수)는 차례대로, 그 밖에는 칸 순서가 바뀌어도 됨.
+   우리말 문장(한글이 많은 부분)은 자동 채점이 어려워 정답을 보고 스스로 채점. */
+var CIRC = ['①', '②', '③', '④', '⑤', '⑥'];
+function hangulCount(s){ var m = String(s).match(/[가-힣]/g); return m ? m.length : 0; }
+function shortParts(q){
+  var A = String(q.answer || '').trim();
+  var raw = A.split(/\s+\/\s+/);
+  if (raw.length < 2) return null;
+  var nb = blanksIn(q.prompt);
+  var seq = nb >= 2 && nb === raw.length;
+  var parts = [];
+  raw.forEach(function(p){
+    p = p.trim();
+    if (!seq && hangulCount(p) >= 8) {
+      /* 「영어 문장. 우리말 설명」은 영어(자동) + 우리말(스스로)로 나눔 */
+      var m = /^([^가-힣]*?[A-Za-z][^가-힣]*?[.!?])\s+(\S.*)$/.exec(p);
+      if (m && /[A-Za-z]+\s+[A-Za-z]+/.test(m[1])) { parts.push({text:m[1].trim(), self:false}); parts.push({text:m[2].trim(), self:true}); }
+      else parts.push({text:p, self:true});
+    } else parts.push({text:p, self:false});
+  });
+  return {seq:seq, parts:parts};
+}
+function gradeShort(q, values){
+  values = values || [];
+  var sp = shortParts(q);
+  if (!sp) { var ok1 = checkShort(q, values[0] || ''); return {ok:ok1, status: ok1 ? 'ok' : 'wrong'}; }
+  var parts = sp.parts, P = q.prompt;
+  var vals = parts.map(function(_, i){ return String(values[i] || ''); });
+  var autoIdx = [], selfIdx = [], matched = {}, used = {};
+  parts.forEach(function(p, i){ (p.self ? selfIdx : autoIdx).push(i); });
+  var acc = parts.map(function(p){ return p.self ? null : acceptFor(p.text, P); });
+  autoIdx.forEach(function(i){
+    var order = sp.seq ? [i] : [i].concat(autoIdx.filter(function(j){ return j !== i; }));
+    for (var t = 0; t < order.length; t++) {
+      var j = order[t];
+      if (used[j]) continue;
+      var g = normAns(vals[j]);
+      if (g && acc[i].indexOf(g) >= 0) { matched[i] = true; used[j] = true; break; }
+    }
+  });
+  /* 모든 부분을 한 칸에 이어 써도 정답 */
+  var whole = normAns(autoIdx.map(function(i){ return parts[i].text; }).join(' '));
+  if (whole && normAns(autoIdx.map(function(i){ return vals[i]; }).join(' ')) === whole) autoIdx.forEach(function(i){ matched[i] = true; });
+  var missing = autoIdx.filter(function(i){ return !matched[i]; });
+  var nOK = autoIdx.length - missing.length;
+  if (missing.length) {
+    return {ok:false, status: nOK > 0 ? 'partial' : 'wrong', nOK:nOK, nAuto:autoIdx.length,
+            missing: missing.map(function(i){ return parts[i].text; })};
+  }
+  if (selfIdx.length) return {ok:null, status:'self'};
+  return {ok:true, status:'ok'};
+}
+window.__GRQ = {checkShort:checkShort, gradeShort:gradeShort, shortParts:shortParts, normAns:normAns,
+                acceptList:acceptList, splitPrompt:splitPrompt, choiceIns:choiceIns, QMAP:QMAP};
+
+/* ---------- 주소(#ch03, #wrong) ---------- */
+function normKey(s){
+  var m = /^(?:ch)?0*(\d{1,2})([ab])?$/.exec(s);
+  if (!m) return null;
+  var key = 'ch' + (m[1].length < 2 ? '0' : '') + m[1] + (m[2] || '');
+  if (!CHMAP[key] && !m[2] && CHMAP[key + 'a']) key += 'a';
+  return CHMAP[key] ? key : null;
+}
+function parseHash(){
+  var h = '';
+  try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) { h = (location.hash || '').replace(/^#/, ''); }
+  h = h.trim().toLowerCase().replace(/\/+$/, '');
+  if (!h) return {view:'home'};
+  var parts = h.split('/');
+  if (parts[0] === 'wrong') {
+    if (parts[1] === 'play') return {view:'wrongplay', key: parts[2] ? normKey(parts[2]) : null};
+    return {view:'wrong'};
+  }
+  var key = normKey(parts[0]);
+  if (key) return {view: parts[1] === 'play' ? 'play' : 'chapter', key:key};
+  return {view:'home', bad:h};
+}
+function go(h){
+  var target = h ? '#' + h : '';
+  if ((location.hash || '') === target || (!h && (location.hash === '' || location.hash === '#'))) render();
+  else location.hash = h;
+}
+
+/* ---------- 화면 ---------- */
+var app = document.getElementById('app');
+var SES = null;           /* 풀고 있는 판 */
+var pendingStart = null;  /* 장을 몇 번부터 풀지 */
+var resetArmed = false;
+
+function labelHTML(label){
+  var m = /^(\d+장)\s*(\(\d\))?$/.exec(label || '');
+  if (!m) return esc(label);
+  return esc(m[1]) + (m[2] ? '<small>' + esc(m[2]) + '</small>' : '');
+}
+function topbar(title, cnt, pct, backHash, backLabel){
+  return '<div class="topbar"><div class="in">' +
+    '<button class="back" data-go="' + esc(backHash) + '" aria-label="' + esc(backLabel) + '">← ' + esc(backLabel) + '</button>' +
+    '<div class="ttl">' + esc(title) + '</div>' + (cnt ? '<div class="cnt">' + esc(cnt) + '</div>' : '') +
+    '</div>' + (pct != null ? '<div class="pbar"><i style="width:' + pct + '%"></i></div>' : '') + '</div>';
+}
+function storageNote(){
+  return canSave ? '' : '<div class="notice" role="status">이 브라우저에서는 기록을 저장할 수 없습니다. 지금 푸는 동안만 기억하고, 창을 닫으면 기록이 사라집니다.</div>';
+}
+
+function viewHome(r){
+  SES = null;
+  var ok = 0, done = 0;
+  CH.forEach(function(c){ var s = chStats(c); ok += s.ok; done += s.done; });
+  var nWrong = wrongIds(null).length;
+  var h = '<header class="hero"><p class="brandline">그루앙스 기초영문법</p><h1>확인 문제 복습</h1><p>장을 골라 책의 확인 문제를 다시 풀어 봅니다.</p></header><main>';
+  if (r && r.bad) h += '<div class="flash" role="status">주소의 「' + esc(r.bad) + '」 장을 찾지 못해서 장 목록을 보여 드립니다.</div>';
+  h += storageNote();
+  h += '<section class="card"><div class="stats">' +
+    '<div class="stat"><b>' + TOTAL + '</b><span>전체 문항</span></div>' +
+    '<div class="stat"><b>' + ok + '</b><span>맞힌 문항</span></div>' +
+    '<div class="stat"><b>' + nWrong + '</b><span>오답 상자</span></div></div>' +
+    '<button class="btn primary block" data-go="wrong"' + '>오답 다시 풀기' + (nWrong ? ' (' + nWrong + ')' : '') + '</button></section>';
+  h += '<h2 style="margin:18px 2px 10px">장 고르기</h2><ul class="chlist">';
+  CH.forEach(function(c){
+    var s = chStats(c);
+    var meta = s.total + '문항 · ' + (s.done ? '맞힘 ' + s.ok + ' (' + s.pct + '%)' : '아직 풀지 않음') + (s.wrong ? ' · 오답 ' + s.wrong : '');
+    h += '<li><button class="chap" data-go="' + c.key + '" aria-label="' + esc(c.label + ' ' + c.title + ', ' + meta) + '">' +
+      '<span class="chno">' + labelHTML(c.label) + '</span>' +
+      '<span class="chmain"><span class="chtitle">' + esc(c.title) + '</span>' +
+      '<span class="chmeta">' + esc(meta) + '</span>' +
+      '<span class="bar" aria-hidden="true"><i style="width:' + s.pct + '%"></i></span></span></button></li>';
+  });
+  h += '</ul>';
+  if (done > 0) h += '<button class="btn ghost small block reset" data-act="reset">' + (resetArmed ? '정말 지울까요? 한 번 더 누르세요' : '내 기록 모두 지우기') + '</button>';
+  h += '</main>';
+  app.innerHTML = h;
+}
+
+function viewChapter(key){
+  SES = null;
+  var c = CHMAP[key], s = chStats(c);
+  var nType = {choice:0, short:0, mark:0};
+  c.questions.forEach(function(q){ if (nType[q.type] != null) nType[q.type]++; });
+  var pos = S.pos[key] || 0;
+  var h = topbar(c.label, '', null, '', '장 목록') + '<main>' + storageNote();
+  h += '<section class="card"><p class="muted" style="margin:0 0 2px;font-weight:700">' + esc(c.label) + '</p><h2>' + esc(c.title) + '</h2>' +
+    '<p class="muted small" style="margin:0 0 10px">' + s.total + '문항 — 고르기 ' + nType.choice + ' · 쓰기 ' + nType.short + ' · 표시하기 ' + nType.mark + '</p>' +
+    '<div class="stats"><div class="stat"><b>' + s.ok + '/' + s.total + '</b><span>맞힌 문항</span></div>' +
+    '<div class="stat"><b>' + s.pct + '%</b><span>맞힌 비율</span></div>' +
+    '<div class="stat"><b>' + s.wrong + '</b><span>오답 상자</span></div></div>';
+  if (pos > 0 && pos < s.total) {
+    h += '<button class="btn primary block" data-act="start" data-from="' + pos + '">이어서 풀기 (' + (pos + 1) + '번부터)</button>' +
+         '<button class="btn block" data-act="start" data-from="0">처음부터 풀기</button>';
+  } else {
+    h += '<button class="btn primary block" data-act="start" data-from="0">풀기 시작</button>';
+  }
+  if (s.wrong) h += '<button class="btn block" data-go="wrong/play/' + key + '">이 장 오답만 다시 풀기 (' + s.wrong + ')</button>';
+  h += '</section>';
+  h += '<section class="card"><h3 style="margin-top:0">이렇게 풉니다</h3><ul class="howto">' +
+    '<li><b>고르기</b> — 보기를 누르면 바로 채점하고 풀이를 보여 줍니다.</li>' +
+    '<li><b>쓰기</b> — 답을 쓰고 「확인」을 누릅니다. 띄어쓰기·대문자·마침표·따옴표는 달라도 괜찮습니다.</li>' +
+    '<li><b>표시하기</b> — 공책에 먼저 문장 성분을 표시한 뒤, 정답을 보고 스스로 맞음·틀림을 고릅니다.</li>' +
+    '<li>틀린 문제는 오답 상자에 모입니다. 두 번 연속 맞히면 상자에서 빠집니다.</li></ul></section>';
+  h += '</main>';
+  app.innerHTML = h;
+}
+
+function viewWrong(){
+  SES = null;
+  var ids = wrongIds(null);
+  var h = topbar('오답 다시 풀기', '', null, '', '장 목록') + '<main>' + storageNote();
+  h += '<section class="card"><h2>오답 상자</h2>';
+  if (!ids.length) {
+    h += '<p>오답 상자가 비어 있습니다. 장을 골라 문제를 풀어 보세요. 틀린 문제가 생기면 여기에 모입니다.</p>' +
+         '<button class="btn primary block" data-go="">장 고르기</button></section></main>';
+    app.innerHTML = h; return;
+  }
+  var once = ids.filter(function(id){ return (S.w[id].k || 0) >= 1; }).length;
+  h += '<p>상자에 <b>' + ids.length + '문제</b>가 있습니다' + (once ? ' (그중 한 번 맞힌 문제 ' + once + ')' : '') + '.</p>' +
+       '<p class="muted small" style="margin-top:0">다시 풀어 맞히면 이번 판에서 빠지고, <b>두 번 연속</b> 맞히면 상자에서 완전히 빠집니다. 틀리면 이번 판 끝에 한 번 더 나옵니다.</p>' +
+       '<button class="btn primary block" data-go="wrong/play">전체 오답 다시 풀기 (' + ids.length + ')</button></section>';
+  h += '<h3 style="margin:16px 2px 8px">장별로 풀기</h3>';
+  CH.forEach(function(c){
+    var n = wrongIds(c.key).length;
+    if (!n) return;
+    h += '<button class="boxrow" data-go="wrong/play/' + c.key + '"><span><b>' + esc(c.label) + '</b> <span class="muted small">' + esc(c.title) + '</span></span><span class="n">' + n + '문제</span></button>';
+  });
+  h += '</main>';
+  app.innerHTML = h;
+}
+
+function shuffle(a){
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function ensureSession(mode, key){
+  key = key || null;
+  if (SES && SES.mode === mode && SES.key === key) return true;
+  if (mode === 'chapter') {
+    var c = CHMAP[key], ids = c.questions.map(function(q){ return q.id; });
+    var start = pendingStart != null ? pendingStart : (S.pos[key] || 0);
+    pendingStart = null;
+    if (!(start >= 0 && start < ids.length)) start = 0;
+    SES = {mode:mode, key:key, queue:ids, i:start, start:start, results:[], st:null};
+  } else {
+    var w = wrongIds(key);
+    if (!w.length) { SES = null; return false; }
+    SES = {mode:mode, key:key, queue:shuffle(w), i:0, results:[], st:null};
+  }
+  return true;
+}
+function isLast(){ return SES.i >= SES.queue.length - 1; }
+function streakHTML(id){
+  var k = S.w[id] ? (S.w[id].k || 0) : null;
+  if (k == null) return '';
+  return '<span class="streak" title="두 번 연속 맞히면 상자에서 빠집니다">연속 맞힘 ' + k + '/2</span>';
+}
+
+function viewPlay(mode, key){
+  if (!ensureSession(mode, key)) { go('wrong'); return; }
+  if (SES.i >= SES.queue.length) { viewSummary(); return; }
+  var id = SES.queue[SES.i], e = QMAP[id];
+  if (!e) { SES.i++; viewPlay(mode, key); return; }
+  var q = e.q, c = e.ch, st = SES.st;
+  var title, cnt, pct, back, backLabel;
+  if (mode === 'chapter') {
+    title = c.label + ' ' + c.title; cnt = (SES.i + 1) + ' / ' + SES.queue.length;
+    pct = Math.round(SES.i * 100 / SES.queue.length); back = c.key; backLabel = '나가기';
+  } else {
+    title = '오답 다시 풀기' + (SES.key ? ' · ' + CHMAP[SES.key].label : '');
+    cnt = '남은 ' + (SES.queue.length - SES.i); pct = null; back = 'wrong'; backLabel = '나가기';
+  }
+  var sp = splitPrompt(q.prompt);
+  if (q.type === 'choice') sp.ins = choiceIns(sp.ins);
+  var h = topbar(title, cnt, pct, back, backLabel) + '<main>';
+  h += '<article class="card q" data-qid="' + esc(q.id) + '" data-type="' + esc(q.type) + '">';
+  h += '<div class="qtags"><span class="tag t-' + esc(q.type) + '">' + esc(TYPE_LABEL[q.type] || q.type) + '</span>' +
+       (mode === 'wrong' ? '<span class="tag t-ch">' + esc(c.label) + '</span>' + streakHTML(q.id) : '') +
+       '<span class="qid">' + esc(q.id) + '</span></div>';
+  if (sp.en) {
+    if (sp.ins) h += '<p class="ins">' + inline(sp.ins) + '</p>';
+    h += '<p class="en" lang="en">' + inline(sp.en) + '</p>';
+  } else {
+    h += '<p class="whole">' + inline(sp.ins) + '</p>';
+  }
+
+  if (q.type === 'choice') {
+    h += '<div class="choices" role="group" aria-label="보기">';
+    (q.choices || []).forEach(function(chc, idx){
+      var cls = 'choice', mk = '';
+      if (st) {
+        if (chc === q.answer) { cls += ' is-ans'; mk = '<span class="cmark">' + ICON.o + ' 정답</span>'; }
+        else if (idx === st.pick) { cls += ' is-wrong'; mk = '<span class="cmark">' + ICON.x + ' 고른 답</span>'; }
+        else cls += ' is-dim';
+      }
+      h += '<button class="' + cls + '" data-act="pick" data-i="' + idx + '"' + (st ? ' disabled' : '') + '><span>' + inline(chc) + '</span>' + mk + '</button>';
+    });
+    h += '</div>';
+  } else if (q.type === 'short') {
+    var msp = shortParts(q);
+    var INP = ' class="inp ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"';
+    if (!st) {
+      if (!msp) {
+        h += '<label class="lab" for="ans0">답 쓰기</label>' +
+          '<input id="ans0"' + INP + ' enterkeyhint="done" placeholder="여기에 답을 쓰세요">';
+      } else {
+        var hasSelf = false;
+        h += '<p class="hint" style="margin-top:12px">답이 ' + msp.parts.length + '개입니다. 칸마다 하나씩 쓰세요.</p>';
+        msp.parts.forEach(function(p, i){
+          if (p.self) hasSelf = true;
+          var lab = (msp.seq ? '빈칸 ' : '답 ') + CIRC[i] + (p.self ? ' · 우리말' : '');
+          h += '<label class="lab" for="ans' + i + '">' + lab + '</label>' +
+            '<input id="ans' + i + '"' + INP + ' enterkeyhint="' + (i < msp.parts.length - 1 ? 'next' : 'done') + '" placeholder="' + (p.self ? '우리말로 쓰세요' : CIRC[i] + ' 답') + '">';
+        });
+        if (hasSelf) h += '<p class="hint">우리말 칸은 정답을 본 뒤 스스로 채점합니다.</p>';
+      }
+      h += '<div class="row"><button class="btn primary" data-act="check">확인</button><button class="btn" data-act="giveup">모르겠어요</button></div>' +
+        '<p class="hint">띄어쓰기·대문자·마침표·따옴표는 달라도 괜찮습니다.</p>';
+    } else {
+      var gv = st.given || [];
+      var any = gv.some(function(v){ return v; });
+      h += '<div class="given"><span class="k">내 답</span> ';
+      if (!any) h += '<span class="muted">(쓰지 않음)</span>';
+      else if (!msp) h += esc(gv[0]);
+      else h += gv.map(function(v, i){ return '<span class="gpart">' + CIRC[i] + ' ' + (v ? esc(v) : '<span class="muted">(빈칸)</span>') + '</span>'; }).join('');
+      h += '</div>';
+    }
+  } else {
+    if (!st) {
+      h += '<div class="note"><b>먼저 공책에 표시해 보세요.</b><br>뼈대는 [ ]로 묶고 S·V·O·C를 붙이고, 빼도 되는 말은 ( )로 묶습니다.</div>' +
+           '<button class="btn primary block" data-act="reveal">정답 보기</button>';
+    }
+  }
+  if (!st) h += '<button class="skip" data-act="skip">이 문제 건너뛰기</button>';
+  h += '</article>';
+  if (st) h += feedbackHTML(q, c, st, mode);
+  h += '</main>';
+  app.innerHTML = h;
+}
+
+function feedbackHTML(q, c, st, mode){
+  var g = st.g || {};
+  var selfShort = (q.type === 'short' && g.status === 'self');
+  var pending = (q.type === 'mark' || selfShort) && st.ok == null;
+  var title;
+  if (pending) title = selfShort ? '자동으로 확인한 부분은 맞았습니다' : '정답과 비교해 보세요';
+  else if (st.ok) title = ICON.o + ' 맞았습니다!';
+  else if (g.status === 'partial' && !st.over) title = ICON.x + ' ' + (g.nOK * 2 === g.nAuto ? '반만' : '일부만') + ' 맞았습니다';
+  else title = ICON.x + ' 틀렸습니다';
+  var h = '<section class="fb' + (pending ? '' : st.ok ? ' ok' : ' no') + '" id="fb" role="status">';
+  h += '<p class="fb-title">' + title + '</p>';
+  if (!pending && !st.ok && g.status === 'partial' && g.missing) {
+    h += '<div class="ansbox"><span class="k">나머지</span><div class="ans">' +
+         g.missing.map(function(t){ return '<div>' + inline(t, true) + '</div>'; }).join('') + '</div></div>';
+  }
+  var ansHTML;
+  if (q.type === 'mark') ansHTML = markHTML(q.answer);
+  else {
+    var asp = q.type === 'short' ? shortParts(q) : null;
+    ansHTML = asp ? asp.parts.map(function(p, i){ return '<div>' + CIRC[i] + ' ' + inline(p.text, true) + '</div>'; }).join('') : inline(q.answer, true);
+  }
+  h += '<div class="ansbox"><span class="k">' + (g.status === 'partial' && !st.ok ? '전체 정답' : '정답') + '</span><div class="ans' + (q.type === 'mark' ? ' markans' : '') + '">' + ansHTML + '</div></div>';
+  if (q.type === 'mark') h += legendHTML();
+  if (q.explanation) h += '<p class="exp"><span class="k">풀이</span> ' + inline(q.explanation, true) + '</p>';
+  if (q.formula) h += '<p class="formula"><span class="chip">' + (mode === 'wrong' ? esc(c.label) + ' ' : '') + esc(q.formula) + '</span> <span class="muted">' + esc(c.label) + ' 「공식 정리」 표에서 다시 확인하세요.</span></p>';
+  if (pending) {
+    h += '<p class="self-q">' + (selfShort ? '우리말로 쓴 부분도 정답과 뜻이 같았나요?' : '내 표시가 정답과 같았나요?') + '</p><div class="row">' +
+         '<button class="btn okbtn" data-act="self" data-v="1">' + ICON.o + ' 맞았어요</button>' +
+         '<button class="btn nobtn" data-act="self" data-v="0">' + ICON.x + ' 틀렸어요</button></div>';
+  } else {
+    /* 문장처럼 긴 답만: 뜻이 같은데 모양이 달라 틀림이 된 경우 스스로 바로잡기 */
+    var typed = (st.given || []).some(function(v){ return v; });
+    if (q.type === 'short' && !st.ok && typed && /\s/.test(String(q.answer).trim())) {
+      h += '<button class="btn small block" data-act="override">정답과 뜻이 같다면 → 맞음으로 바꾸기</button>';
+    }
+    if (st.over) h += '<p class="muted small" style="margin:8px 0 0">맞음으로 바꿨습니다.</p>';
+    h += '<button class="btn primary block" data-act="next">' + (isLast() ? '결과 보기' : '다음 문제 →') + '</button>';
+  }
+  h += '</section>';
+  return h;
+}
+
+function viewSummary(){
+  var mode = SES.mode, res = SES.results;
+  var okN = res.filter(function(x){ return x.ok; }).length;
+  var wrongs = res.filter(function(x){ return !x.ok; });
+  var h, c;
+  if (mode === 'chapter') {
+    c = CHMAP[SES.key];
+    var s = chStats(c);
+    h = topbar(c.label + ' 결과', '', 100, c.key, '나가기') + '<main><section class="card">';
+    h += '<p class="muted" style="margin:0;font-weight:700">' + esc(c.label) + ' ' + esc(c.title) + '</p><h2>이번 판 끝!</h2>';
+    if (res.length) {
+      h += '<p class="big">' + res.length + '문제 중 <b>' + okN + '</b>문제 맞힘</p>';
+    } else h += '<p class="big">푼 문제가 없습니다.</p>';
+    h += '<p class="muted small">이 장 전체 기록: 맞힘 ' + s.ok + '/' + s.total + ' (' + s.pct + '%) · 오답 상자 ' + s.wrong + '</p>';
+    var uniqW = {};
+    wrongs.forEach(function(x){ uniqW[x.id] = 1; });
+    var wl = Object.keys(uniqW);
+    if (wl.length) {
+      h += '<h3>틀린 문제</h3><ul class="wlist">';
+      wl.forEach(function(id){ var q = QMAP[id].q; h += '<li><span class="wid">' + esc(id) + '</span>' + inline(shortText(q.prompt)) + '</li>'; });
+      h += '</ul>';
+    }
+    if (s.wrong) h += '<button class="btn primary block" data-go="wrong/play/' + c.key + '">틀린 문제 다시 풀기 (' + s.wrong + ')</button>';
+    h += '<button class="btn block" data-act="start" data-from="0" data-key="' + c.key + '">처음부터 다시 풀기</button>' +
+         '<button class="btn block" data-go="">장 목록</button></section></main>';
+  } else {
+    var left = wrongIds(SES.key);
+    var once = left.filter(function(id){ return (S.w[id].k || 0) >= 1; }).length;
+    var grad = 0, seen = {};
+    res.forEach(function(x){ if (x.ok && !seen[x.id]) { seen[x.id] = 1; if (!S.w[x.id]) grad++; } });
+    h = topbar('오답 다시 풀기 결과', '', 100, 'wrong', '나가기') + '<main><section class="card"><h2>이번 판 끝!</h2>';
+    h += '<p class="big">' + res.length + '번 풀어서 <b>' + okN + '</b>번 맞힘</p>';
+    if (grad) h += '<p>두 번 연속 맞혀서 상자에서 빠진 문제: <b>' + grad + '</b></p>';
+    h += '<p>상자에 남은 문제: <b>' + left.length + '</b>' + (once ? ' (그중 ' + once + '문제는 한 번 더 맞히면 빠집니다)' : '') + '</p>';
+    if (left.length) h += '<button class="btn primary block" data-act="again">한 판 더 풀기 (' + left.length + ')</button>';
+    h += '<button class="btn block" data-go="wrong">오답 상자</button><button class="btn block" data-go="">장 목록</button></section></main>';
+  }
+  app.innerHTML = h;
+}
+function shortText(p){
+  var sp = splitPrompt(p), t = sp.en || sp.ins;
+  return t.length > 90 ? t.slice(0, 88) + '…' : t;
+}
+
+function render(){
+  var r = parseHash();
+  if (r.view !== 'home') resetArmed = false;
+  if (r.view === 'home') viewHome(r);
+  else if (r.view === 'chapter') viewChapter(r.key);
+  else if (r.view === 'play') viewPlay('chapter', r.key);
+  else if (r.view === 'wrong') viewWrong();
+  else if (r.view === 'wrongplay') viewPlay('wrong', r.key);
+  var v = document.getElementById('ver');
+  if (v) v.textContent = '문항 ' + TOTAL + '개 · ' + (META.built || '') + ' 기준';
+}
+
+/* ---------- 누르기 ---------- */
+function scrollTop(){ try { window.scrollTo(0, 0); } catch (e) {} }
+function showFeedback(){
+  var fb = document.getElementById('fb');
+  if (fb && fb.scrollIntoView) { try { fb.scrollIntoView({block:'nearest', behavior:'smooth'}); } catch (e) { fb.scrollIntoView(); } }
+}
+function curQ(){ return QMAP[SES.queue[SES.i]].q; }
+function answered(ok){
+  var q = curQ();
+  SES.st.snap = snapshot(q.id);
+  record(q.id, ok);
+  SES.results.push({id:q.id, ok:ok});
+  if (SES.mode === 'chapter') {
+    var nx = SES.i + 1;
+    if (nx < SES.queue.length) S.pos[SES.key] = nx; else delete S.pos[SES.key];
+    saveState();
+  } else if (!ok) {
+    SES.queue.push(q.id); SES.st.requeued = true;   /* 틀리면 이번 판 끝에 다시 */
+  }
+}
+function act(name, el){
+  var q, ok;
+  if (name === 'start') {
+    var key = el.getAttribute('data-key') || parseHash().key;
+    SES = null; pendingStart = parseInt(el.getAttribute('data-from'), 10) || 0;
+    go(key + '/play'); scrollTop(); return;
+  }
+  if (name === 'reset') {
+    if (!resetArmed) { resetArmed = true; render(); return; }
+    resetArmed = false; clearState(); render(); return;
+  }
+  if (name === 'again') { SES = null; render(); scrollTop(); return; }
+  if (!SES) return;
+  q = curQ();
+  if (name === 'pick') {
+    if (SES.st) return;
+    var i = parseInt(el.getAttribute('data-i'), 10);
+    ok = q.choices[i] === q.answer;
+    SES.st = {pick:i, ok:ok}; answered(ok); render(); showFeedback();
+  } else if (name === 'check') {
+    if (SES.st) return;
+    var inputs = [].slice.call(document.querySelectorAll('input.ans'));
+    var vals = inputs.map(function(el){ return el.value.trim(); });
+    if (!vals.some(function(v){ return v; })) {
+      if (inputs[0]) { inputs[0].placeholder = '답을 쓰거나 「모르겠어요」를 누르세요'; inputs[0].focus(); }
+      return;
+    }
+    inputs.forEach(function(el){ el.blur(); });
+    var gr = gradeShort(q, vals);
+    SES.st = {given:vals, ok:gr.ok, g:gr};
+    if (gr.ok !== null) answered(gr.ok);      /* null = 우리말 부분 스스로 채점 기다림 */
+    render(); showFeedback();
+  } else if (name === 'giveup') {
+    if (SES.st) return;
+    SES.st = {given:[], ok:false}; answered(false); render(); showFeedback();
+  } else if (name === 'reveal') {
+    if (SES.st) return;
+    SES.st = {revealed:true, ok:null}; render(); showFeedback();
+  } else if (name === 'self') {
+    if (!SES.st || SES.st.ok != null) return;
+    ok = el.getAttribute('data-v') === '1';
+    SES.st.ok = ok; answered(ok); render(); showFeedback();
+  } else if (name === 'override') {
+    var st = SES.st;
+    if (!st || st.ok || !st.snap) return;
+    restore(q.id, st.snap); record(q.id, true);
+    st.ok = true; st.over = true;
+    for (var r = SES.results.length - 1; r >= 0; r--) if (SES.results[r].id === q.id) { SES.results[r].ok = true; break; }
+    if (st.requeued) {
+      for (var j = SES.queue.length - 1; j > SES.i; j--) if (SES.queue[j] === q.id) { SES.queue.splice(j, 1); break; }
+      st.requeued = false;
+    }
+    render(); showFeedback();
+  } else if (name === 'next' || name === 'skip') {
+    if (name === 'skip' && SES.mode === 'chapter') {
+      var nx = SES.i + 1;
+      if (nx < SES.queue.length) S.pos[SES.key] = nx; else delete S.pos[SES.key];
+      saveState();
+    }
+    SES.i++; SES.st = null; render(); scrollTop();
+  }
+}
+document.addEventListener('click', function(ev){
+  var el = ev.target.closest ? ev.target.closest('[data-act],[data-go]') : null;
+  if (!el || el.disabled) return;
+  if (el.hasAttribute('data-go')) { ev.preventDefault(); go(el.getAttribute('data-go')); scrollTop(); return; }
+  act(el.getAttribute('data-act'), el);
+});
+document.addEventListener('keydown', function(ev){
+  var t = ev.target;
+  if (ev.key === 'Enter' && t && t.classList && t.classList.contains('ans')) {
+    ev.preventDefault();
+    var all = [].slice.call(document.querySelectorAll('input.ans')), k = all.indexOf(t);
+    if (k >= 0 && k < all.length - 1) all[k + 1].focus(); else act('check', t);
+  }
+});
+window.addEventListener('hashchange', function(){ render(); });
+render();
+})();
+</script>
+</body>
+</html>
