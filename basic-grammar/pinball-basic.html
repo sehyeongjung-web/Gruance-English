@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@600;800;900&family=Bungee&display=swap" rel="stylesheet">
   <style>
     :root {
       --neon-cyan: #00f5d4;
@@ -31,7 +31,7 @@
     }
 
     .font-arcade {
-      font-family: 'Orbitron', sans-serif;
+      font-family: 'Bungee', 'Orbitron', sans-serif;
     }
 
     .font-title-kr {
@@ -206,10 +206,10 @@
               영문법 뼈대 핀볼 & 회전초밥 아케이드
             </h1>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
-              v5.0 SUB-GATE & SEMANTIC AI
+              v5.1 SUB-GATE & SEMANTIC AI
             </span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">목적어(O) 2단 분기(IO/DO) 물리 챔버 + 다품사 회전초밥 & 문맥 의미 검증 시스템!</p>
+          <p class="text-xs text-slate-400 hidden sm:block">받는 자리(O)가 받침 달린 의자(IO) · 받는 자리(O)로 갈라지는 핀볼 + 회전초밥 문장 만들기!</p>
         </div>
       </div>
 
@@ -298,7 +298,7 @@
         <div class="flex items-center justify-between mb-2.5">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-            <h2 class="text-sm sm:text-base font-bold text-slate-200">실제 공이 안착한 문장 뼈대 (O 하단 IO / DO 분기)</h2>
+            <h2 class="text-sm sm:text-base font-bold text-slate-200">실제 공이 안착한 문장 뼈대 (받는 자리 아래 IO / O 분기)</h2>
           </div>
           <span id="phaseBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/40">
             1단계: 공을 모두 발사하세요
@@ -309,7 +309,7 @@
 
         <div class="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
           <div>
-            🎯 <strong class="text-amber-300">목적어(O) 2단 챔버:</strong> 공 1개가 들어가면 <strong class="text-white">3형식(DO)</strong>, 공 2개가 들어가 <strong class="text-amber-300">IO+DO</strong>가 모두 차면 <strong class="text-white">4형식</strong>!
+            🎯 <strong class="text-amber-300">받는 자리(O) 2단 챔버:</strong> 공 1개가 들어가면 <strong class="text-white">3형식</strong>, 공 2개가 들어가 <strong class="text-amber-300">받침 달린 의자(IO) + 받는 자리(O)</strong>가 모두 차면 <strong class="text-white">4형식</strong>!
           </div>
         </div>
       </div>
@@ -346,7 +346,7 @@
       <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
         <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80">
           <strong class="text-pink-400 block mb-1">1단계: 가변 공(2~4개) 발사 & O 하단 2단 분기 챔버</strong>
-          공이 <b>O(목적어)</b> 칸에 들어가면 아래쪽 <b>2단 서브 챔버</b>의 중앙 핀에 튕겨 <b>IO(간접목적어)</b> 또는 <b>DO(직접목적어)</b>로 물리적으로 떨어집니다. 목적어 1개만 차면 <b>3형식</b>, IO와 DO가 둘 다 차면 <b>4형식</b>이 됩니다!
+          공이 <b>받는 자리(O · 목적어)</b> 칸에 들어가면 아래쪽 <b>2단 서브 챔버</b>의 중앙 핀에 튕겨 <b>받침 달린 의자(IO · 간접목적어)</b> 또는 <b>받는 자리(O · 직접목적어)</b>로 물리적으로 떨어집니다. 받는 자리 하나만 차면 <b>3형식</b>, 받침 달린 의자와 받는 자리가 둘 다 차면 <b>4형식</b>이 됩니다!
         </div>
         <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80">
           <strong class="text-amber-400 block mb-1">2단계: 문장 형식 판별 (1~5형식)</strong>
@@ -354,7 +354,7 @@
         </div>
         <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80">
           <strong class="text-cyan-400 block mb-1">3단계: 다품사 회전초밥 & 2단계(품사 + 문맥 의미) 검증</strong>
-          열차에는 22개 단어가 모두 지나갑니다. <b>품사</b>가 틀리면 물론이고, <b>품사는 맞더라도 앞 단어와 문장 뜻이 어색하면(예: 폭우가 케이크를 구웠다) 경고 메시지</b>가 뜹니다! 이미 담은 접시를 클릭하면 뺄 수 있습니다.
+          회전 벨트에는 22개 단어가 모두 지나갑니다. <b>품사</b>가 틀리면 물론이고, <b>품사는 맞더라도 앞 단어와 문장 뜻이 어색하면(예: 폭우가 케이크를 구웠다) 경고 메시지</b>가 뜹니다! 이미 담은 접시를 클릭하면 뺄 수 있습니다.
         </div>
       </div>
       <button onclick="toggleHelpModal(false)" class="btn-arcade btn-cyan w-full mt-5 py-3 rounded-xl font-title-kr text-lg">
@@ -371,7 +371,7 @@
   <script>
     /**
      * =========================================================================
-     * 1. Web Audio API 아케이드 신디사이저 BGM & 효과음 엔진
+     * 1. Web Audio API 아케이드 신디사이저 BGM & 효과음 장치
      * =========================================================================
      */
     class ArcadeAudioEngine {
@@ -579,7 +579,7 @@
           { type: '부사구', text: 'until the very end', kr: '바로 끝까지' },
           { type: '분사구문', text: 'encouraging everyone around', kr: '주변 모든 이들을 격려하면서' }
         ]},
-        { S: ['human_cook', 'human_guide'], V: ['v_sound'], C: ['adj_calm', 'adj_brilliant'], say: w => `${kS(w.S)} ${w.C.f.ge} 들렸다.`, tip: '감각동사 sound 뒤의 주격보어(C) 자리에는 부사(-ly)가 아닌 형용사가 옵니다!', modifiers: [
+        { S: ['human_cook', 'human_guide'], V: ['v_sound'], C: ['adj_calm', 'adj_brilliant'], say: w => `${kS(w.S)} ${w.C.f.ge} 들렸다.`, tip: '감각동사 sound 뒤의 짝 의자(주격보어 C) 자리에는 부사(-ly)가 아닌 형용사가 옵니다!', modifiers: [
           { type: '전치사구', text: 'on the live broadcast', kr: '생방송에서' },
           { type: '부사구', text: 'throughout the meeting', kr: '회의 내내' },
           { type: '분사구문', text: 'answering every question', kr: '모든 질문에 답하면서' }
@@ -592,25 +592,25 @@
       ],
       // 3형식: S + V + DO (목적어 1개!)
       3: [
-        { S: ['human_cook'], V: ['v_bake'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 구웠다.`, tip: '목적어(DO: a warm cake)가 1개만 있는 전형적인 3형식 문장입니다.', modifiers: [
+        { S: ['human_cook'], V: ['v_bake'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 구웠다.`, tip: '받는 자리(목적어: a warm cake)가 하나만 있는 전형적인 3형식 문장입니다.', modifiers: [
           { type: '전치사구', text: 'in the kitchen oven', kr: '주방 오븐에서' },
           { type: '부사구', text: 'early this morning', kr: '오늘 아침 일찍' },
           { type: '분사구문', text: 'using organic butter', kr: '유기농 버터를 사용해서' }
         ]},
-        { S: ['human_cook', 'human_guide'], V: ['v_send'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 보냈다.`, tip: 'send 뒤에 목적어(DO) 1개만 오면 3형식 문장이 됩니다.', modifiers: [
+        { S: ['human_cook', 'human_guide'], V: ['v_send'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 보냈다.`, tip: 'send 뒤에 받는 자리(목적어) 하나만 오면 3형식 문장이 됩니다.', modifiers: [
           { type: '전치사구', text: 'by express mail', kr: '빠른 우편으로' },
           { type: '부사구', text: 'yesterday afternoon', kr: '어제 오후에' },
           { type: '분사구문', text: 'hoping for a quick reply', kr: '빠른 답장을 바라면서' }
         ]}
       ],
-      // 4형식: S + V + IO + DO (목적어 2개: 간목 + 직목!)
+      // 4형식: S + V + IO + DO (목적어 2개: 받침 달린 의자 + 받는 자리)
       4: [
-        { S: ['human_cook'], V: ['v_bake'], IO: ['recipient_human'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 구워 주었다.`, tip: 'bake + 사람(IO) + 음식(DO) 순서로 목적어 2개가 이어지는 4형식 수여동사 구문입니다.', modifiers: [
+        { S: ['human_cook'], V: ['v_bake'], IO: ['recipient_human'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 구워 주었다.`, tip: 'bake + 사람(받침 달린 의자 IO) + 음식(받는 자리 O) 순서로 목적어 2개가 이어지는 4형식 수여동사 구문입니다.', modifiers: [
           { type: '전치사구', text: 'for the celebration party', kr: '축하 파티를 위해' },
           { type: '부사구', text: 'with great care', kr: '정성을 다해' },
           { type: '분사구문', text: 'smiling warmly at them', kr: '그들에게 따뜻하게 미소 지으며' }
         ]},
-        { S: ['human_cook', 'human_guide'], V: ['v_send'], IO: ['recipient_human'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 보내 주었다.`, tip: 'send + 간접목적어(IO: 받는 사람) + 직접목적어(DO: 보내는 물건)의 4형식입니다.', modifiers: [
+        { S: ['human_cook', 'human_guide'], V: ['v_send'], IO: ['recipient_human'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 보내 주었다.`, tip: 'send + 받침 달린 의자(간접목적어 IO: 받는 사람) + 받는 자리(직접목적어 O: 보내는 물건)의 4형식입니다.', modifiers: [
           { type: '전치사구', text: 'from abroad', kr: '해외에서' },
           { type: '부사구', text: 'right before the holiday', kr: '휴일 바로 전에' },
           { type: '분사구문', text: 'expressing his gratitude', kr: '감사를 표현하면서' }
@@ -618,17 +618,17 @@
       ],
       // 5형식: S + V + DO + OC
       5: [
-        { S: ['human_cook', 'human_guide'], V: ['v_keep'], DO: ['window'], OC: ['adj_open'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 두었다.`, tip: 'keep + 목적어(the window) + 목적격보어(open: 형용사)의 5형식 구문입니다.', modifiers: [
+        { S: ['human_cook', 'human_guide'], V: ['v_keep'], DO: ['window'], OC: ['adj_open'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 두었다.`, tip: 'keep + 받는 자리(목적어 the window) + 짝 의자(목적격보어 open: 형용사)의 5형식 구문입니다.', modifiers: [
           { type: '전치사구', text: 'for fresh air', kr: '신선한 공기를 위해' },
           { type: '부사구', text: 'all afternoon', kr: '오후 내내' },
           { type: '분사구문', text: 'letting the cool breeze in', kr: '시원한 산들바람을 들여보내며' }
         ]},
-        { S: ['weather'], V: ['v_keep'], DO: ['recipient_human'], OC: ['adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 있게 했다.`, tip: '무생물 주어(The heavy rain) + keep + 목적어 + 형용사(OC)의 5형식입니다.', modifiers: [
+        { S: ['weather'], V: ['v_keep'], DO: ['recipient_human'], OC: ['adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 있게 했다.`, tip: '무생물 주어(The heavy rain) + keep + 받는 자리(목적어) + 짝 의자(형용사 OC)의 5형식입니다.', modifiers: [
           { type: '전치사구', text: 'inside the cozy cabin', kr: '아늑한 오두막 안에서' },
           { type: '부사구', text: 'throughout the evening', kr: '저녁 내내' },
           { type: '분사구문', text: 'soothing their anxiety', kr: '그들의 불안감을 달래주면서' }
         ]},
-        { S: ['human_cook', 'human_guide'], V: ['v_consider'], DO: ['recipient_human'], OC: ['adj_brilliant', 'adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.dago} 여겼다.`, tip: 'consider + 목적어(O) + 형용사(OC): "O를 ~하다고 여기다"라는 대표적 5형식입니다.', modifiers: [
+        { S: ['human_cook', 'human_guide'], V: ['v_consider'], DO: ['recipient_human'], OC: ['adj_brilliant', 'adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.dago} 여겼다.`, tip: 'consider + 받는 자리(O) + 짝 의자(형용사 OC): "O를 ~하다고 여기다"라는 대표적 5형식입니다.', modifiers: [
           { type: '전치사구', text: 'in every competition', kr: '모든 대회에서' },
           { type: '부사구', text: 'from the very first day', kr: '바로 첫날부터' },
           { type: '분사구문', text: 'praising their teamwork', kr: '그들의 팀워크를 칭찬하면서' }
@@ -660,18 +660,18 @@
     const PATTERN_META = {
       1: { name: '1형식 (S + V)', slots: ['S', 'V'] },
       2: { name: '2형식 (S + V + C)', slots: ['S', 'V', 'C'] },
-      3: { name: '3형식 (S + V + DO)', slots: ['S', 'V', 'DO'] },
-      4: { name: '4형식 (S + V + IO + DO)', slots: ['S', 'V', 'IO', 'DO'] },
-      5: { name: '5형식 (S + V + DO + OC)', slots: ['S', 'V', 'DO', 'OC'] }
+      3: { name: '3형식 (S + V + O)', slots: ['S', 'V', 'DO'] },
+      4: { name: '4형식 (S + V + IO + O)', slots: ['S', 'V', 'IO', 'DO'] },
+      5: { name: '5형식 (S + V + O + OC)', slots: ['S', 'V', 'DO', 'OC'] }
     };
 
     const SLOT_DISPLAY_NAMES = {
-      S: '주어(S)',
-      V: '동사(V)',
-      C: '주격보어(C)',
-      IO: '간접목적어(IO)',
-      DO: '직접목적어(DO)',
-      OC: '목적격보어(OC)'
+      S: '주인석(S)',
+      V: '시계석(V)',
+      C: '짝 의자(C)',
+      IO: '받침 달린 의자(IO)',
+      DO: '받는 자리(O)',
+      OC: '짝 의자(OC)'
     };
 
     /**
@@ -680,11 +680,11 @@
      * =========================================================================
      */
     const MAIN_SLOT_DEFS = [
-      { key: 'S', label: '주어', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.22)' },
-      { key: 'V', label: '동사', color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.22)' },
-      { key: 'C', label: '주격보어', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.22)' },
-      { key: 'O', label: '목적어(IO/DO)', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.16)' },
-      { key: 'OC', label: '목적격보어', color: '#10b981', bg: 'rgba(16, 185, 129, 0.22)' }
+      { key: 'S', label: '주인석', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.22)' },
+      { key: 'V', label: '시계석', color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.22)' },
+      { key: 'C', label: '짝 의자', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.22)' },
+      { key: 'O', label: '받는 자리', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.16)' },
+      { key: 'OC', label: '짝 의자', color: '#10b981', bg: 'rgba(16, 185, 129, 0.22)' }
     ];
 
     const SUSHI_COLORS = [
@@ -773,7 +773,7 @@
       // ZONE 2: 중단 슈퍼 범퍼존
       bumpers.push(
         { x: playRight * 0.26, y: 475, r: viewW * 0.052, label: 'S / V', hitAnim: 0, color: '#00f5d4' },
-        { x: playRight * 0.74, y: 475, r: viewW * 0.052, label: 'IO / DO', hitAnim: 0, color: '#ff2a85' },
+        { x: playRight * 0.74, y: 475, r: viewW * 0.052, label: 'IO / O', hitAnim: 0, color: '#ff2a85' },
         { x: playRight * 0.50, y: 565, r: viewW * 0.058, label: 'GRAMMAR', hitAnim: 0, color: '#ffbe0b' },
         { x: playRight * 0.28, y: 660, r: viewW * 0.048, label: 'SYNTAX', hitAnim: 0, color: '#a855f7' },
         { x: playRight * 0.72, y: 660, r: viewW * 0.048, label: 'OBJECT', hitAnim: 0, color: '#38bdf8' }
@@ -834,7 +834,7 @@
         dividerPin: { x: subCenterX, y: subChamberTopY + 24, r: 6, glow: 0 },
         IO: {
           key: 'IO',
-          label: '간접목적어',
+          label: '받침 달린 의자',
           x: subLeftX,
           y: subChamberTopY + 34,
           w: subW / 2,
@@ -844,7 +844,7 @@
         },
         DO: {
           key: 'DO',
-          label: '직접목적어',
+          label: '받는 자리',
           x: subCenterX,
           y: subChamberTopY + 34,
           w: subW / 2,
@@ -1004,7 +1004,7 @@
       document.getElementById('camToggleBtn').textContent = overviewMode ? '🎯 공 추적 모드' : '🔭 전체 보드 보기';
     }
 
-    // 물리 엔진 업데이트
+    // 물리 계산 업데이트
     function updatePhysics() {
       const playRight = viewW * 0.88;
       const mainSlotsTopY = WORLD_H - 210;
@@ -1404,7 +1404,7 @@
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = `700 ${Math.max(9, viewW * 0.024)}px "Noto Sans KR", sans-serif`;
-        ctx.fillText(isO ? '목적어 입구' : slot.label, slot.x + slot.w / 2, slot.y + 54);
+        ctx.fillText(slot.label, slot.x + slot.w / 2, slot.y + 54);
 
         // O 이외의 일반 슬롯에 안착한 구슬 표시
         if (!isO && count > 0) {
@@ -1449,11 +1449,12 @@
         ctx.fillStyle = filled ? '#ffffff' : sub.color;
         ctx.font = '900 12px Orbitron, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(sub.key, sub.x + sub.w / 2, sub.y + 20);
+        ctx.fillText(subKey === 'DO' ? 'O' : sub.key, sub.x + sub.w / 2, sub.y + 20);
 
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '700 9px "Noto Sans KR", sans-serif';
-        ctx.fillText(subKey === 'IO' ? '간목' : '직목', sub.x + sub.w / 2, sub.y + 35);
+        if (subKey === 'IO') { ctx.fillText('받침 달린', sub.x + sub.w / 2, sub.y + 34); ctx.fillText('의자', sub.x + sub.w / 2, sub.y + 45); }
+        else ctx.fillText('받는 자리', sub.x + sub.w / 2, sub.y + 38);
 
         if (filled) {
           ctx.beginPath();
@@ -1683,12 +1684,12 @@
         card.classList.remove('animate-shake');
         void card.offsetWidth;
         card.classList.add('animate-shake');
-        showToast(`❌ 오답입니다! 위쪽 뼈대 슬롯(특히 O 하단 IO/DO 개수)을 다시 확인해 보세요.`, 'error');
+        showToast(`❌ 오답입니다! 위쪽 뼈대 칸(특히 받는 자리 아래 IO / O 개수)을 다시 확인해 보세요.`, 'error');
         updateScoreHUD();
       }
     }
 
-    // 회전초밥 열차 구성 (v5: 단어 22개를 모두 섞어 올림 → 필요한 단어가 빠져 문장을 못 끝내는 일이 없음)
+    // 회전초밥 벨트 구성 (v5: 단어 22개를 모두 섞어 올림 → 필요한 단어가 빠져 문장을 못 끝내는 일이 없음)
     function prepareMultiPosSushiTrain() {
       const requiredSlots = PATTERN_META[state.detectedPattern].slots;
       state.userFilledSlots = {};
@@ -1929,12 +1930,12 @@
       container.innerHTML = '';
 
       const pocketDefs = [
-        { key: 'S', label: '주어', color: '#38bdf8' },
-        { key: 'V', label: '동사', color: '#f43f5e' },
-        { key: 'C', label: '보어', color: '#a855f7' },
-        { key: 'IO', label: '간목(O)', color: '#fb923c' },
-        { key: 'DO', label: '직목(O)', color: '#facc15' },
-        { key: 'OC', label: '목보', color: '#10b981' }
+        { key: 'S', label: '주인석', color: '#38bdf8' },
+        { key: 'V', label: '시계석', color: '#f43f5e' },
+        { key: 'C', label: '짝 의자', color: '#a855f7' },
+        { key: 'IO', label: '받침 달린 의자', color: '#fb923c' },
+        { key: 'DO', show: 'O', label: '받는 자리', color: '#facc15' },
+        { key: 'OC', label: '짝 의자', color: '#10b981' }
       ];
 
       pocketDefs.forEach(def => {
@@ -1949,7 +1950,7 @@
         }`;
         card.innerHTML = `
           <div class="font-arcade text-sm sm:text-base font-black" style="color: ${active ? def.color : '#64748b'}">
-            ${def.key}
+            ${def.show || def.key}
           </div>
           <div class="text-[10px] font-bold text-slate-300 truncate">${def.label}</div>
           <div class="mt-1 flex justify-center h-2.5">
@@ -1975,7 +1976,7 @@
             </h3>
             <p class="text-sm text-slate-300 max-w-md leading-relaxed mb-4">
               <strong class="text-pink-400">[🚀 공 발사하기]</strong>를 눌러 공을 쏘아 올리세요!<br/>
-              공이 <strong class="text-amber-300">O(목적어)</strong> 칸에 들어가면 아래쪽 <b>2단 서브 챔버</b>에서 핀에 튕겨 <strong class="text-orange-300">IO(간목)</strong> 또는 <strong class="text-yellow-300">DO(직목)</strong>로 나뉩니다!
+              공이 <strong class="text-amber-300">받는 자리(O)</strong> 칸에 들어가면 아래쪽 <b>2단 서브 챔버</b>에서 핀에 튕겨 <strong class="text-orange-300">받침 달린 의자(IO)</strong> 또는 <strong class="text-yellow-300">받는 자리(O)</strong>로 나뉩니다!
             </p>
             <div class="grid grid-cols-3 gap-2 w-full max-w-md text-xs">
               <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
@@ -1984,11 +1985,11 @@
               </div>
               <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
                 <div class="text-amber-400 font-bold mb-0.5">공 3개 라운드</div>
-                <div class="text-slate-400">2형식 / 3형식(DO)</div>
+                <div class="text-slate-400">2형식 / 3형식</div>
               </div>
               <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
                 <div class="text-pink-400 font-bold mb-0.5">공 4개 라운드</div>
-                <div class="text-slate-400">4형식(IO+DO) / 5형식</div>
+                <div class="text-slate-400">4형식 / 5형식</div>
               </div>
             </div>
           </div>
@@ -2001,7 +2002,7 @@
         const formulaParts = ['S', 'V'];
         if (p.C > 0) formulaParts.push('C');
         if (p.IO > 0) formulaParts.push('IO');
-        if (p.DO > 0) formulaParts.push('DO');
+        if (p.DO > 0) formulaParts.push('O');
         if (p.OC > 0) formulaParts.push('OC');
 
         stage.innerHTML = `
@@ -2030,8 +2031,8 @@
                   <span class="text-[11px] opacity-75 mt-0.5">${
                     num === 1 ? 'S+V' :
                     num === 2 ? 'S+V+C' :
-                    num === 3 ? 'S+V+DO' :
-                    num === 4 ? 'S+V+IO+DO' : 'S+V+DO+OC'
+                    num === 3 ? 'S+V+O' :
+                    num === 4 ? 'S+V+IO+O' : 'S+V+O+OC'
                   }</span>
                 </button>
               `).join('')}
@@ -2041,7 +2042,7 @@
         return;
       }
 
-      // STEP 3: 다품사 회전초밥 열차 + 2단계(품사 + 문맥 의미) 검증!
+      // STEP 3: 다품사 회전초밥 벨트 + 2단계(품사 + 문맥 의미) 검증!
       if (state.phase === 'BUILD') {
         const info = PATTERN_META[state.detectedPattern];
         const requiredSlots = info.slots;
@@ -2052,7 +2053,7 @@
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-300 border border-rose-400/40">
-                  🍣 STEP 3. 다품사 회전초밥 열차 · ${info.name}
+                  🍣 STEP 3. 다품사 회전초밥 벨트 · ${info.name}
                 </span>
                 <span class="text-[11px] text-amber-300 font-bold">
                   총 ${state.sushiItems.length}개 다품사 단어 순환 중!
