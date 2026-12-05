@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>영문법 뼈대 핀볼 & 회전초밥 아케이드 v5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-cyan: #00f5d4;
+      --neon-pink: #ff2a85;
+      --neon-amber: #ffbe0b;
+      --neon-purple: #a855f7;
+      --bg-dark: #070b14;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(0, 245, 212, 0.14), transparent 45%),
+        linear-gradient(180deg, #070b14 0%, #0f172a 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-arcade {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-title-kr {
+      font-family: 'Jua', sans-serif;
+    }
+
+    .arcade-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 0 28px rgba(0, 245, 212, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .neon-glow-cyan {
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.5), inset 0 0 8px rgba(0, 245, 212, 0.25);
+    }
+
+    .btn-arcade {
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-launch {
+      background: linear-gradient(180deg, #ff4d94 0%, #d90467 100%);
+      box-shadow: 0 5px 0 #8a0241, 0 0 22px rgba(255, 42, 133, 0.55);
+    }
+    .btn-launch:active:not(:disabled) {
+      box-shadow: 0 1px 0 #8a0241, 0 0 10px rgba(255, 42, 133, 0.4);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #00f5d4 0%, #00bbf9 100%);
+      color: #06131f;
+      box-shadow: 0 4px 0 #0077b6, 0 0 16px rgba(0, 245, 212, 0.35);
+    }
+    .btn-cyan:active:not(:disabled) {
+      box-shadow: 0 1px 0 #0077b6;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #ffbe0b 0%, #fb8500 100%);
+      color: #1a0f00;
+      box-shadow: 0 4px 0 #b85d00, 0 0 16px rgba(255, 190, 11, 0.35);
+    }
+    .btn-amber:active:not(:disabled) {
+      box-shadow: 0 1px 0 #b85d00;
+    }
+
+    /* 초대형 1,350px 핀볼 뷰포트 */
+    #boardContainer {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 2px solid rgba(0, 245, 212, 0.4);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), 0 0 28px rgba(0, 245, 212, 0.18);
+      background: radial-gradient(circle at 50% 25%, #16213e 0%, #0b1120 75%, #060911 100%);
+    }
+
+    @media (max-width: 640px) {
+      #boardContainer {
+        height: 470px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 회전초밥 컨베이어 벨트 애니메이션 레일 */
+    .sushi-track-container {
+      position: relative;
+      width: 100%;
+      height: 118px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 55%, #090d16 100%);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.78);
+    }
+
+    .conveyor-belt-stripes {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      width: 200%;
+      height: 16px;
+      background: repeating-linear-gradient(
+        90deg,
+        #334155 0px,
+        #334155 24px,
+        #0f172a 24px,
+        #0f172a 48px
+      );
+      border-top: 2px solid #475569;
+      border-bottom: 2px solid #020617;
+      animation: beltMove 2.0s linear infinite;
+    }
+
+    @keyframes beltMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-48px); }
+    }
+
+    .sushi-plate-item {
+      position: absolute;
+      top: 12px;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      will-change: transform;
+    }
+    .sushi-plate-item:hover {
+      filter: brightness(1.18);
+      z-index: 20;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4">
+
+  <!-- 상단 아케이드 헤더 -->
+  <header class="max-w-6xl w-full mx-auto mb-3">
+    <div class="arcade-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 타이틀 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-purple-600 to-cyan-400 flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <circle cx="12" cy="6" r="3" fill="currentColor"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12l6 5 6-5M4 20h16"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-title-kr text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-cyan-300 via-white to-pink-400 bg-clip-text text-transparent">
+              영문법 뼈대 핀볼 & 회전초밥 아케이드
+            </h1>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              v5.0 SUB-GATE & SEMANTIC AI
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">목적어(O) 2단 분기(IO/DO) 물리 챔버 + 다품사 회전초밥 & 문맥 의미 검증 시스템!</p>
+        </div>
+      </div>
+
+      <!-- 난이도 & 점수 & 사운드 -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-700/80 text-xs font-bold">
+          <button onclick="setDifficulty('easy')" id="diff-easy" class="px-2.5 py-1.5 rounded-lg transition bg-emerald-500 text-slate-950">초급</button>
+          <button onclick="setDifficulty('medium')" id="diff-medium" class="px-2.5 py-1.5 rounded-lg transition text-slate-400 hover:text-white">중급</button>
+          <button onclick="setDifficulty('hard')" id="diff-hard" class="px-2.5 py-1.5 rounded-lg transition text-slate-400 hover:text-white">고급</button>
+        </div>
+
+        <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/80">
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 font-semibold leading-none">SCORE</div>
+            <div id="scoreDisplay" class="font-arcade text-base sm:text-lg font-extrabold text-amber-400 leading-tight">0</div>
+          </div>
+          <div class="h-6 w-[1px] bg-slate-700"></div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 font-semibold leading-none">COMBO</div>
+            <div id="comboDisplay" class="font-arcade text-base sm:text-lg font-extrabold text-cyan-400 leading-tight">0x</div>
+          </div>
+        </div>
+
+        <button id="bgmToggleBtn" onclick="toggleBGM()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-cyan-300 transition flex items-center gap-1.5" title="아케이드 배경음악 켜기/끄기">
+          <span id="bgmIcon">🔇</span>
+          <span class="text-xs font-bold hidden md:inline" id="bgmLabel">BGM OFF</span>
+        </button>
+
+        <button onclick="toggleHelpModal(true)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-amber-300 text-xs font-bold transition">
+          ? 규칙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 게임 영역 -->
+  <main class="max-w-6xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- 좌측 컬럼: 1,350px 초대형 핀볼 테이블 + O 하단 IO/DO 2단 챔버 (5칸) -->
+    <section class="lg:col-span-5 flex flex-col gap-3">
+      <div id="boardContainer">
+        <canvas id="pinballCanvas"></canvas>
+
+        <!-- 상단 HUD 오버레이 -->
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+          <div class="bg-slate-950/85 backdrop-blur-md border border-cyan-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-lg">
+            <span class="text-xs font-bold text-slate-300">라운드 공:</span>
+            <div id="ballsIndicator" class="flex items-center gap-1"></div>
+          </div>
+
+          <div id="railGuideBadge" class="opacity-0 transition-opacity duration-200 bg-purple-600/95 text-white text-xs font-black px-3 py-1 rounded-full shadow-lg tracking-wider border border-purple-300">
+            🧲 사다리 레일 이송 중!
+          </div>
+        </div>
+
+        <!-- 사다리 게이트 작동 알림 -->
+        <div id="ghostLegToast" class="absolute bottom-28 left-1/2 -translate-x-1/2 opacity-0 transition-opacity duration-300 pointer-events-none bg-purple-950/95 border border-purple-400 text-purple-200 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-xl whitespace-nowrap">
+          🧲 자석 사다리 레일 작동! 공을 빈 성분 칸으로 직접 이동시킵니다
+        </div>
+
+        <!-- 전체 테이블 미니맵 보기 토글 -->
+        <button onclick="toggleCameraOverview()" id="camToggleBtn" class="absolute bottom-3 right-3 bg-slate-900/85 hover:bg-slate-800 border border-slate-600 text-[11px] font-bold text-cyan-300 px-2.5 py-1 rounded-lg backdrop-blur-md transition">
+          🔭 전체 보드 보기
+        </button>
+      </div>
+
+      <!-- 발사 및 플리퍼 리롤 바 -->
+      <div class="arcade-panel rounded-2xl p-3 flex items-center justify-between gap-2">
+        <button id="launchBtn" onclick="launchBall()" class="btn-arcade btn-launch flex-1 py-3 px-4 rounded-xl font-title-kr text-lg sm:text-xl text-white tracking-wide flex items-center justify-center gap-2">
+          <span>🚀 공 발사하기</span>
+          <span class="text-xs font-sans font-normal bg-black/30 px-2 py-0.5 rounded-md hidden sm:inline">Space</span>
+        </button>
+
+        <button id="rerollBtn" onclick="rerollLastBall()" disabled class="btn-arcade px-3.5 py-3 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 text-xs sm:text-sm font-bold flex flex-col items-center justify-center leading-tight" title="방금 들어간 공을 다시 튕겨 올려 다른 성분을 노립니다">
+          <span>🔄 플리퍼 리롤</span>
+          <span class="text-[10px] text-amber-400 font-normal">(-50점)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 우측 컬럼: 문장 뼈대 & 단계별 미션 콘솔 (7칸) -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+
+      <!-- 실시간 문장 뼈대 슬롯 현황판 -->
+      <div class="arcade-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-200">실제 공이 안착한 문장 뼈대 (O 하단 IO / DO 분기)</h2>
+          </div>
+          <span id="phaseBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/40">
+            1단계: 공을 모두 발사하세요
+          </span>
+        </div>
+
+        <div class="grid grid-cols-6 gap-1.5 sm:gap-2" id="skeletonCards"></div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div>
+            🎯 <strong class="text-amber-300">목적어(O) 2단 챔버:</strong> 공 1개가 들어가면 <strong class="text-white">3형식(DO)</strong>, 공 2개가 들어가 <strong class="text-amber-300">IO+DO</strong>가 모두 차면 <strong class="text-white">4형식</strong>!
+          </div>
+        </div>
+      </div>
+
+      <!-- 동적 미션 스테이지 카드 (형식 판별 -> 다품사 회전초밥 & 의미 검증 -> 수식어 확장) -->
+      <div id="missionStageCard" class="arcade-panel rounded-2xl p-4 sm:p-5 min-h-[385px] flex flex-col justify-between relative overflow-hidden"></div>
+
+      <!-- 완성된 문장 아카이브 -->
+      <div class="arcade-panel rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span>🏆 완성한 문장 아카이브</span>
+            <span id="historyCount" class="bg-slate-800 text-cyan-300 px-2 py-0.5 rounded-full text-[11px]">0</span>
+          </h3>
+          <span class="text-[11px] text-slate-500">뼈대 문장 + 수식어(M) 확장 기록</span>
+        </div>
+        <div id="historyList" class="space-y-1.5 max-h-32 overflow-y-auto pr-1 text-xs">
+          <div class="text-slate-500 text-center py-3">아직 완성된 문장이 없습니다. 첫 공을 쏘아 올려 보세요!</div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto mt-3 text-center text-[11px] text-slate-500">ⓒ 정세형 · 그루앙스 기초영문법. 무단 복제 및 배포를 금지합니다.</footer>
+
+  <!-- 게임 규칙 모달 -->
+  <div id="helpModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="arcade-panel max-w-lg w-full rounded-2xl p-6 border-cyan-400/50 animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-title-kr text-2xl text-cyan-300">🕹️ 영문법 핀볼 & 회전초밥 v5 가이드</h2>
+        <button onclick="toggleHelpModal(false)" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80">
+          <strong class="text-pink-400 block mb-1">1단계: 가변 공(2~4개) 발사 & O 하단 2단 분기 챔버</strong>
+          공이 <b>O(목적어)</b> 칸에 들어가면 아래쪽 <b>2단 서브 챔버</b>의 중앙 핀에 튕겨 <b>IO(간접목적어)</b> 또는 <b>DO(직접목적어)</b>로 물리적으로 떨어집니다. 목적어 1개만 차면 <b>3형식</b>, IO와 DO가 둘 다 차면 <b>4형식</b>이 됩니다!
+        </div>
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80">
+          <strong class="text-amber-400 block mb-1">2단계: 문장 형식 판별 (1~5형식)</strong>
+          실제로 공이 안착해 불이 켜진 슬롯 조합을 보고 몇 형식인지 정확히 맞히세요.
+        </div>
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/80">
+          <strong class="text-cyan-400 block mb-1">3단계: 다품사 회전초밥 & 2단계(품사 + 문맥 의미) 검증</strong>
+          열차에는 22개 단어가 모두 지나갑니다. <b>품사</b>가 틀리면 물론이고, <b>품사는 맞더라도 앞 단어와 문장 뜻이 어색하면(예: 폭우가 케이크를 구웠다) 경고 메시지</b>가 뜹니다! 이미 담은 접시를 클릭하면 뺄 수 있습니다.
+        </div>
+      </div>
+      <button onclick="toggleHelpModal(false)" class="btn-arcade btn-cyan w-full mt-5 py-3 rounded-xl font-title-kr text-lg">
+        게임으로 돌아가기
+      </button>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 max-w-[92vw]">
+    <div id="toastContent" class="px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-2xl border backdrop-blur-md text-center"></div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. Web Audio API 아케이드 신디사이저 BGM & 효과음 엔진
+     * =========================================================================
+     */
+    class ArcadeAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.isBgmPlaying = false;
+        this.bgmTimer = null;
+        this.step = 0;
+        this.tempo = 142;
+        this.melodyNotes = [
+          523.25, 0, 659.25, 783.99, 1046.50, 783.99, 659.25, 523.25,
+          587.33, 0, 698.46, 880.00, 1174.66, 880.00, 698.46, 587.33,
+          659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33, 493.88,
+          523.25, 659.25, 783.99, 1046.50, 1318.51, 0, 1046.50, 0
+        ];
+        this.bassNotes = [
+          130.81, 130.81, 196.00, 130.81, 130.81, 130.81, 196.00, 130.81,
+          146.83, 146.83, 220.00, 146.83, 146.83, 146.83, 220.00, 146.83,
+          164.81, 164.81, 246.94, 164.81, 196.00, 196.00, 293.66, 196.00,
+          130.81, 196.00, 261.63, 196.00, 130.81, 0, 130.81, 0
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleBGM() {
+        this.init();
+        if (this.isBgmPlaying) this.stopBGM();
+        else this.startBGM();
+        return this.isBgmPlaying;
+      }
+
+      startBGM() {
+        this.init();
+        if (this.isBgmPlaying) return;
+        this.isBgmPlaying = true;
+        this.step = 0;
+        const stepDurationMs = (60 / this.tempo / 2) * 1000;
+
+        this.bgmTimer = setInterval(() => {
+          if (!this.isBgmPlaying) return;
+          const idx = this.step % this.melodyNotes.length;
+          const leadFreq = this.melodyNotes[idx];
+          const bassFreq = this.bassNotes[idx];
+
+          if (leadFreq > 0) this.playNote(leadFreq, 'square', 0.11, 0.028);
+          if (bassFreq > 0) this.playNote(bassFreq, 'triangle', 0.16, 0.05);
+          if (this.step % 2 === 1) this.playNoise(0.03, 0.012);
+          this.step++;
+        }, stepDurationMs);
+      }
+
+      stopBGM() {
+        this.isBgmPlaying = false;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
+      playNote(freq, type = 'sine', duration = 0.15, gainVal = 0.1, slideTo = null) {
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      playNoise(duration = 0.04, gainVal = 0.02) {
+        try {
+          this.init();
+          const bufferSize = this.ctx.sampleRate * duration;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          noise.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start();
+        } catch (e) {}
+      }
+
+      sfxLaunch() { this.playNote(170, 'sawtooth', 0.36, 0.12, 880); }
+      sfxPeg(comboPitch = 0) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+        this.playNote(scale[comboPitch % scale.length], 'sine', 0.11, 0.085);
+      }
+      sfxBumper() { this.playNote(130, 'triangle', 0.22, 0.16, 460); }
+      sfxWindmill() { this.playNote(420, 'sine', 0.14, 0.09, 680); }
+      sfxRailSlide() { this.playNote(480, 'sine', 0.28, 0.09, 960); }
+      sfxSubChamber() { this.playNote(660, 'triangle', 0.14, 0.12, 990); }
+      sfxSlotLock() {
+        this.playNote(523.25, 'triangle', 0.12, 0.13);
+        setTimeout(() => this.playNote(783.99, 'triangle', 0.2, 0.13), 70);
+      }
+      sfxSushiGrab() { this.playNote(587.33, 'sine', 0.1, 0.12, 880); }
+      sfxSuccess() {
+        [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+          setTimeout(() => this.playNote(n, 'square', 0.18, 0.09), idx * 75);
+        });
+      }
+      sfxModifierAttach() {
+        [659.25, 880.00, 1318.51].forEach((n, idx) => {
+          setTimeout(() => this.playNote(n, 'triangle', 0.22, 0.11), idx * 65);
+        });
+      }
+      sfxSemanticWarn() {
+        this.playNote(280, 'triangle', 0.14, 0.12, 210);
+        setTimeout(() => this.playNote(210, 'triangle', 0.18, 0.12, 160), 110);
+      }
+      sfxError() { this.playNote(190, 'sawtooth', 0.25, 0.12, 110); }
+    }
+
+    const audio = new ArcadeAudioEngine();
+
+    /**
+     * =========================================================================
+     * 2. 다품사 회전초밥 풀(Pool) & 의미론적(Semantic) 문맥 검증 데이터베이스
+     * =========================================================================
+     * - 각 초밥 아이템은 품사 역할(roles)과 의미 태그(sem)를 가집니다.
+     * - 플레이어가 자유롭게 여러 문장을 조합할 수 있으며,
+     *   1) 품사가 맞지 않으면 "품사 불일치" 경고
+     *   2) 품사는 맞지만 앞선 단어와 뜻이 통하지 않으면 "문맥 의미 불일치" 경고!
+     */
+    const SUSHI_WORD_POOL = [
+      // [주어(S) / 목적어(O/DO/IO) 가능 명사구]
+      { id: 'n_chef', text: 'The chef', kr: '그 요리사는', k: { S: '그 요리사는' }, pos: '명사구(사람)', roles: ['S'], sem: 'human_cook' },
+      { id: 'n_mentor', text: 'My mentor', kr: '나의 멘토는', k: { S: '나의 멘토는' }, pos: '명사구(사람)', roles: ['S'], sem: 'human_guide' },
+      { id: 'n_rain', text: 'The heavy rain', kr: '폭우가', k: { S: '폭우가' }, pos: '명사구(자연)', roles: ['S'], sem: 'weather' },
+      { id: 'n_clock', text: 'The ancient clock', objText: 'the ancient clock', kr: '그 오래된 시계가', k: { S: '그 오래된 시계가', DO: '그 오래된 시계를' }, pos: '명사구(사물)', roles: ['S', 'DO'], sem: 'object_clock' },
+
+      // [간접목적어(IO: 받는 대상 - 사람/생물) 전용 명사구]
+      { id: 'io_team', text: 'his team', kr: '그의 팀에게', k: { IO: '그의 팀에게', DO: '그의 팀을' }, pos: '명사구(사람)', roles: ['IO', 'DO'], sem: 'recipient_human' },
+      { id: 'io_kids', text: 'the children', kr: '아이들에게', k: { IO: '아이들에게', DO: '아이들을' }, pos: '명사구(사람)', roles: ['IO', 'DO'], sem: 'recipient_human' },
+
+      // [직접목적어(DO) 명사구]
+      { id: 'do_cake', text: 'a warm cake', kr: '따뜻한 케이크를', pos: '명사구(음식)', roles: ['DO'], sem: 'food' },
+      { id: 'do_letter', text: 'a secret letter', kr: '비밀 편지를', pos: '명사구(문서)', roles: ['DO'], sem: 'message' },
+      { id: 'do_window', text: 'the window', kr: '창문을', pos: '명사구(사물)', roles: ['DO'], sem: 'window' },
+
+      // [동사(V) - 형식별 특화 동사]
+      { id: 'v_arrived', text: 'arrived', kr: '도착했다', pos: '1형식 자동사', roles: ['V'], pattern: 1, sem: 'v_arrive' },
+      { id: 'v_shone', text: 'shone', kr: '빛났다', pos: '1형식 자동사', roles: ['V'], pattern: 1, sem: 'v_shine' },
+
+      { id: 'v_remained', text: 'remained', kr: '~한 상태로 남았다', pos: '2형식 동사', roles: ['V'], pattern: 2, sem: 'v_remain' },
+      { id: 'v_sounded', text: 'sounded', kr: '~하게 들렸다', pos: '2형식 감각동사', roles: ['V'], pattern: 2, sem: 'v_sound' },
+
+      { id: 'v_baked', text: 'baked', kr: '구웠다', pos: '3·4형식 동사', roles: ['V'], pattern: [3, 4], sem: 'v_bake' },
+      { id: 'v_sent', text: 'sent', kr: '보냈다', pos: '3·4형식 동사', roles: ['V'], pattern: [3, 4], sem: 'v_send' },
+
+      { id: 'v_kept', text: 'kept', kr: '~한 상태로 유지했다', pos: '5형식 동사', roles: ['V'], pattern: 5, sem: 'v_keep' },
+      { id: 'v_considered', text: 'considered', kr: '~라고 여겼다', pos: '5형식 동사', roles: ['V'], pattern: 5, sem: 'v_consider' },
+
+      // [주격보어(C) / 목적격보어(OC) 형용사]
+      { id: 'adj_calm', text: 'calm', kr: '차분한', f: { adn: '차분한', ge: '차분하게', dago: '차분하다고' }, pos: '형용사', roles: ['C', 'OC'], sem: 'adj_calm' },
+      { id: 'adj_brilliant', text: 'brilliant', kr: '훌륭한', f: { adn: '훌륭한', ge: '훌륭하게', dago: '훌륭하다고' }, pos: '형용사', roles: ['C', 'OC'], sem: 'adj_brilliant' },
+      { id: 'adj_open', text: 'open', kr: '열린', f: { adn: '열린', ge: '열리게', dago: '열려 있다고' }, pos: '형용사', roles: ['C', 'OC'], sem: 'adj_open' },
+
+      // [함정 부사(Adverb) - 보어/목적어/동사 자리에 절대 들어갈 수 없는 함정!]
+      { id: 'adv_diligently', text: 'diligently', kr: '부지런히(부사)', pos: '부사 (함정!)', roles: [], sem: 'trap_adv' },
+      { id: 'adv_quickly', text: 'quickly', kr: '빠르게(부사)', pos: '부사 (함정!)', roles: [], sem: 'trap_adv' }
+    ];
+
+    // 유효한 문맥 조합 규칙 테이블 (품사 통과 후 의미가 자연스러운지 판별)
+    const VALID_SEMANTIC_RULES = {
+      // 1형식: S + V
+      1: [
+        { S: ['human_cook', 'human_guide'], V: ['v_arrive'], say: w => `${kS(w.S)} 도착했다.`, tip: 'arrive는 목적어 없이 주어의 이동 완료를 나타내는 1형식 완전자동사입니다.', modifiers: [
+          { type: '전치사구', text: 'at the central station', kr: '중앙역에' },
+          { type: '부사구', text: 'ten minutes early', kr: '10분 일찍' },
+          { type: '분사구문', text: 'carrying a heavy bag', kr: '무거운 가방을 든 채' }
+        ]},
+        { S: ['object_clock'], V: ['v_shine'], say: w => `${kS(w.S)} 빛났다.`, tip: 'shine(빛나다)은 주어 자체의 상태를 나타내는 1형식 완전자동사입니다. 빛나다의 과거형은 shone입니다(shined는 "닦았다").', modifiers: [
+          { type: '전치사구', text: 'in the dim hallway', kr: '어둑한 복도에서' },
+          { type: '부사구', text: 'brightly at midnight', kr: '자정에 밝게' },
+          { type: '분사구문', text: 'reflecting the moonlight', kr: '달빛을 반사하면서' }
+        ]}
+      ],
+      // 2형식: S + V + C
+      2: [
+        { S: ['human_cook', 'human_guide'], V: ['v_remain'], C: ['adj_calm', 'adj_brilliant'], say: w => `${kS(w.S)} ${w.C.f.adn} 상태로 남았다.`, tip: 'remain + 형용사(보어): "~한 상태로 남아있다"라는 대표적 2형식 불완전자동사입니다.', modifiers: [
+          { type: '전치사구', text: 'during the sudden crisis', kr: '갑작스러운 위기 동안' },
+          { type: '부사구', text: 'until the very end', kr: '바로 끝까지' },
+          { type: '분사구문', text: 'encouraging everyone around', kr: '주변 모든 이들을 격려하면서' }
+        ]},
+        { S: ['human_cook', 'human_guide'], V: ['v_sound'], C: ['adj_calm', 'adj_brilliant'], say: w => `${kS(w.S)} ${w.C.f.ge} 들렸다.`, tip: '감각동사 sound 뒤의 주격보어(C) 자리에는 부사(-ly)가 아닌 형용사가 옵니다!', modifiers: [
+          { type: '전치사구', text: 'on the live broadcast', kr: '생방송에서' },
+          { type: '부사구', text: 'throughout the meeting', kr: '회의 내내' },
+          { type: '분사구문', text: 'answering every question', kr: '모든 질문에 답하면서' }
+        ]},
+        { S: ['weather'], V: ['v_sound'], C: ['adj_calm'], say: w => `폭우 소리가 ${w.C.f.ge} 들렸다.`, tip: 'sound + 형용사(calm)로 주어의 상태를 보충 설명합니다.', modifiers: [
+          { type: '전치사구', text: 'against the glass roof', kr: '유리 지붕에 부딪히며' },
+          { type: '부사구', text: 'late at night', kr: '밤늦게' },
+          { type: '분사구문', text: 'cooling the summer heat', kr: '여름 더위를 식히면서' }
+        ]}
+      ],
+      // 3형식: S + V + DO (목적어 1개!)
+      3: [
+        { S: ['human_cook'], V: ['v_bake'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 구웠다.`, tip: '목적어(DO: a warm cake)가 1개만 있는 전형적인 3형식 문장입니다.', modifiers: [
+          { type: '전치사구', text: 'in the kitchen oven', kr: '주방 오븐에서' },
+          { type: '부사구', text: 'early this morning', kr: '오늘 아침 일찍' },
+          { type: '분사구문', text: 'using organic butter', kr: '유기농 버터를 사용해서' }
+        ]},
+        { S: ['human_cook', 'human_guide'], V: ['v_send'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 보냈다.`, tip: 'send 뒤에 목적어(DO) 1개만 오면 3형식 문장이 됩니다.', modifiers: [
+          { type: '전치사구', text: 'by express mail', kr: '빠른 우편으로' },
+          { type: '부사구', text: 'yesterday afternoon', kr: '어제 오후에' },
+          { type: '분사구문', text: 'hoping for a quick reply', kr: '빠른 답장을 바라면서' }
+        ]}
+      ],
+      // 4형식: S + V + IO + DO (목적어 2개: 간목 + 직목!)
+      4: [
+        { S: ['human_cook'], V: ['v_bake'], IO: ['recipient_human'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 구워 주었다.`, tip: 'bake + 사람(IO) + 음식(DO) 순서로 목적어 2개가 이어지는 4형식 수여동사 구문입니다.', modifiers: [
+          { type: '전치사구', text: 'for the celebration party', kr: '축하 파티를 위해' },
+          { type: '부사구', text: 'with great care', kr: '정성을 다해' },
+          { type: '분사구문', text: 'smiling warmly at them', kr: '그들에게 따뜻하게 미소 지으며' }
+        ]},
+        { S: ['human_cook', 'human_guide'], V: ['v_send'], IO: ['recipient_human'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 보내 주었다.`, tip: 'send + 간접목적어(IO: 받는 사람) + 직접목적어(DO: 보내는 물건)의 4형식입니다.', modifiers: [
+          { type: '전치사구', text: 'from abroad', kr: '해외에서' },
+          { type: '부사구', text: 'right before the holiday', kr: '휴일 바로 전에' },
+          { type: '분사구문', text: 'expressing his gratitude', kr: '감사를 표현하면서' }
+        ]}
+      ],
+      // 5형식: S + V + DO + OC
+      5: [
+        { S: ['human_cook', 'human_guide'], V: ['v_keep'], DO: ['window'], OC: ['adj_open'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 두었다.`, tip: 'keep + 목적어(the window) + 목적격보어(open: 형용사)의 5형식 구문입니다.', modifiers: [
+          { type: '전치사구', text: 'for fresh air', kr: '신선한 공기를 위해' },
+          { type: '부사구', text: 'all afternoon', kr: '오후 내내' },
+          { type: '분사구문', text: 'letting the cool breeze in', kr: '시원한 산들바람을 들여보내며' }
+        ]},
+        { S: ['weather'], V: ['v_keep'], DO: ['recipient_human'], OC: ['adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 있게 했다.`, tip: '무생물 주어(The heavy rain) + keep + 목적어 + 형용사(OC)의 5형식입니다.', modifiers: [
+          { type: '전치사구', text: 'inside the cozy cabin', kr: '아늑한 오두막 안에서' },
+          { type: '부사구', text: 'throughout the evening', kr: '저녁 내내' },
+          { type: '분사구문', text: 'soothing their anxiety', kr: '그들의 불안감을 달래주면서' }
+        ]},
+        { S: ['human_cook', 'human_guide'], V: ['v_consider'], DO: ['recipient_human'], OC: ['adj_brilliant', 'adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.dago} 여겼다.`, tip: 'consider + 목적어(O) + 형용사(OC): "O를 ~하다고 여기다"라는 대표적 5형식입니다.', modifiers: [
+          { type: '전치사구', text: 'in every competition', kr: '모든 대회에서' },
+          { type: '부사구', text: 'from the very first day', kr: '바로 첫날부터' },
+          { type: '분사구문', text: 'praising their teamwork', kr: '그들의 팀워크를 칭찬하면서' }
+        ]}
+      ]
+    };
+
+    // v5: 단어가 앉은 자리에 맞는 영어·한글 모양
+    function textIn(word, slot) {
+      if (!word) return '';
+      if (slot === 'S') return word.text.charAt(0).toUpperCase() + word.text.slice(1);
+      return word.objText || word.text;
+    }
+    function kIn(word, slot) {
+      if (!word) return '';
+      return (word.k && word.k[slot]) || word.kr;
+    }
+    function kS(word) { return kIn(word, 'S'); }
+
+    // v5: 공 개수별로 나올 수 있는 최종 뼈대 (이 밖의 조합은 절대 만들지 않음)
+    const VALID_FINALS = {
+      2: [{ S: 1, V: 1 }],
+      3: [{ S: 1, V: 1, C: 1 }, { S: 1, V: 1, DO: 1 }],
+      4: [{ S: 1, V: 1, IO: 1, DO: 1 }, { S: 1, V: 1, DO: 1, OC: 1 }]
+    };
+    // 뼈대 칸 차림(S V C IO DO OC 개수) → 형식
+    const PATTERN_BY_POCKETS = { '110000': 1, '111000': 2, '110010': 3, '110110': 4, '110011': 5 };
+
+    const PATTERN_META = {
+      1: { name: '1형식 (S + V)', slots: ['S', 'V'] },
+      2: { name: '2형식 (S + V + C)', slots: ['S', 'V', 'C'] },
+      3: { name: '3형식 (S + V + DO)', slots: ['S', 'V', 'DO'] },
+      4: { name: '4형식 (S + V + IO + DO)', slots: ['S', 'V', 'IO', 'DO'] },
+      5: { name: '5형식 (S + V + DO + OC)', slots: ['S', 'V', 'DO', 'OC'] }
+    };
+
+    const SLOT_DISPLAY_NAMES = {
+      S: '주어(S)',
+      V: '동사(V)',
+      C: '주격보어(C)',
+      IO: '간접목적어(IO)',
+      DO: '직접목적어(DO)',
+      OC: '목적격보어(OC)'
+    };
+
+    /**
+     * =========================================================================
+     * 3. 게임 전역 상태
+     * =========================================================================
+     */
+    const MAIN_SLOT_DEFS = [
+      { key: 'S', label: '주어', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.22)' },
+      { key: 'V', label: '동사', color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.22)' },
+      { key: 'C', label: '주격보어', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.22)' },
+      { key: 'O', label: '목적어(IO/DO)', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.16)' },
+      { key: 'OC', label: '목적격보어', color: '#10b981', bg: 'rgba(16, 185, 129, 0.22)' }
+    ];
+
+    const SUSHI_COLORS = [
+      { plate: 'from-rose-500 to-pink-600', border: 'border-rose-300', icon: '🍣' },
+      { plate: 'from-amber-400 to-orange-500', border: 'border-amber-200', icon: '🍤' },
+      { plate: 'from-emerald-400 to-teal-600', border: 'border-emerald-200', icon: '🥑' },
+      { plate: 'from-sky-400 to-indigo-600', border: 'border-sky-200', icon: '🐟' },
+      { plate: 'from-purple-500 to-fuchsia-600', border: 'border-purple-200', icon: '🐙' }
+    ];
+
+    const state = {
+      difficulty: 'easy',
+      score: 0,
+      combo: 0,
+      phase: 'LAUNCH', // 'LAUNCH' | 'IDENTIFY' | 'BUILD' | 'COMPLETE'
+      targetBallsCount: 3,
+      launchedCount: 0,
+      // 실제 공이 물리적으로 안착한 최종 포켓 카운트 (O는 하단 IO / DO 로 분기!)
+      pockets: { S: 0, V: 0, C: 0, IO: 0, DO: 0, OC: 0 },
+      lastLandedPocket: null,
+      detectedPattern: null,
+      quizStartTime: 0,
+      userFilledSlots: {},
+      matchedRule: null,
+      baseKr: '',
+      sushiItems: [],
+      attachedModifiers: [],
+      history: []
+    };
+
+    /**
+     * =========================================================================
+     * 4. 초대형 1,350px 핀볼 테이블 & O 하단 2단 서브 플링코 챔버(IO / DO)
+     * =========================================================================
+     */
+    const canvas = document.getElementById('pinballCanvas');
+    const ctx = canvas.getContext('2d');
+    const boardContainer = document.getElementById('boardContainer');
+
+    let viewW = 420;
+    let viewH = 560;
+    const WORLD_H = 1350;
+    let cameraY = 0;
+    let overviewMode = false;
+
+    let pegs = [];
+    let bumpers = [];
+    let windmills = [];
+    let deflectors = [];
+    let activeBalls = [];
+    let particles = [];
+    let floatingTexts = [];
+    let mainSlotRects = [];
+    let subChamberRects = { IO: null, DO: null, dividerPin: null };
+
+    function resizeCanvas() {
+      const rect = boardContainer.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      viewW = rect.width;
+      viewH = rect.height;
+      canvas.width = viewW * dpr;
+      canvas.height = viewH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildWorldGeometry();
+    }
+
+    function buildWorldGeometry() {
+      pegs = [];
+      bumpers = [];
+      windmills = [];
+      deflectors = [];
+      mainSlotRects = [];
+
+      const playRight = viewW * 0.88;
+      // 하단 슬롯 영역을 상단 5대 성분(y: 1140~1215) + 하단 O 전용 2단 IO/DO 챔버(y: 1215~1340)로 구성!
+      const mainSlotsTopY = WORLD_H - 210;
+      const subChamberTopY = WORLD_H - 130;
+
+      // ZONE 1: 상단 회전 풍차 게이트
+      windmills.push(
+        { x: playRight * 0.30, y: 215, r: viewW * 0.11, angle: 0.2, speed: 0.032, color: '#00f5d4' },
+        { x: playRight * 0.70, y: 215, r: viewW * 0.11, angle: 1.0, speed: -0.032, color: '#ff2a85' },
+        { x: playRight * 0.50, y: 345, r: viewW * 0.12, angle: 0.6, speed: 0.038, color: '#ffbe0b' }
+      );
+
+      // ZONE 2: 중단 슈퍼 범퍼존
+      bumpers.push(
+        { x: playRight * 0.26, y: 475, r: viewW * 0.052, label: 'S / V', hitAnim: 0, color: '#00f5d4' },
+        { x: playRight * 0.74, y: 475, r: viewW * 0.052, label: 'IO / DO', hitAnim: 0, color: '#ff2a85' },
+        { x: playRight * 0.50, y: 565, r: viewW * 0.058, label: 'GRAMMAR', hitAnim: 0, color: '#ffbe0b' },
+        { x: playRight * 0.28, y: 660, r: viewW * 0.048, label: 'SYNTAX', hitAnim: 0, color: '#a855f7' },
+        { x: playRight * 0.72, y: 660, r: viewW * 0.048, label: 'OBJECT', hitAnim: 0, color: '#38bdf8' }
+      );
+
+      // 경사 가이드 디플렉터
+      deflectors.push(
+        { x1: 8, y1: 705, x2: playRight * 0.22, y2: 760, color: '#38bdf8' },
+        { x1: playRight - 6, y1: 705, x2: playRight * 0.78, y2: 760, color: '#38bdf8' }
+      );
+
+      // ZONE 3: 하단 5단 플링코 핀(Pegs) 매트릭스
+      const rows = 5;
+      const startY = 780;
+      const endY = 1020;
+      const rowStep = (endY - startY) / (rows - 1);
+
+      for (let r = 0; r < rows; r++) {
+        const cols = r % 2 === 0 ? 5 : 6;
+        const marginX = playRight * 0.13;
+        const usableW = playRight - marginX * 2;
+        const colStep = usableW / (cols - 1);
+        for (let c = 0; c < cols; c++) {
+          pegs.push({
+            x: marginX + c * colStep,
+            y: startY + r * rowStep,
+            r: Math.max(4, viewW * 0.012),
+            glow: 0
+          });
+        }
+      }
+
+      // ZONE 4: 하단 5대 문장 성분 슬롯 (S, V, C, O, OC)
+      const slotW = playRight / 5;
+      MAIN_SLOT_DEFS.forEach((def, idx) => {
+        mainSlotRects.push({
+          ...def,
+          x: idx * slotW,
+          y: mainSlotsTopY,
+          w: slotW,
+          h: def.key === 'O' ? (subChamberTopY - mainSlotsTopY) : (WORLD_H - mainSlotsTopY)
+        });
+      });
+
+      // O 슬롯(idx = 3) 바로 아래에 위치한 2단 IO / DO 서브 플링코 챔버 설계!
+      const oRect = mainSlotRects[3];
+      // O 아래 공간이 넉넉하도록 C, O, OC 하단 영역의 O 확장 챔버 구성
+      const subW = oRect.w * 1.45; // 좌우로 살짝 넓혀 IO/DO 두 칸이 선명히 보이도록 설계
+      const subCenterX = oRect.x + oRect.w / 2;
+      const subLeftX = subCenterX - subW / 2;
+      const subH = WORLD_H - subChamberTopY;
+
+      subChamberRects = {
+        boxX: subLeftX,
+        boxY: subChamberTopY,
+        boxW: subW,
+        boxH: subH,
+        dividerPin: { x: subCenterX, y: subChamberTopY + 24, r: 6, glow: 0 },
+        IO: {
+          key: 'IO',
+          label: '간접목적어',
+          x: subLeftX,
+          y: subChamberTopY + 34,
+          w: subW / 2,
+          h: subH - 34,
+          color: '#fb923c',
+          bg: 'rgba(251, 146, 60, 0.25)'
+        },
+        DO: {
+          key: 'DO',
+          label: '직접목적어',
+          x: subCenterX,
+          y: subChamberTopY + 34,
+          w: subW / 2,
+          h: subH - 34,
+          color: '#facc15',
+          bg: 'rgba(250, 204, 21, 0.25)'
+        }
+      };
+    }
+
+    function setupNewRound() {
+      // 2개(1형식), 3개(2·3형식), 4개(4·5형식) 중 골고루 출제!
+      const ballPool = [2, 3, 3, 4, 4];
+      state.targetBallsCount = ballPool[Math.floor(Math.random() * ballPool.length)];
+      state.launchedCount = 0;
+      state.pockets = { S: 0, V: 0, C: 0, IO: 0, DO: 0, OC: 0 };
+      state.lastLandedPocket = null;
+      state.detectedPattern = null;
+      state.userFilledSlots = {};
+      state.matchedRule = null;
+      state.sushiItems = [];
+      state.attachedModifiers = [];
+      state.phase = 'LAUNCH';
+      activeBalls = [];
+      cameraY = 0;
+
+      updateAllUI();
+    }
+
+    // v5: 이미 안착한 공 + 날아가며 자리를 예약한 공 + 이번 공(pocketKey)이
+    //     공 개수에 맞는 최종 뼈대(VALID_FINALS) 안에 들어가는지 검사
+    function canAddPocket(pocketKey, selfBall) {
+      const counts = { ...state.pockets };
+      activeBalls.forEach(ab => {
+        if (ab !== selfBall && ab.reserved) counts[ab.reserved.pocket]++;
+      });
+      counts[pocketKey]++;
+      const finals = VALID_FINALS[state.targetBallsCount] || [];
+      return finals.some(f => Object.keys(counts).every(k => counts[k] <= (f[k] || 0)));
+    }
+
+    function canEnterMainSlot(mainKey, selfBall) {
+      if (mainKey === 'O') return canAddPocket('IO', selfBall) || canAddPocket('DO', selfBall);
+      return canAddPocket(mainKey, selfBall);
+    }
+
+    // 현재 공이 물리적으로 들어가야 할 유효한 메인 슬롯(S, V, C, O, OC) 결정
+    function resolveSmartMainSlot(desiredSlotKey, selfBall) {
+      const validMainSlots = ['S', 'V', 'C', 'O', 'OC'].filter(k => canEnterMainSlot(k, selfBall));
+
+      if (validMainSlots.includes(desiredSlotKey)) return desiredSlotKey;
+
+      const order = ['S', 'V', 'C', 'O', 'OC'];
+      const targetIdx = order.indexOf(desiredSlotKey);
+      let bestSlot = validMainSlots[0] || 'V';
+      let minDist = 99;
+      validMainSlots.forEach(s => {
+        const dist = Math.abs(order.indexOf(s) - targetIdx);
+        if (dist < minDist) {
+          minDist = dist;
+          bestSlot = s;
+        }
+      });
+      return bestSlot;
+    }
+
+    // O(목적어) 2단 챔버에서 IO vs DO 결정 (v5: 최종 뼈대가 성립하는 쪽만 고름)
+    // - 3개 공(3형식)이나 목적격보어가 이미 있으면(5형식) → DO만 가능
+    // - 4개 공에서 둘 다 가능하면 → IO(4형식 길) 55% / DO(4·5형식 길) 45%
+    // - IO가 먼저 들어가면 그 판은 반드시 IO+DO(4형식)가 되도록 OC 칸은 막힘
+    function resolveSubObjectPocket(selfBall) {
+      const opts = ['IO', 'DO'].filter(k => canAddPocket(k, selfBall));
+      if (opts.length === 2) return Math.random() < 0.55 ? 'IO' : 'DO';
+      return opts[0] || 'DO';
+    }
+
+    // 공이 사다리 레일 높이에 처음 닿을 때 단 한 번 자리를 정해 예약 (동시에 날아가는 공끼리 겹치지 않게)
+    function reserveLanding(desiredSlotKey, ball) {
+      const main = resolveSmartMainSlot(desiredSlotKey, ball);
+      const pocket = main === 'O' ? resolveSubObjectPocket(ball) : main;
+      return { main, pocket };
+    }
+
+    function launchBall() {
+      if (state.phase !== 'LAUNCH') return;
+      if (state.launchedCount >= state.targetBallsCount) return;
+
+      audio.sfxLaunch();
+      state.launchedCount++;
+      overviewMode = false;
+      document.getElementById('camToggleBtn').textContent = '🔭 전체 보드 보기';
+
+      const laneX = viewW * 0.94;
+      const startY = WORLD_H - 95;
+
+      activeBalls.push({
+        x: laneX,
+        y: startY,
+        vx: 0,
+        vy: -31.5 - Math.random() * 2.5,
+        r: Math.max(8, viewW * 0.021),
+        inPlayField: false,
+        railGuide: null,
+        subChamberState: null, // O 슬롯 하단 IO/DO 2단 챔버 물리 분기 상태
+        bounceCombo: 0,
+        trail: [],
+        hue: 175 + state.launchedCount * 45
+      });
+
+      updateAllUI();
+    }
+
+    function rerollLastBall() {
+      if (state.phase !== 'LAUNCH' || !state.lastLandedPocket || activeBalls.length > 0) return;
+      if (state.score < 50) {
+        showToast('점수가 부족합니다! (최소 50점 필요)', 'error');
+        return;
+      }
+      state.score -= 50;
+      state.pockets[state.lastLandedPocket] = Math.max(0, state.pockets[state.lastLandedPocket] - 1);
+      state.launchedCount = Math.max(0, state.launchedCount - 1);
+      state.lastLandedPocket = null;
+      audio.sfxBumper();
+      showToast('🔄 플리퍼 리롤! 공 1개를 회수해 재발사합니다.', 'info');
+      launchBall();
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 1.8 + Math.random() * 4.0;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          color
+        });
+      }
+    }
+
+    function spawnFloatingScore(x, y, text, color = '#ffbe0b') {
+      floatingTexts.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function triggerGhostLegBanner() {
+      const toast = document.getElementById('ghostLegToast');
+      toast.style.opacity = '1';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2000);
+    }
+
+    function toggleCameraOverview() {
+      overviewMode = !overviewMode;
+      document.getElementById('camToggleBtn').textContent = overviewMode ? '🎯 공 추적 모드' : '🔭 전체 보드 보기';
+    }
+
+    // 물리 엔진 업데이트
+    function updatePhysics() {
+      const playRight = viewW * 0.88;
+      const mainSlotsTopY = WORLD_H - 210;
+      const subChamberTopY = WORLD_H - 130;
+      const ladderRailY = WORLD_H - 260;
+
+      windmills.forEach(wm => { wm.angle += wm.speed; });
+
+      let anyOnRail = false;
+      const gravity = 0.35;
+
+      for (let i = activeBalls.length - 1; i >= 0; i--) {
+        const b = activeBalls[i];
+
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > 14) b.trail.shift();
+
+        // 1) 우측 발사 슈트 상승
+        if (!b.inPlayField) {
+          b.vy += 0.34;
+          b.y += b.vy;
+          if (b.y < 85) {
+            b.y = 85;
+            b.inPlayField = true;
+            b.vx = -(viewW * (0.011 + Math.random() * 0.013));
+            b.vy = 2.0;
+            spawnParticles(b.x, b.y, '#00f5d4', 12);
+          }
+          continue;
+        }
+
+        // 2) O(목적어) 하단 2단 서브 플링코 챔버(IO / DO) 내부 물리 분기!
+        if (b.subChamberState) {
+          const sc = b.subChamberState;
+          const pin = subChamberRects.dividerPin;
+          const targetSubRect = subChamberRects[sc.targetSubKey];
+          const targetCenterX = targetSubRect.x + targetSubRect.w / 2;
+
+          if (sc.stage === 'HIT_DIVIDER') {
+            // O 입구에서 중앙 분기 핀(pin)까지 하강
+            b.vy += 0.35;
+            b.y += b.vy;
+            b.x += (pin.x - b.x) * 0.25;
+
+            if (b.y >= pin.y - b.r) {
+              pin.glow = 1.0;
+              audio.sfxSubChamber();
+              spawnParticles(pin.x, pin.y, targetSubRect.color, 10);
+              sc.stage = 'DROP_SUB_POCKET';
+              b.vx = (targetCenterX - pin.x) * 0.14;
+              b.vy = -1.8; // 핀에 맞고 살짝 튀어 오르며 좌(IO) 또는 우(DO)로 갈라짐!
+            }
+          } else if (sc.stage === 'DROP_SUB_POCKET') {
+            b.vy += 0.42;
+            b.x += b.vx;
+            b.y += b.vy;
+            // 목표 서브 칸(IO 또는 DO) 중앙 X로 부드럽게 수렴
+            b.x += (targetCenterX - b.x) * 0.16;
+
+            if (b.y >= targetSubRect.y + 38) {
+              finalizeBallInPocket(i, sc.targetSubKey, targetCenterX, targetSubRect.y + 30, targetSubRect.color);
+            }
+          }
+          continue;
+        }
+
+        // 3) 자석 사다리 레일 물리 이송 중
+        if (b.railGuide) {
+          anyOnRail = true;
+          const rg = b.railGuide;
+          if (rg.stage === 'SLIDE_X') {
+            const dx = rg.targetX - b.x;
+            b.y += (ladderRailY - b.y) * 0.25;
+            if (Math.abs(dx) > 4.5) {
+              b.x += Math.sign(dx) * Math.min(Math.abs(dx), 6.2);
+              if (Math.random() < 0.4) spawnParticles(b.x, b.y + b.r, '#d8b4fe', 2);
+            } else {
+              b.x = rg.targetX;
+              rg.stage = 'DROP_IN';
+              b.vx = 0;
+              b.vy = 4.5;
+            }
+          } else if (rg.stage === 'DROP_IN') {
+            b.x = rg.targetX;
+            b.vy += 0.45;
+            b.y += b.vy;
+          }
+
+          if (b.y >= mainSlotsTopY + 32) {
+            enterMainSlot(i, b, rg.targetMainKey);
+          }
+          continue;
+        }
+
+        // 4) 일반 자유 낙하 & 장애물 충돌
+        b.vy += gravity;
+        b.x += b.vx;
+        b.y += b.vy;
+
+        if (b.x - b.r < 8) {
+          b.x = 8 + b.r;
+          b.vx = Math.abs(b.vx) * 0.84;
+        }
+        if (b.x + b.r > playRight - 4) {
+          b.x = playRight - 4 - b.r;
+          b.vx = -Math.abs(b.vx) * 0.84;
+        }
+        if (b.y - b.r < 12) {
+          b.y = 12 + b.r;
+          b.vy = Math.abs(b.vy) * 0.75;
+        }
+
+        // 회전 풍차 충돌
+        windmills.forEach(wm => {
+          for (let blade = 0; blade < 4; blade++) {
+            const theta = wm.angle + (blade * Math.PI) / 2;
+            const bx = wm.x + Math.cos(theta) * wm.r * 0.65;
+            const by = wm.y + Math.sin(theta) * wm.r * 0.65;
+            const dx = b.x - bx;
+            const dy = b.y - by;
+            const dist = Math.hypot(dx, dy);
+            if (dist < b.r + 10) {
+              const tangentX = -Math.sin(theta) * Math.sign(wm.speed);
+              const tangentY = Math.cos(theta) * Math.sign(wm.speed);
+              b.vx = tangentX * 6.5 + (dx / (dist || 1)) * 2.5;
+              b.vy = tangentY * 5.5 - 1.5;
+              b.x += b.vx * 0.8;
+              b.y += b.vy * 0.8;
+              state.score += 20;
+              updateScoreHUD();
+              audio.sfxWindmill();
+              spawnParticles(bx, by, wm.color, 8);
+              spawnFloatingScore(bx, by - 10, '+20 SPIN!', wm.color);
+            }
+          }
+        });
+
+        // 슈퍼 범퍼 충돌
+        bumpers.forEach(bmp => {
+          const dx = b.x - bmp.x;
+          const dy = b.y - bmp.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b.r + bmp.r;
+          if (dist < minDist && dist > 0) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x = bmp.x + nx * (minDist + 1.5);
+            b.y = bmp.y + ny * (minDist + 1.5);
+            const power = 7.8;
+            b.vx = nx * power + (Math.random() - 0.5) * 1.8;
+            b.vy = ny * power - 1.2;
+            bmp.hitAnim = 1.0;
+            state.score += 25;
+            updateScoreHUD();
+            audio.sfxBumper();
+            spawnParticles(bmp.x + nx * bmp.r, bmp.y + ny * bmp.r, bmp.color, 12);
+            spawnFloatingScore(bmp.x, bmp.y - bmp.r, '+25!', bmp.color);
+          }
+        });
+
+        // 경사 디플렉터 충돌
+        deflectors.forEach(df => {
+          const abx = df.x2 - df.x1;
+          const aby = df.y2 - df.y1;
+          const abLenSq = abx * abx + aby * aby;
+          let t = ((b.x - df.x1) * abx + (b.y - df.y1) * aby) / abLenSq;
+          t = Math.max(0, Math.min(1, t));
+          const closestX = df.x1 + t * abx;
+          const closestY = df.y1 + t * aby;
+          const dx = b.x - closestX;
+          const dy = b.y - closestY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < b.r + 4 && dist > 0) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x = closestX + nx * (b.r + 5);
+            b.y = closestY + ny * (b.r + 5);
+            const dot = b.vx * nx + b.vy * ny;
+            b.vx = (b.vx - 1.8 * dot * nx) * 0.9;
+            b.vy = (b.vy - 1.8 * dot * ny) * 0.9;
+            audio.sfxPeg(b.bounceCombo++);
+          }
+        });
+
+        // 플링코 핀(Peg) 충돌
+        pegs.forEach(peg => {
+          const dx = b.x - peg.x;
+          const dy = b.y - peg.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b.r + peg.r;
+          if (dist < minDist && dist > 0) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x = peg.x + nx * (minDist + 0.5);
+            b.y = peg.y + ny * (minDist + 0.5);
+            const speed = Math.hypot(b.vx, b.vy) * 0.82;
+            const jitter = (Math.random() - 0.5) * 1.6;
+            b.vx = nx * Math.max(2.6, speed) + jitter;
+            b.vy = ny * Math.max(2.4, speed);
+            peg.glow = 1.0;
+            audio.sfxPeg(b.bounceCombo++);
+            spawnParticles(peg.x, peg.y, '#38bdf8', 5);
+          }
+        });
+
+        // 5) ZONE 4 사다리 레일 도달 판정
+        if (b.y >= ladderRailY) {
+          const slotW = playRight / 5;
+          let rawIdx = Math.floor(b.x / slotW);
+          rawIdx = Math.max(0, Math.min(4, rawIdx));
+          const rawMainKey = MAIN_SLOT_DEFS[rawIdx].key;
+          if (!b.reserved) b.reserved = reserveLanding(rawMainKey, b);
+          const finalMainKey = b.reserved.main;
+
+          if (rawMainKey !== finalMainKey) {
+            const finalIdx = MAIN_SLOT_DEFS.findIndex(s => s.key === finalMainKey);
+            const targetRect = mainSlotRects[finalIdx];
+            b.railGuide = {
+              stage: 'SLIDE_X',
+              targetX: targetRect.x + targetRect.w / 2,
+              targetMainKey: finalMainKey,
+              color: targetRect.color
+            };
+            audio.sfxRailSlide();
+            triggerGhostLegBanner();
+          } else if (b.y >= mainSlotsTopY + 32) {
+            enterMainSlot(i, b, finalMainKey);
+          }
+        }
+      }
+
+      document.getElementById('railGuideBadge').style.opacity = anyOnRail ? '1' : '0';
+
+      // 카메라 자동 추적
+      if (!overviewMode) {
+        let targetCamY = WORLD_H - viewH;
+        if (activeBalls.length > 0) {
+          const focusBall = activeBalls[activeBalls.length - 1];
+          targetCamY = Math.max(0, Math.min(WORLD_H - viewH, focusBall.y - viewH * 0.48));
+        }
+        cameraY += (targetCamY - cameraY) * 0.13;
+      }
+
+      // 이펙트 감쇠
+      bumpers.forEach(bmp => { if (bmp.hitAnim > 0) bmp.hitAnim = Math.max(0, bmp.hitAnim - 0.06); });
+      pegs.forEach(p => { if (p.glow > 0) p.glow = Math.max(0, p.glow - 0.05); });
+      if (subChamberRects.dividerPin && subChamberRects.dividerPin.glow > 0) {
+        subChamberRects.dividerPin.glow = Math.max(0, subChamberRects.dividerPin.glow - 0.05);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.032;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 0.9;
+        ft.life -= 0.025;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+    }
+
+    // 메인 슬롯(S, V, C, O, OC) 진입 처리
+    function enterMainSlot(ballIndex, ballObj, mainKey) {
+      if (mainKey === 'O') {
+        // O(목적어)에 들어가면 바로 아래 2단 IO / DO 서브 플링코 챔버로 진입!
+        const targetSubKey = (ballObj.reserved && ballObj.reserved.pocket) || resolveSubObjectPocket(ballObj);
+        ballObj.railGuide = null;
+        ballObj.subChamberState = {
+          stage: 'HIT_DIVIDER',
+          targetSubKey
+        };
+        spawnFloatingScore(ballObj.x, ballObj.y - 12, 'O → SUB GATE!', '#fbbf24');
+      } else {
+        const idx = MAIN_SLOT_DEFS.findIndex(s => s.key === mainKey);
+        const rect = mainSlotRects[idx];
+        finalizeBallInPocket(ballIndex, mainKey, rect.x + rect.w / 2, rect.y + 45, rect.color);
+      }
+    }
+
+    // 최종 포켓(S, V, C, IO, DO, OC) 안착 완료!
+    function finalizeBallInPocket(ballIndex, pocketKey, fxX, fxY, color) {
+      audio.sfxSlotLock();
+      state.pockets[pocketKey]++;
+      state.lastLandedPocket = pocketKey;
+      state.score += 40;
+
+      spawnParticles(fxX, fxY, color, 20);
+      spawnFloatingScore(fxX, fxY - 12, `[${pocketKey}] IN!`, color);
+
+      activeBalls.splice(ballIndex, 1);
+      onBallSettled();
+    }
+
+    // 월드 렌더링
+    function renderBoard() {
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      const playRight = viewW * 0.88;
+      const mainSlotsTopY = WORLD_H - 210;
+      const ladderRailY = WORLD_H - 260;
+
+      ctx.save();
+      if (overviewMode) {
+        const scaleY = viewH / WORLD_H;
+        ctx.scale(1, scaleY);
+      } else {
+        ctx.translate(0, -cameraY);
+      }
+
+      // 배경 그리드
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < playRight; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, mainSlotsTopY); ctx.stroke();
+      }
+      for (let y = 0; y < mainSlotsTopY; y += 28) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(playRight, y); ctx.stroke();
+      }
+
+      // 구역 라벨
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.font = '800 13px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ZONE 1 · TRIPLE WINDMILLS', playRight * 0.5, 155);
+      ctx.fillText('ZONE 2 · SUPER BUMPERS', playRight * 0.5, 425);
+      ctx.fillText('ZONE 3 · PLINKO MATRIX', playRight * 0.5, 755);
+
+      // 자석 사다리 타기 레일 구역
+      const ladderGrad = ctx.createLinearGradient(0, ladderRailY - 18, 0, mainSlotsTopY);
+      ladderGrad.addColorStop(0, 'rgba(168, 85, 247, 0.06)');
+      ladderGrad.addColorStop(1, 'rgba(168, 85, 247, 0.24)');
+      ctx.fillStyle = ladderGrad;
+      ctx.fillRect(0, ladderRailY - 18, playRight, mainSlotsTopY - (ladderRailY - 18));
+
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.5)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(8, ladderRailY);
+      ctx.lineTo(playRight - 8, ladderRailY);
+      ctx.stroke();
+
+      mainSlotRects.forEach(s => {
+        const cx = s.x + s.w / 2;
+        ctx.strokeStyle = 'rgba(192, 132, 252, 0.28)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, ladderRailY);
+        ctx.lineTo(cx, mainSlotsTopY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      ctx.fillStyle = 'rgba(216, 180, 254, 0.85)';
+      ctx.font = '700 11px "Noto Sans KR", sans-serif';
+      ctx.fillText('🧲 MAGNETIC LADDER RAIL (빈 성분 칸으로 공을 직접 이송)', playRight * 0.5, ladderRailY - 24);
+
+      // 우측 발사 슈트
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.fillRect(playRight, 0, viewW - playRight, WORLD_H);
+      ctx.strokeStyle = 'rgba(255, 42, 133, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(playRight, 105);
+      ctx.lineTo(playRight, WORLD_H);
+      ctx.stroke();
+
+      // 상단 커브 가이드 아치
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.45)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(viewW * 0.52, 160, viewW * 0.44, Math.PI * 1.12, Math.PI * 1.9);
+      ctx.stroke();
+
+      // 하단 5대 문장 성분 슬롯 그리기 (S, V, C, O, OC)
+      mainSlotRects.forEach(slot => {
+        const isO = slot.key === 'O';
+        const count = isO ? (state.pockets.IO + state.pockets.DO) : state.pockets[slot.key];
+
+        ctx.fillStyle = count > 0 ? slot.bg : 'rgba(15, 23, 42, 0.94)';
+        ctx.fillRect(slot.x + 1, slot.y, slot.w - 2, slot.h);
+
+        ctx.fillStyle = count > 0 ? slot.color : 'rgba(148, 163, 184, 0.25)';
+        ctx.fillRect(slot.x + 2, slot.y, slot.w - 4, 5);
+
+        ctx.strokeStyle = count > 0 ? slot.color : 'rgba(71, 85, 105, 0.55)';
+        ctx.lineWidth = count > 0 ? 2 : 1.5;
+        ctx.strokeRect(slot.x + 1, slot.y, slot.w - 2, slot.h);
+
+        ctx.fillStyle = count > 0 ? '#ffffff' : slot.color;
+        ctx.font = `900 ${Math.max(14, viewW * 0.04)}px Orbitron, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(slot.key, slot.x + slot.w / 2, slot.y + 34);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `700 ${Math.max(9, viewW * 0.024)}px "Noto Sans KR", sans-serif`;
+        ctx.fillText(isO ? '목적어 입구' : slot.label, slot.x + slot.w / 2, slot.y + 54);
+
+        // O 이외의 일반 슬롯에 안착한 구슬 표시
+        if (!isO && count > 0) {
+          ctx.beginPath();
+          ctx.arc(slot.x + slot.w / 2, slot.y + 92, 9, 0, Math.PI * 2);
+          ctx.fillStyle = slot.color;
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+
+      // O(목적어) 바로 아래 2단 서브 플링코 챔버 (IO / DO) 렌더링!
+      const sc = subChamberRects;
+      ctx.fillStyle = 'rgba(9, 13, 24, 0.97)';
+      ctx.fillRect(sc.boxX, sc.boxY, sc.boxW, sc.boxH);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sc.boxX, sc.boxY, sc.boxW, sc.boxH);
+
+      // 중앙 분기 핀 (Divider Pin)
+      const pin = sc.dividerPin;
+      ctx.beginPath();
+      ctx.arc(pin.x, pin.y, pin.r + pin.glow * 3, 0, Math.PI * 2);
+      ctx.fillStyle = pin.glow > 0.1 ? '#ffffff' : '#fbbf24';
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // IO & DO 서브 칸 그리기
+      ['IO', 'DO'].forEach(subKey => {
+        const sub = sc[subKey];
+        const filled = state.pockets[subKey] > 0;
+        ctx.fillStyle = filled ? sub.bg : 'rgba(30, 41, 59, 0.7)';
+        ctx.fillRect(sub.x + 2, sub.y, sub.w - 4, sub.h - 2);
+        ctx.strokeStyle = filled ? sub.color : 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = filled ? 2 : 1;
+        ctx.strokeRect(sub.x + 2, sub.y, sub.w - 4, sub.h - 2);
+
+        ctx.fillStyle = filled ? '#ffffff' : sub.color;
+        ctx.font = '900 12px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(sub.key, sub.x + sub.w / 2, sub.y + 20);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 9px "Noto Sans KR", sans-serif';
+        ctx.fillText(subKey === 'IO' ? '간목' : '직목', sub.x + sub.w / 2, sub.y + 35);
+
+        if (filled) {
+          ctx.beginPath();
+          ctx.arc(sub.x + sub.w / 2, sub.y + 62, 8.5, 0, Math.PI * 2);
+          ctx.fillStyle = sub.color;
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+
+      // 회전 풍차 렌더링
+      windmills.forEach(wm => {
+        ctx.save();
+        ctx.translate(wm.x, wm.y);
+        ctx.rotate(wm.angle);
+        ctx.strokeStyle = wm.color;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = wm.color;
+        ctx.shadowBlur = 10;
+        for (let b = 0; b < 4; b++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(wm.r, 0);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 경사 디플렉터 렌더링
+      deflectors.forEach(df => {
+        ctx.save();
+        ctx.strokeStyle = df.color;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = df.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(df.x1, df.y1);
+        ctx.lineTo(df.x2, df.y2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 슈퍼 범퍼 렌더링
+      bumpers.forEach(bmp => {
+        const scale = 1 + bmp.hitAnim * 0.24;
+        ctx.save();
+        ctx.translate(bmp.x, bmp.y);
+        ctx.scale(scale, scale);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, bmp.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = bmp.color;
+        ctx.shadowColor = bmp.color;
+        ctx.shadowBlur = 14 + bmp.hitAnim * 16;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.max(9, bmp.r * 0.36)}px Orbitron, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bmp.label, 0, 0);
+        ctx.restore();
+      });
+
+      // 핀(Pegs) 렌더링
+      pegs.forEach(peg => {
+        ctx.beginPath();
+        ctx.arc(peg.x, peg.y, peg.r + peg.glow * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = peg.glow > 0.1 ? '#00f5d4' : '#64748b';
+        ctx.fill();
+      });
+
+      // 사다리 레일 이송 광선
+      activeBalls.forEach(b => {
+        if (b.railGuide) {
+          ctx.save();
+          ctx.strokeStyle = b.railGuide.color;
+          ctx.lineWidth = 5;
+          ctx.shadowColor = b.railGuide.color;
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.railGuide.targetX, ladderRailY);
+          ctx.lineTo(b.railGuide.targetX, mainSlotsTopY + 15);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // 파티클 & 플로팅 점수
+      particles.forEach(p => {
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      floatingTexts.forEach(ft => {
+        ctx.globalAlpha = ft.life;
+        ctx.fillStyle = ft.color;
+        ctx.font = '900 12px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+      ctx.globalAlpha = 1;
+
+      // 핀볼 구슬 렌더링
+      activeBalls.forEach(b => {
+        b.trail.forEach((pt, idx) => {
+          const alpha = (idx / b.trail.length) * 0.38;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, b.r * (idx / b.trail.length), 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${b.hue}, 95%, 60%, ${alpha})`;
+          ctx.fill();
+        });
+
+        const grad = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 1, b.x, b.y, b.r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.45, `hsl(${b.hue}, 95%, 62%)`);
+        grad.addColorStop(1, `hsl(${b.hue}, 90%, 35%)`);
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * 5. 회전초밥 컨베이어 벨트 실시간 애니메이션 업데이트
+     * =========================================================================
+     */
+    function updateSushiConveyor() {
+      if (state.phase !== 'BUILD' || state.sushiItems.length === 0) return;
+
+      const trackEl = document.getElementById('sushiConveyorTrack');
+      if (!trackEl) return;
+      const trackW = trackEl.clientWidth || 500;
+      const spacing = 148;
+      const totalLoopWidth = state.sushiItems.length * spacing;
+
+      state.sushiItems.forEach(item => {
+        if (item.collected) return;
+        item.x += item.speed;
+        if (item.x > trackW + 25) {
+          item.x -= totalLoopWidth;
+        }
+        const el = document.getElementById(`sushi_plate_${item.uid}`);
+        if (el) {
+          el.style.transform = `translate3d(${item.x}px, 0, 0)`;
+        }
+      });
+    }
+
+    function gameLoop() {
+      updatePhysics();
+      renderBoard();
+      updateSushiConveyor();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 6. 단계별 게임 흐름 제어 (형식 판별 -> 다품사 초밥 + 2단계 품사/의미 검증)
+     * =========================================================================
+     */
+    function onBallSettled() {
+      const p = state.pockets;
+      const totalLanded = p.S + p.V + p.C + p.IO + p.DO + p.OC;
+
+      if (totalLanded >= state.targetBallsCount && activeBalls.length === 0) {
+        // v5: S V C IO DO OC 개수가 정확히 맞을 때만 형식을 정함
+        const pocketKey = ['S', 'V', 'C', 'IO', 'DO', 'OC'].map(k => p[k]).join('');
+        const pattern = PATTERN_BY_POCKETS[pocketKey];
+        if (!pattern) {
+          showToast('⚠️ 공 배치가 올바른 문장 뼈대가 아니라서 이번 판을 다시 시작합니다.', 'warn');
+          setupNewRound();
+          return;
+        }
+
+        state.detectedPattern = pattern;
+        state.phase = 'IDENTIFY';
+        state.quizStartTime = Date.now();
+        audio.sfxSuccess();
+      }
+      updateAllUI();
+    }
+
+    function submitPatternGuess(guessedPattern) {
+      if (state.phase !== 'IDENTIFY') return;
+
+      if (guessedPattern === state.detectedPattern) {
+        const elapsedSec = (Date.now() - state.quizStartTime) / 1000;
+        const speedBonus = elapsedSec < 4 ? 100 : elapsedSec < 8 ? 50 : 20;
+        state.combo++;
+        const earned = (100 + speedBonus) * Math.min(state.combo, 5);
+        state.score += earned;
+        audio.sfxSuccess();
+        showToast(`🎯 정답! ${state.detectedPattern}형식 (+${earned}점 / 속도보너스 +${speedBonus})`, 'success');
+
+        prepareMultiPosSushiTrain();
+        state.phase = 'BUILD';
+        updateAllUI();
+      } else {
+        state.combo = 0;
+        audio.sfxError();
+        const card = document.getElementById('missionStageCard');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+        showToast(`❌ 오답입니다! 위쪽 뼈대 슬롯(특히 O 하단 IO/DO 개수)을 다시 확인해 보세요.`, 'error');
+        updateScoreHUD();
+      }
+    }
+
+    // 회전초밥 열차 구성 (v5: 단어 22개를 모두 섞어 올림 → 필요한 단어가 빠져 문장을 못 끝내는 일이 없음)
+    function prepareMultiPosSushiTrain() {
+      const requiredSlots = PATTERN_META[state.detectedPattern].slots;
+      state.userFilledSlots = {};
+      requiredSlots.forEach(k => { state.userFilledSlots[k] = null; });
+
+      const selectedWords = [...SUSHI_WORD_POOL].sort(() => Math.random() - 0.5);
+
+      const speedBase = state.difficulty === 'hard' ? 1.55 : state.difficulty === 'medium' ? 1.25 : 0.95;
+      const spacing = 148;
+
+      state.sushiItems = selectedWords.map((word, idx) => ({
+        ...word,
+        uid: idx + 1,
+        x: idx * spacing - 40,
+        speed: speedBase,
+        collected: false,
+        style: SUSHI_COLORS[idx % SUSHI_COLORS.length]
+      }));
+    }
+
+    // 2단계 검증 (1차: 품사 검증 -> 2차: 앞선 단어와의 의미/문맥 일관성 검증)
+    function validateSushiChoice(slotKey, wordObj) {
+      // [1차 검증] 품사 및 문장 성분 역할 일치 여부
+      if (!wordObj.roles.includes(slotKey)) {
+        return {
+          ok: false,
+          reason: 'POS',
+          msg: `⚠️ 품사 불일치! [${SLOT_DISPLAY_NAMES[slotKey]}] 자리에는 '${wordObj.text}'(${wordObj.pos})가 들어갈 수 없습니다.`
+        };
+      }
+
+      // 동사(V) 자리일 경우 현재 문장 형식(1~5형식)을 취할 수 있는 동사인지 확인
+      if (slotKey === 'V') {
+        const patterns = Array.isArray(wordObj.pattern) ? wordObj.pattern : [wordObj.pattern];
+        if (!patterns.includes(state.detectedPattern)) {
+          return {
+            ok: false,
+            reason: 'POS',
+            msg: `⚠️ 동사 문형 불일치! '${wordObj.text}'(${wordObj.pos})는 ${state.detectedPattern}형식 문장을 만들 수 없습니다.`
+          };
+        }
+      }
+
+      // [2차 검증] 현재까지 선택된 단어들 + 방금 선택한 단어가 의미론적으로 자연스러운 문장을 형성하는지 검사
+      const candidateSlots = { ...state.userFilledSlots, [slotKey]: wordObj };
+      const rules = VALID_SEMANTIC_RULES[state.detectedPattern] || [];
+
+      const matchingRules = rules.filter(rule => {
+        return Object.keys(candidateSlots).every(k => {
+          const picked = candidateSlots[k];
+          if (!picked) return true; // 아직 비어 있는 슬롯은 통과
+          return rule[k] && rule[k].includes(picked.sem);
+        });
+      });
+
+      if (matchingRules.length === 0) {
+        return {
+          ok: false,
+          reason: 'SEMANTIC',
+          msg: `⚠️ 품사는 맞지만 문장의 뜻이 자연스럽지 않습니다! 앞선 단어와 의미가 통하는 다른 단어를 선택하세요.`
+        };
+      }
+
+      return { ok: true, matchedRule: matchingRules[0] };
+    }
+
+    function grabSushiPlate(uid) {
+      if (state.phase !== 'BUILD') return;
+      const item = state.sushiItems.find(s => s.uid === uid);
+      if (!item || item.collected) return;
+
+      const requiredSlots = PATTERN_META[state.detectedPattern].slots;
+      const nextTargetSlot = requiredSlots.find(k => !state.userFilledSlots[k]);
+      if (!nextTargetSlot) return;
+
+      const check = validateSushiChoice(nextTargetSlot, item);
+
+      if (check.ok) {
+        item.collected = true;
+        state.userFilledSlots[nextTargetSlot] = item;
+        state.matchedRule = check.matchedRule;
+        state.score += 55;
+        audio.sfxSushiGrab();
+        showToast(`🍣 [${SLOT_DISPLAY_NAMES[nextTargetSlot]}]에 "${item.text}" 담기 성공!`, 'success');
+
+        const allDone = requiredSlots.every(k => state.userFilledSlots[k] !== null);
+        if (allDone) {
+          completeSentenceRound();
+        } else {
+          updateScoreHUD();
+          renderMissionStage();
+        }
+      } else {
+        state.combo = 0;
+        state.score = Math.max(0, state.score - 15);
+        if (check.reason === 'SEMANTIC') audio.sfxSemanticWarn();
+        else audio.sfxError();
+
+        const card = document.getElementById('missionStageCard');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+        showToast(check.msg, check.reason === 'SEMANTIC' ? 'warn' : 'error');
+        updateScoreHUD();
+      }
+    }
+
+    // 이미 담은 접시를 클릭해서 컨베이어 벨트로 되돌리기 (문장 경로 재선택 가능)
+    function removePlacedPlate(slotKey) {
+      if (state.phase !== 'BUILD') return;
+      const placed = state.userFilledSlots[slotKey];
+      if (!placed) return;
+
+      // 해당 슬롯 이후에 채워진 슬롯들도 문맥 일관성을 위해 함께 비움
+      const requiredSlots = PATTERN_META[state.detectedPattern].slots;
+      const startIdx = requiredSlots.indexOf(slotKey);
+      for (let i = startIdx; i < requiredSlots.length; i++) {
+        const k = requiredSlots[i];
+        const w = state.userFilledSlots[k];
+        if (w) {
+          w.collected = false;
+          state.userFilledSlots[k] = null;
+        }
+      }
+      audio.playNote(360, 'sine', 0.1, 0.08);
+      showToast(`↩️ [${SLOT_DISPLAY_NAMES[slotKey]}] 이후 접시를 비웠습니다. 다른 단어를 골라보세요!`, 'info');
+      renderMissionStage();
+    }
+
+    function completeSentenceRound() {
+      const requiredSlots = PATTERN_META[state.detectedPattern].slots;
+      state.combo++;
+      const bonus = (state.difficulty === 'hard' ? 320 : state.difficulty === 'medium' ? 220 : 160) * Math.min(state.combo, 4);
+      state.score += bonus;
+      state.phase = 'COMPLETE';
+      state.attachedModifiers = [];
+      audio.sfxSuccess();
+
+      const fullSentence = requiredSlots.map(k => textIn(state.userFilledSlots[k], k)).join(' ') + '.';
+      state.baseKr = state.matchedRule ? state.matchedRule.say(state.userFilledSlots) : '자연스러운 영어 문장이 완성되었습니다.';
+      const krMeaning = state.baseKr;
+
+      state.history.unshift({
+        pattern: state.detectedPattern,
+        en: fullSentence,
+        kr: krMeaning,
+        diff: state.difficulty
+      });
+
+      showToast(`🎉 의미 있는 ${state.detectedPattern}형식 문장 완성! (+${bonus}점)`, 'success');
+      updateAllUI();
+    }
+
+    // 수식어(M: 전치사구/부사구/분사구문) 파츠 장착 토글
+    function toggleModifierPart(modIndex) {
+      if (state.phase !== 'COMPLETE' || !state.matchedRule) return;
+      const existsIdx = state.attachedModifiers.indexOf(modIndex);
+      if (existsIdx >= 0) {
+        state.attachedModifiers.splice(existsIdx, 1);
+        audio.playNote(440, 'sine', 0.08, 0.08);
+      } else {
+        state.attachedModifiers.push(modIndex);
+        state.score += 80;
+        audio.sfxModifierAttach();
+        const mod = state.matchedRule.modifiers[modIndex];
+        showToast(`✨ [${mod.type}] 수식어 장착! (+80점)`, 'success');
+      }
+
+      if (state.history.length > 0) {
+        const requiredSlots = PATTERN_META[state.detectedPattern].slots;
+        const baseEn = requiredSlots.map(k => textIn(state.userFilledSlots[k], k)).join(' ');
+        const mods = state.attachedModifiers.map(idx => state.matchedRule.modifiers[idx]);
+        const modEn = mods.map(m => m.type === '분사구문' ? `, ${m.text}` : ` ${m.text}`).join('');
+        const modKr = mods.map(m => m.kr).join(' ');
+        state.history[0].en = `${baseEn}${modEn}.`;
+        state.history[0].kr = modKr ? `${state.baseKr} (${modKr})` : state.baseKr;
+      }
+
+      updateScoreHUD();
+      renderMissionStage();
+      renderHistory();
+    }
+
+    /**
+     * =========================================================================
+     * 7. UI 렌더링
+     * =========================================================================
+     */
+    function updateAllUI() {
+      updateScoreHUD();
+      renderBallsIndicator();
+      renderSkeletonCards();
+      renderMissionStage();
+      renderHistory();
+
+      const launchBtn = document.getElementById('launchBtn');
+      const rerollBtn = document.getElementById('rerollBtn');
+      const canLaunch = state.phase === 'LAUNCH' && state.launchedCount < state.targetBallsCount;
+      launchBtn.disabled = !canLaunch;
+      launchBtn.classList.toggle('opacity-50', !canLaunch);
+
+      const canReroll = state.phase === 'LAUNCH' && state.lastLandedPocket !== null && activeBalls.length === 0;
+      rerollBtn.disabled = !canReroll;
+
+      const phaseBadge = document.getElementById('phaseBadge');
+      const badgeMap = {
+        LAUNCH: `1단계: 공 발사 (${state.launchedCount}/${state.targetBallsCount})`,
+        IDENTIFY: '2단계: 문장 형식 판별!',
+        BUILD: '3단계: 다품사 초밥 & 문맥 조립!',
+        COMPLETE: '4단계: 수식어(M) 확장 & 완료!'
+      };
+      phaseBadge.textContent = badgeMap[state.phase];
+    }
+
+    function updateScoreHUD() {
+      document.getElementById('scoreDisplay').textContent = state.score.toLocaleString();
+      document.getElementById('comboDisplay').textContent = `${state.combo}x`;
+    }
+
+    function renderBallsIndicator() {
+      const container = document.getElementById('ballsIndicator');
+      container.innerHTML = '';
+      for (let i = 0; i < state.targetBallsCount; i++) {
+        const isUsed = i < state.launchedCount;
+        const dot = document.createElement('span');
+        dot.className = `w-3.5 h-3.5 rounded-full border transition-all ${
+          isUsed
+            ? 'bg-slate-700 border-slate-600 scale-90'
+            : 'bg-gradient-to-tr from-pink-500 to-cyan-300 border-white shadow-[0_0_8px_#00f5d4]'
+        }`;
+        container.appendChild(dot);
+      }
+    }
+
+    // 6개 실제 포켓(S, V, C, IO, DO, OC) 상태 카드 렌더링
+    function renderSkeletonCards() {
+      const container = document.getElementById('skeletonCards');
+      container.innerHTML = '';
+
+      const pocketDefs = [
+        { key: 'S', label: '주어', color: '#38bdf8' },
+        { key: 'V', label: '동사', color: '#f43f5e' },
+        { key: 'C', label: '보어', color: '#a855f7' },
+        { key: 'IO', label: '간목(O)', color: '#fb923c' },
+        { key: 'DO', label: '직목(O)', color: '#facc15' },
+        { key: 'OC', label: '목보', color: '#10b981' }
+      ];
+
+      pocketDefs.forEach(def => {
+        const count = state.pockets[def.key];
+        const active = count > 0;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-2 text-center border transition-all ${
+          active
+            ? 'bg-slate-800/95 border-cyan-400/80 shadow-md scale-[1.03]'
+            : 'bg-slate-900/50 border-slate-800 opacity-55'
+        }`;
+        card.innerHTML = `
+          <div class="font-arcade text-sm sm:text-base font-black" style="color: ${active ? def.color : '#64748b'}">
+            ${def.key}
+          </div>
+          <div class="text-[10px] font-bold text-slate-300 truncate">${def.label}</div>
+          <div class="mt-1 flex justify-center h-2.5">
+            ${active ? `<span class="w-2.5 h-2.5 rounded-full shadow" style="background:${def.color}"></span>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderMissionStage() {
+      const stage = document.getElementById('missionStageCard');
+
+      if (state.phase === 'LAUNCH') {
+        const remain = state.targetBallsCount - state.launchedCount;
+        stage.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-5 animate-pop">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-pink-500/20 border border-cyan-400/40 flex items-center justify-center text-3xl mb-3 shadow-lg">
+              🎱
+            </div>
+            <h3 class="font-title-kr text-2xl sm:text-3xl text-white mb-2">
+              이번 라운드 배정된 공: <span class="text-cyan-300">${state.targetBallsCount}개</span>
+            </h3>
+            <p class="text-sm text-slate-300 max-w-md leading-relaxed mb-4">
+              <strong class="text-pink-400">[🚀 공 발사하기]</strong>를 눌러 공을 쏘아 올리세요!<br/>
+              공이 <strong class="text-amber-300">O(목적어)</strong> 칸에 들어가면 아래쪽 <b>2단 서브 챔버</b>에서 핀에 튕겨 <strong class="text-orange-300">IO(간목)</strong> 또는 <strong class="text-yellow-300">DO(직목)</strong>로 나뉩니다!
+            </p>
+            <div class="grid grid-cols-3 gap-2 w-full max-w-md text-xs">
+              <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                <div class="text-cyan-400 font-bold mb-0.5">공 2개 라운드</div>
+                <div class="text-slate-400">1형식 (S+V)</div>
+              </div>
+              <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                <div class="text-amber-400 font-bold mb-0.5">공 3개 라운드</div>
+                <div class="text-slate-400">2형식 / 3형식(DO)</div>
+              </div>
+              <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                <div class="text-pink-400 font-bold mb-0.5">공 4개 라운드</div>
+                <div class="text-slate-400">4형식(IO+DO) / 5형식</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.phase === 'IDENTIFY') {
+        const p = state.pockets;
+        const formulaParts = ['S', 'V'];
+        if (p.C > 0) formulaParts.push('C');
+        if (p.IO > 0) formulaParts.push('IO');
+        if (p.DO > 0) formulaParts.push('DO');
+        if (p.OC > 0) formulaParts.push('OC');
+
+        stage.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between animate-pop">
+            <div>
+              <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-2">
+                ⚡ STEP 2. 문장 형식 판별 퀴즈
+              </span>
+              <h3 class="font-title-kr text-2xl sm:text-3xl text-white mb-2">
+                공이 안착한 뼈대는 몇 형식 문장일까요?
+              </h3>
+              <div class="bg-slate-900/90 border border-cyan-500/40 rounded-xl p-4 my-3 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+                ${formulaParts.map((part, idx) => `
+                  <span class="font-arcade text-xl sm:text-2xl font-black px-3.5 py-1.5 rounded-lg bg-slate-800 text-cyan-300 border border-cyan-400/40 shadow">
+                    ${part}
+                  </span>
+                  ${idx < formulaParts.length - 1 ? '<span class="text-slate-500 font-bold text-xl">+</span>' : ''}
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 mt-2">
+              ${[1, 2, 3, 4, 5].map(num => `
+                <button onclick="submitPatternGuess(${num})" class="btn-arcade py-3.5 px-2 rounded-xl bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 border border-slate-600 hover:border-cyan-300 transition flex flex-col items-center justify-center">
+                  <span class="font-title-kr text-xl">${num}형식</span>
+                  <span class="text-[11px] opacity-75 mt-0.5">${
+                    num === 1 ? 'S+V' :
+                    num === 2 ? 'S+V+C' :
+                    num === 3 ? 'S+V+DO' :
+                    num === 4 ? 'S+V+IO+DO' : 'S+V+DO+OC'
+                  }</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 3: 다품사 회전초밥 열차 + 2단계(품사 + 문맥 의미) 검증!
+      if (state.phase === 'BUILD') {
+        const info = PATTERN_META[state.detectedPattern];
+        const requiredSlots = info.slots;
+        const nextTargetSlot = requiredSlots.find(k => !state.userFilledSlots[k]);
+
+        stage.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between animate-pop">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                  🍣 STEP 3. 다품사 회전초밥 열차 · ${info.name}
+                </span>
+                <span class="text-[11px] text-amber-300 font-bold">
+                  총 ${state.sushiItems.length}개 다품사 단어 순환 중!
+                </span>
+              </div>
+
+              <!-- 실시간 움직이는 다품사 회전초밥 컨베이어 벨트 -->
+              <div class="my-2">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-cyan-300 font-bold">
+                    👉 지금 <span class="px-1.5 py-0.5 rounded bg-cyan-500/25 border border-cyan-400 text-white">${SLOT_DISPLAY_NAMES[nextTargetSlot]}</span> 자리에 어울리는 초밥을 잡으세요!
+                  </span>
+                  <span class="text-[11px] text-slate-400">품사 + 뜻이 모두 맞아야 통과!</span>
+                </div>
+
+                <div id="sushiConveyorTrack" class="sushi-track-container">
+                  ${state.sushiItems.map(item => {
+                    if (item.collected) return '';
+                    return `
+                      <div
+                        id="sushi_plate_${item.uid}"
+                        onclick="grabSushiPlate(${item.uid})"
+                        style="transform: translate3d(${item.x}px, 0, 0);"
+                        class="sushi-plate-item select-none"
+                      >
+                        <div class="bg-gradient-to-b ${item.style.plate} border-2 ${item.style.border} rounded-2xl px-3 py-1.5 shadow-xl flex flex-col items-center min-w-[122px]">
+                          <div class="flex items-center gap-1 mb-0.5">
+                            <span class="text-sm leading-none">${item.style.icon}</span>
+                            <span class="text-[9px] font-bold bg-black/35 text-white/95 px-1.5 py-0.2 rounded">${item.pos}</span>
+                          </div>
+                          <div class="font-bold text-xs sm:text-sm text-white drop-shadow whitespace-nowrap">${item.text}</div>
+                        </div>
+                        <div class="w-4/5 h-2 mx-auto bg-slate-200/90 rounded-b-lg shadow"></div>
+                      </div>
+                    `;
+                  }).join('')}
+                  <div class="conveyor-belt-stripes"></div>
+                </div>
+              </div>
+
+              <!-- 하단 내 테이블의 문장 뼈대 접시들 (클릭 시 빼내기 가능) -->
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 mt-2.5">
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                  <span class="font-semibold">🍽️ 내 테이블 문장 접시 (담긴 접시를 클릭하면 다시 빼낼 수 있습니다)</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-${requiredSlots.length} gap-2">
+                  ${requiredSlots.map(slotKey => {
+                    const placed = state.userFilledSlots[slotKey];
+                    const isCurrentTarget = slotKey === nextTargetSlot;
+                    return `
+                      <div
+                        onclick="${placed ? `removePlacedPlate('${slotKey}')` : ''}"
+                        class="rounded-xl p-2 border-2 transition min-h-[68px] flex flex-col items-center justify-center text-center ${
+                        placed
+                          ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-md cursor-pointer hover:bg-rose-500/20 hover:border-rose-400'
+                          : isCurrentTarget
+                            ? 'bg-cyan-500/15 border-cyan-400 animate-pulse text-cyan-200'
+                            : 'bg-slate-950/60 border-dashed border-slate-700 text-slate-500'
+                      }">
+                        <span class="text-[11px] font-bold ${isCurrentTarget ? 'text-cyan-300' : 'text-slate-400'} mb-0.5">${SLOT_DISPLAY_NAMES[slotKey]}</span>
+                        ${
+                          placed
+                            ? `<span class="font-bold text-xs sm:text-sm text-emerald-200">🍣 ${textIn(placed, slotKey)}</span>
+                               <span class="text-[10px] text-slate-300 mt-0.5">${kIn(placed, slotKey)}</span>`
+                            : `<span class="text-xs">${isCurrentTarget ? '🎯 선택 대기' : '빈 접시'}</span>`
+                        }
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+              <span>💡 예: 주어로 "The heavy rain(폭우)"을 잡았다면, 동사로 "baked(구웠다)"를 잡을 때 문맥 경고 메시지가 뜹니다!</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // PHASE 4: 문장 완성 + 수식어(M) 확장
+      if (state.phase === 'COMPLETE') {
+        const info = PATTERN_META[state.detectedPattern];
+        const requiredSlots = info.slots;
+        const baseEn = requiredSlots.map(k => textIn(state.userFilledSlots[k], k)).join(' ');
+        const mods = state.attachedModifiers.map(idx => state.matchedRule.modifiers[idx]);
+        const modHtml = mods.map(m => {
+          const prefix = m.type === '분사구문' ? ', ' : ' ';
+          return `<span class="text-purple-300 underline decoration-purple-400/60 underline-offset-4">${prefix}${m.text}</span>`;
+        }).join('');
+        const modKr = mods.map(m => m.kr).join(' ');
+
+        stage.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between animate-pop">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">
+                  🏆 ROUND COMPLETE · ${info.name}
+                </span>
+                <span class="text-xs text-purple-300 font-bold">+ 수식어(M) 확장 파츠 해금!</span>
+              </div>
+
+              <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-cyan-400/50 rounded-2xl p-4 my-2 text-center shadow-lg">
+                <div class="text-lg sm:text-2xl font-black text-white tracking-wide mb-1.5 leading-snug">
+                  "${baseEn}${modHtml}."
+                </div>
+                <div class="text-xs sm:text-sm text-cyan-300 font-medium">
+                  ${state.baseKr} ${modKr ? `<span class="text-purple-300 font-bold">(${modKr})</span>` : ''}
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-1.5 mt-3 pt-2.5 border-t border-slate-700/80">
+                  ${requiredSlots.map(k => `
+                    <div class="bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-700 text-xs">
+                      <span class="font-arcade font-bold text-pink-400 mr-1">${k}:</span>
+                      <span class="text-slate-200 font-semibold">${textIn(state.userFilledSlots[k], k)}</span>
+                    </div>
+                  `).join('')}
+                  ${mods.map(m => `
+                    <div class="bg-purple-950/80 px-2.5 py-1 rounded-lg border border-purple-500/60 text-xs">
+                      <span class="font-bold text-purple-300 mr-1">+M(${m.type}):</span>
+                      <span class="text-white font-semibold">${m.text}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="bg-purple-950/25 border border-purple-500/35 rounded-xl p-3 mb-2">
+                <div class="text-xs font-bold text-purple-300 mb-2 flex items-center justify-between">
+                  <span>🧩 수식어(M) 파츠 장착하기 (전치사구 / 부사구 / 분사구문)</span>
+                  <span class="text-[11px] text-amber-300">개당 +80점</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${state.matchedRule.modifiers.map((m, idx) => {
+                    const isEquipped = state.attachedModifiers.includes(idx);
+                    return `
+                      <button onclick="toggleModifierPart(${idx})" class="text-left p-2 rounded-xl border transition text-xs ${
+                        isEquipped
+                          ? 'bg-purple-600/40 border-purple-300 text-white shadow-md'
+                          : 'bg-slate-900/80 hover:bg-slate-800 border-slate-700 text-slate-300'
+                      }">
+                        <div class="flex items-center justify-between font-bold mb-0.5">
+                          <span class="text-purple-300">+ ${m.type}</span>
+                          <span>${isEquipped ? '✅ 장착됨' : '+ 장착'}</span>
+                        </div>
+                        <div class="font-semibold text-white truncate">${m.text}</div>
+                        <div class="text-[11px] text-slate-400 truncate">${m.kr}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="bg-amber-500/10 border border-amber-400/30 rounded-xl p-2.5 text-xs text-amber-200 leading-relaxed">
+                <strong>📘 핵심 문법 포인트:</strong> ${state.matchedRule.tip}
+              </div>
+            </div>
+
+            <button onclick="setupNewRound()" class="btn-arcade btn-amber w-full mt-3 py-3 rounded-xl font-title-kr text-xl tracking-wide">
+              🎱 다음 라운드 공 발사 준비!
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      document.getElementById('historyCount').textContent = state.history.length;
+
+      if (state.history.length === 0) {
+        list.innerHTML = `<div class="text-slate-500 text-center py-3">아직 완성된 문장이 없습니다. 첫 공을 쏘아 올려 보세요!</div>`;
+        return;
+      }
+
+      list.innerHTML = state.history.map(item => `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+          <div class="truncate">
+            <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 mr-1.5">${item.pattern}형식</span>
+            <span class="font-bold text-slate-200">${item.en}</span>
+            <span class="text-slate-400 ml-1.5">- ${item.kr}</span>
+          </div>
+          <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0">
+            ${item.diff === 'easy' ? '초급' : item.diff === 'medium' ? '중급' : '고급'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function setDifficulty(level) {
+      state.difficulty = level;
+      ['easy', 'medium', 'hard'].forEach(lv => {
+        const btn = document.getElementById(`diff-${lv}`);
+        btn.className = lv === level
+          ? 'px-2.5 py-1.5 rounded-lg transition bg-emerald-500 text-slate-950'
+          : 'px-2.5 py-1.5 rounded-lg transition text-slate-400 hover:text-white';
+      });
+      if (state.phase === 'BUILD') {
+        const speedBase = level === 'hard' ? 1.55 : level === 'medium' ? 1.25 : 0.95;
+        state.sushiItems.forEach(s => { s.speed = speedBase; });
+      }
+      showToast(`난이도가 [${level === 'easy' ? '초급' : level === 'medium' ? '중급' : '고급'}]으로 변경되었습니다.`, 'info');
+    }
+
+    function toggleBGM() {
+      const playing = audio.toggleBGM();
+      document.getElementById('bgmIcon').textContent = playing ? '🔊' : '🔇';
+      document.getElementById('bgmLabel').textContent = playing ? 'BGM ON' : 'BGM OFF';
+      document.getElementById('bgmToggleBtn').classList.toggle('neon-glow-cyan', playing);
+    }
+
+    function toggleHelpModal(show) {
+      const modal = document.getElementById('helpModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const content = document.getElementById('toastContent');
+      content.textContent = msg;
+
+      if (type === 'success') {
+        content.className = 'px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-2xl border backdrop-blur-md bg-emerald-950/95 border-emerald-400 text-emerald-200 text-center';
+      } else if (type === 'error') {
+        content.className = 'px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-2xl border backdrop-blur-md bg-rose-950/95 border-rose-400 text-rose-200 text-center';
+      } else if (type === 'warn') {
+        content.className = 'px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-2xl border backdrop-blur-md bg-amber-950/95 border-amber-400 text-amber-200 text-center';
+      } else {
+        content.className = 'px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-2xl border backdrop-blur-md bg-slate-900/95 border-cyan-400 text-cyan-200 text-center';
+      }
+
+      box.style.opacity = '1';
+      box.style.transform = 'translate(-50%, -6px)';
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => {
+        box.style.opacity = '0';
+        box.style.transform = 'translate(-50%, 0)';
+      }, 3000);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+        e.preventDefault();
+        launchBall();
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = () => {
+      resizeCanvas();
+      setupNewRound();
+      gameLoop();
+    };
+  </script>
+</body>
+</html>
