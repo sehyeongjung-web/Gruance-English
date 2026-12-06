@@ -206,7 +206,7 @@
               영문법 뼈대 핀볼 & 회전초밥 아케이드
             </h1>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
-              v5.1 SUB-GATE & SEMANTIC AI
+              v5.2 SUB-GATE & SEMANTIC AI
             </span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block">받는 자리(O)가 받침 달린 의자(IO) · 받는 자리(O)로 갈라지는 핀볼 + 회전초밥 문장 만들기!</p>
@@ -564,12 +564,12 @@
         { S: ['human_cook', 'human_guide'], V: ['v_arrive'], say: w => `${kS(w.S)} 도착했다.`, tip: 'arrive는 목적어 없이 주어의 이동 완료를 나타내는 1형식 완전자동사입니다.', modifiers: [
           { type: '전치사구', text: 'at the central station', kr: '중앙역에' },
           { type: '부사구', text: 'ten minutes early', kr: '10분 일찍' },
-          { type: '분사구문', text: 'carrying a heavy bag', kr: '무거운 가방을 든 채' }
+          { type: '-ing 꾸밈말', text: 'carrying a heavy bag', kr: '무거운 가방을 든 채' }
         ]},
         { S: ['object_clock'], V: ['v_shine'], say: w => `${kS(w.S)} 빛났다.`, tip: 'shine(빛나다)은 주어 자체의 상태를 나타내는 1형식 완전자동사입니다. 빛나다의 과거형은 shone입니다(shined는 "닦았다").', modifiers: [
           { type: '전치사구', text: 'in the dim hallway', kr: '어둑한 복도에서' },
           { type: '부사구', text: 'brightly at midnight', kr: '자정에 밝게' },
-          { type: '분사구문', text: 'reflecting the moonlight', kr: '달빛을 반사하면서' }
+          { type: '-ing 꾸밈말', text: 'reflecting the moonlight', kr: '달빛을 반사하면서' }
         ]}
       ],
       // 2형식: S + V + C
@@ -577,17 +577,17 @@
         { S: ['human_cook', 'human_guide'], V: ['v_remain'], C: ['adj_calm', 'adj_brilliant'], say: w => `${kS(w.S)} ${w.C.f.adn} 상태로 남았다.`, tip: 'remain + 형용사(보어): "~한 상태로 남아있다"라는 대표적 2형식 불완전자동사입니다.', modifiers: [
           { type: '전치사구', text: 'during the sudden crisis', kr: '갑작스러운 위기 동안' },
           { type: '부사구', text: 'until the very end', kr: '바로 끝까지' },
-          { type: '분사구문', text: 'encouraging everyone around', kr: '주변 모든 이들을 격려하면서' }
+          { type: '-ing 꾸밈말', text: 'encouraging everyone around', kr: '주변 모든 이들을 격려하면서' }
         ]},
         { S: ['human_cook', 'human_guide'], V: ['v_sound'], C: ['adj_calm', 'adj_brilliant'], say: w => `${kS(w.S)} ${w.C.f.ge} 들렸다.`, tip: '감각동사 sound 뒤의 짝 의자(주격보어 C) 자리에는 부사(-ly)가 아닌 형용사가 옵니다!', modifiers: [
           { type: '전치사구', text: 'on the live broadcast', kr: '생방송에서' },
           { type: '부사구', text: 'throughout the meeting', kr: '회의 내내' },
-          { type: '분사구문', text: 'answering every question', kr: '모든 질문에 답하면서' }
+          { type: '-ing 꾸밈말', text: 'answering every question', kr: '모든 질문에 답하면서' }
         ]},
         { S: ['weather'], V: ['v_sound'], C: ['adj_calm'], say: w => `폭우 소리가 ${w.C.f.ge} 들렸다.`, tip: 'sound + 형용사(calm)로 주어의 상태를 보충 설명합니다.', modifiers: [
           { type: '전치사구', text: 'against the glass roof', kr: '유리 지붕에 부딪히며' },
           { type: '부사구', text: 'late at night', kr: '밤늦게' },
-          { type: '분사구문', text: 'cooling the summer heat', kr: '여름 더위를 식히면서' }
+          { type: '-ing 꾸밈말', text: 'cooling the summer heat', kr: '여름 더위를 식히면서' }
         ]}
       ],
       // 3형식: S + V + DO (목적어 1개!)
@@ -595,12 +595,12 @@
         { S: ['human_cook'], V: ['v_bake'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 구웠다.`, tip: '받는 자리(목적어: a warm cake)가 하나만 있는 전형적인 3형식 문장입니다.', modifiers: [
           { type: '전치사구', text: 'in the kitchen oven', kr: '주방 오븐에서' },
           { type: '부사구', text: 'early this morning', kr: '오늘 아침 일찍' },
-          { type: '분사구문', text: 'using organic butter', kr: '유기농 버터를 사용해서' }
+          { type: '-ing 꾸밈말', text: 'using organic butter', kr: '유기농 버터를 사용해서' }
         ]},
         { S: ['human_cook', 'human_guide'], V: ['v_send'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} 보냈다.`, tip: 'send 뒤에 받는 자리(목적어) 하나만 오면 3형식 문장이 됩니다.', modifiers: [
           { type: '전치사구', text: 'by express mail', kr: '빠른 우편으로' },
           { type: '부사구', text: 'yesterday afternoon', kr: '어제 오후에' },
-          { type: '분사구문', text: 'hoping for a quick reply', kr: '빠른 답장을 바라면서' }
+          { type: '-ing 꾸밈말', text: 'hoping for a quick reply', kr: '빠른 답장을 바라면서' }
         ]}
       ],
       // 4형식: S + V + IO + DO (목적어 2개: 받침 달린 의자 + 받는 자리)
@@ -608,12 +608,12 @@
         { S: ['human_cook'], V: ['v_bake'], IO: ['recipient_human'], DO: ['food'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 구워 주었다.`, tip: 'bake + 사람(받침 달린 의자 IO) + 음식(받는 자리 O) 순서로 목적어 2개가 이어지는 4형식 수여동사 구문입니다.', modifiers: [
           { type: '전치사구', text: 'for the celebration party', kr: '축하 파티를 위해' },
           { type: '부사구', text: 'with great care', kr: '정성을 다해' },
-          { type: '분사구문', text: 'smiling warmly at them', kr: '그들에게 따뜻하게 미소 지으며' }
+          { type: '-ing 꾸밈말', text: 'smiling warmly at them', kr: '그들에게 따뜻하게 미소 지으며' }
         ]},
         { S: ['human_cook', 'human_guide'], V: ['v_send'], IO: ['recipient_human'], DO: ['message', 'food', 'object_clock'], say: w => `${kS(w.S)} ${kIn(w.IO, 'IO')} ${kIn(w.DO, 'DO')} 보내 주었다.`, tip: 'send + 받침 달린 의자(간접목적어 IO: 받는 사람) + 받는 자리(직접목적어 O: 보내는 물건)의 4형식입니다.', modifiers: [
           { type: '전치사구', text: 'from abroad', kr: '해외에서' },
           { type: '부사구', text: 'right before the holiday', kr: '휴일 바로 전에' },
-          { type: '분사구문', text: 'expressing his gratitude', kr: '감사를 표현하면서' }
+          { type: '-ing 꾸밈말', text: 'expressing his gratitude', kr: '감사를 표현하면서' }
         ]}
       ],
       // 5형식: S + V + DO + OC
@@ -621,17 +621,17 @@
         { S: ['human_cook', 'human_guide'], V: ['v_keep'], DO: ['window'], OC: ['adj_open'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 두었다.`, tip: 'keep + 받는 자리(목적어 the window) + 짝 의자(목적격보어 open: 형용사)의 5형식 구문입니다.', modifiers: [
           { type: '전치사구', text: 'for fresh air', kr: '신선한 공기를 위해' },
           { type: '부사구', text: 'all afternoon', kr: '오후 내내' },
-          { type: '분사구문', text: 'letting the cool breeze in', kr: '시원한 산들바람을 들여보내며' }
+          { type: '-ing 꾸밈말', text: 'letting the cool breeze in', kr: '시원한 산들바람을 들여보내며' }
         ]},
         { S: ['weather'], V: ['v_keep'], DO: ['recipient_human'], OC: ['adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.adn} 상태로 있게 했다.`, tip: '무생물 주어(The heavy rain) + keep + 받는 자리(목적어) + 짝 의자(형용사 OC)의 5형식입니다.', modifiers: [
           { type: '전치사구', text: 'inside the cozy cabin', kr: '아늑한 오두막 안에서' },
           { type: '부사구', text: 'throughout the evening', kr: '저녁 내내' },
-          { type: '분사구문', text: 'soothing their anxiety', kr: '그들의 불안감을 달래주면서' }
+          { type: '-ing 꾸밈말', text: 'soothing their anxiety', kr: '그들의 불안감을 달래주면서' }
         ]},
         { S: ['human_cook', 'human_guide'], V: ['v_consider'], DO: ['recipient_human'], OC: ['adj_brilliant', 'adj_calm'], say: w => `${kS(w.S)} ${kIn(w.DO, 'DO')} ${w.OC.f.dago} 여겼다.`, tip: 'consider + 받는 자리(O) + 짝 의자(형용사 OC): "O를 ~하다고 여기다"라는 대표적 5형식입니다.', modifiers: [
           { type: '전치사구', text: 'in every competition', kr: '모든 대회에서' },
           { type: '부사구', text: 'from the very first day', kr: '바로 첫날부터' },
-          { type: '분사구문', text: 'praising their teamwork', kr: '그들의 팀워크를 칭찬하면서' }
+          { type: '-ing 꾸밈말', text: 'praising their teamwork', kr: '그들의 팀워크를 칭찬하면서' }
         ]}
       ]
     };
@@ -680,8 +680,8 @@
      * =========================================================================
      */
     const MAIN_SLOT_DEFS = [
-      { key: 'S', label: '주인석', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.22)' },
-      { key: 'V', label: '시계석', color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.22)' },
+      { key: 'S', label: '주인석', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.22)' },
+      { key: 'V', label: '시계석', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.22)' },
       { key: 'C', label: '짝 의자', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.22)' },
       { key: 'O', label: '받는 자리', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.16)' },
       { key: 'OC', label: '짝 의자', color: '#10b981', bg: 'rgba(16, 185, 129, 0.22)' }
@@ -1843,7 +1843,7 @@
       updateAllUI();
     }
 
-    // 수식어(M: 전치사구/부사구/분사구문) 파츠 장착 토글
+    // 수식어(M: 전치사구/부사구/-ing 꾸밈말) 파츠 장착 토글
     function toggleModifierPart(modIndex) {
       if (state.phase !== 'COMPLETE' || !state.matchedRule) return;
       const existsIdx = state.attachedModifiers.indexOf(modIndex);
@@ -1862,7 +1862,7 @@
         const requiredSlots = PATTERN_META[state.detectedPattern].slots;
         const baseEn = requiredSlots.map(k => textIn(state.userFilledSlots[k], k)).join(' ');
         const mods = state.attachedModifiers.map(idx => state.matchedRule.modifiers[idx]);
-        const modEn = mods.map(m => m.type === '분사구문' ? `, ${m.text}` : ` ${m.text}`).join('');
+        const modEn = mods.map(m => m.type === '-ing 꾸밈말' ? `, ${m.text}` : ` ${m.text}`).join('');
         const modKr = mods.map(m => m.kr).join(' ');
         state.history[0].en = `${baseEn}${modEn}.`;
         state.history[0].kr = modKr ? `${state.baseKr} (${modKr})` : state.baseKr;
@@ -1930,8 +1930,8 @@
       container.innerHTML = '';
 
       const pocketDefs = [
-        { key: 'S', label: '주인석', color: '#38bdf8' },
-        { key: 'V', label: '시계석', color: '#f43f5e' },
+        { key: 'S', label: '주인석', color: '#ef4444' },
+        { key: 'V', label: '시계석', color: '#3b82f6' },
         { key: 'C', label: '짝 의자', color: '#a855f7' },
         { key: 'IO', label: '받침 달린 의자', color: '#fb923c' },
         { key: 'DO', show: 'O', label: '받는 자리', color: '#facc15' },
@@ -2142,7 +2142,7 @@
         const baseEn = requiredSlots.map(k => textIn(state.userFilledSlots[k], k)).join(' ');
         const mods = state.attachedModifiers.map(idx => state.matchedRule.modifiers[idx]);
         const modHtml = mods.map(m => {
-          const prefix = m.type === '분사구문' ? ', ' : ' ';
+          const prefix = m.type === '-ing 꾸밈말' ? ', ' : ' ';
           return `<span class="text-purple-300 underline decoration-purple-400/60 underline-offset-4">${prefix}${m.text}</span>`;
         }).join('');
         const modKr = mods.map(m => m.kr).join(' ');
@@ -2183,7 +2183,7 @@
 
               <div class="bg-purple-950/25 border border-purple-500/35 rounded-xl p-3 mb-2">
                 <div class="text-xs font-bold text-purple-300 mb-2 flex items-center justify-between">
-                  <span>🧩 수식어(M) 파츠 장착하기 (전치사구 / 부사구 / 분사구문)</span>
+                  <span>🧩 수식어(M) 파츠 장착하기 (전치사구 / 부사구 / -ing 꾸밈말 — -ing 꾸밈말은 8장에서 배워요)</span>
                   <span class="text-[11px] text-amber-300">개당 +80점</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
