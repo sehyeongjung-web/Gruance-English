@@ -127,6 +127,10 @@
       { key: 'REL', name: '관계사절', short: '관계' }, { key: 'NOUN', name: '명사절', short: '명사절' },
       { key: 'TO', name: 'to부정사', short: 'to' }, { key: 'LONG', name: '긴 주어', short: '긴주어' }
     ],
+    TYPES_BASIC: [
+      { key: 'P1', name: '1형식', short: '1형식' }, { key: 'P2', name: '2형식', short: '2형식' }, { key: 'P3', name: '3형식', short: '3형식' },
+      { key: 'P4', name: '4형식', short: '4형식' }, { key: 'P5', name: '5형식', short: '5형식' }
+    ],
     TEAM_COLORS: ['#38bdf8', '#f472b6', '#facc15', '#34d399', '#a78bfa', '#fb923c'],
     TICKETS: {
       lights: { icon: '🌙', name: '조명 끄기', sab: true, dur: 30000, desc: '상대 팀이 30초 동안 다른 팀 점수와 깃발을 못 봐요.' },
@@ -137,7 +141,23 @@
       hint: { icon: '💡', name: '팀 힌트', desc: '팀원 모두에게 ⏰ 시계 힌트 표를 1장씩 줘요.' }
     }
   };
-  const typeName = k => (RULES.TYPES.find(t => t.key === k) || {}).name || k;
+  // 게임마다 다른 것: 깃발 유형 · 학생 화면 · 티켓 두 장의 뜻(5형식 판에는 힌트 표 · 가게가 없음)
+  RULES.GAME = {
+    long: { name: '복잡한 문장 편', page: 'pinball-long.html', types: RULES.TYPES },
+    basic: { name: '5형식 판', page: 'pinball-basic.html', types: RULES.TYPES_BASIC }
+  };
+  const TICKETS_BASIC = {
+    lock: { icon: '🔒', name: '다시 쏘기 잠금', desc: '상대 팀이 30초 동안 「다시 쏘기」를 못 써요.' },
+    hint: { icon: '🛡️', name: '팀 방패', desc: '팀원 모두 다음 실수 1번을 막아 줘요.' }
+  };
+  const gameOf = meta => (meta && meta.game === 'basic') ? 'basic' : 'long';
+  const typesFor = game => RULES.GAME[game === 'basic' ? 'basic' : 'long'].types;
+  function tdef(kind, game) {
+    const d = RULES.TICKETS[kind];
+    if (!d) return null;
+    return game === 'basic' && TICKETS_BASIC[kind] ? Object.assign({}, d, TICKETS_BASIC[kind]) : d;
+  }
+  const typeName = k => ([...RULES.TYPES, ...RULES.TYPES_BASIC].find(t => t.key === k) || {}).name || k;
 
   function goldWindow(start, endT, now, status) {
     if (status !== 'play' || !start) return null;
@@ -151,6 +171,7 @@
   function compute(room, now) {
     room = room || {};
     const meta = room.meta || {};
+    const game = gameOf(meta), types = typesFor(game);
     const nTeams = Math.max(0, Math.min(6, meta.teams || 0));
     const durMs = (meta.dur || 0) * 1000;
     const start = meta.startAt || 0;
@@ -188,7 +209,7 @@
     const effects = Object.entries(room.effects || {}).map(([id, e]) => Object.assign({ id }, e)).sort((a, b) => (a.t || 0) - (b.t || 0));
     teams.forEach(t => {
       t.avg = t.sum / Math.max(1, t.members.length);
-      t.bonus = t.flags.length * RULES.FLAG_BONUS + (t.flags.length >= RULES.TYPES.length ? RULES.ALL_FLAGS_BONUS : 0);
+      t.bonus = t.flags.length * RULES.FLAG_BONUS + (t.flags.length >= types.length ? RULES.ALL_FLAGS_BONUS : 0);
       t.score = Math.round(t.avg + t.bonus);
       const tk = (room.tickets || {})[t.no] || {};
       t.tickets = Object.entries(tk).map(([id, v]) => Object.assign({ id }, v)).sort((a, b) => (a.t || 0) - (b.t || 0));
@@ -199,7 +220,7 @@
     const sorted = [...teams].sort((a, b) => b.score - a.score || b.perfect - a.perfect || a.no - b.no);
     sorted.forEach((t, i) => { t.rank = (i > 0 && t.score === sorted[i - 1].score) ? sorted[i - 1].rank : i + 1; });
     const feed = Object.values(room.feed || {}).filter(f => f && f.t).sort((a, b) => b.t - a.t).slice(0, 8);
-    return { meta, status, remain, comeback, cbLen, teams, sorted, feed, classMiss, perPid, effects, results,
+    return { meta, game, types, status, remain, comeback, cbLen, teams, sorted, feed, classMiss, perPid, effects, results,
       gold: goldWindow(start, endT, now, status), start, endT, now };
   }
 
@@ -231,6 +252,6 @@
   function fmt(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 
-  W.TeamSync = { configured: !!(CONFIG && CONFIG.databaseURL), isDemo, backend, TS, RULES, typeName, compute, points,
+  W.TeamSync = { configured: !!(CONFIG && CONFIG.databaseURL), isDemo, backend, TS, RULES, typeName, gameOf, typesFor, tdef, compute, points,
     randomTicket, sabTargets, sabCoolLeft, goldWindow, fmt, esc };
 })(window);
