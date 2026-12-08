@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>쓰기 모의고사 2회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 쓰기 모의고사 2회: 실제 시험 차례(Build a Sentence → 이메일 → 토론)로 풀고, 결과와 기록을 남기는 화면.
+   모양은 문장 사다리와 같게: 노란 띠, 밝은/어두운 화면, 손가락으로 누르기 좋은 단추. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161a);--ink:light-dark(#1a1c21,#eceef2);--mute:light-dark(#5b606b,#a3a8b3);--line:light-dark(#e2e3e8,#2c3038);--sun:#ffd23f;--sunT:light-dark(#fff4c7,#2a2410);--ok:light-dark(#167a43,#5fd896);--okT:light-dark(#e3f6ea,#123322);--no:light-dark(#c62828,#ff8a8a);--noT:light-dark(#fde8e8,#3a1818);--card:light-dark(#ffffff,#1c1f25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.en{font-family:"Atkinson Hyperlegible",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 맨 위 노란 띠 */
+.top{background:var(--sun);color:#1a1c21;padding:12px max(5vw,16px) 18px}
+.top .row{max-width:860px;margin:0 auto}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#1a1c21;font-weight:700;font-size:16px;text-decoration:none}
+.back:hover{text-decoration:underline}
+.top h1{margin:4px 0 0;font-size:clamp(30px,6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+body:not([data-screen=home]) .top h1{font-size:24px}
+.top p{margin:8px 0 0;font-size:16px}
+
+/* 풀 때 늘 보이는 줄: 과제 이름, 문항 번호, 시간 */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.bar .row{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.bar .step{font-weight:700;font-size:17px}
+.bar .num{margin-left:8px;color:var(--mute);font-weight:700}
+.clock{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--sunT);border:2px solid var(--sun);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.clock.low{background:var(--noT);border-color:var(--no);color:var(--no)}
+
+.wrap{max-width:860px;margin:0 auto;padding:20px max(5vw,16px) 40px}
+.panel{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 8px;font-size:22px;line-height:1.3}
+.panel h3{margin:20px 0 8px;font-size:19px;line-height:1.35}
+.panel h4{margin:18px 0 8px;font-size:17px;line-height:1.4}
+.hint{margin:0 0 12px;color:var(--mute);font-size:16px}
+.notice{border-left:5px solid var(--no);background:var(--noT);border-radius:0 14px 14px 0;padding:12px 16px;margin:0 0 16px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font-weight:700;font-size:17px}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+
+/* 첫 화면 */
+.big{display:flex;width:100%;align-items:center;justify-content:center;min-height:64px;margin-top:14px;padding:8px 18px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:20px}
+.small{margin-top:10px;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+.recs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.rec{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rec .rh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px}
+.tag{display:inline-block;font-size:16px;font-weight:700;border-radius:999px;padding:0 10px;border:1px solid var(--line);color:var(--mute)}
+.tag.exam{background:var(--sun);border-color:var(--sun);color:#1a1c21}
+.rec dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.rec dt{color:var(--mute);font-size:16px}
+.rec dd{margin:0;font-weight:700}
+.empty{color:var(--mute)}
+
+/* Build a Sentence */
+.who{margin:0 0 14px;font-size:20px;font-weight:700;line-height:1.45}
+.resp{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center;padding:14px;border-radius:14px;background:var(--sunT);min-height:84px;font-size:20px;line-height:1.3}
+.fx{white-space:nowrap}
+.fx.p{margin-left:-6px}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:80px;min-height:52px;padding:4px 12px;border-radius:12px;border:2px dashed var(--mute);background:var(--bg);font-family:"Atkinson Hyperlegible",Arial,sans-serif;font-size:20px;font-weight:700;white-space:nowrap}
+.slot.full{border:2px solid var(--ink)}
+.lab{margin:18px 0 8px;font-weight:700;font-size:16px}
+.lab small{font-size:16px;font-weight:600;color:var(--mute);margin-left:6px}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;min-height:52px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-family:"Atkinson Hyperlegible",Arial,sans-serif;font-size:20px;font-weight:700;white-space:nowrap}
+.chip:hover{border-color:var(--ink)}
+.chip.ghost{visibility:hidden}
+.msg{margin:12px 0 0;font-size:16px;color:var(--mute);min-height:1.6em}
+
+/* 이메일 · 토론 */
+.task{font-size:18px;line-height:1.55}
+.task p{margin:0 0 12px}
+.task ul{margin:0 0 12px;padding-left:24px}
+.task li{margin-bottom:4px}
+.mail{border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px;background:var(--bg)}
+.mail .f{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--sunT)}
+.mail .f span{flex:none;width:76px;font-weight:700;font-size:16px}
+.mail .f .v{flex:1;padding:8px 0;font-size:18px;line-height:1.4}
+textarea{display:block;width:100%;min-height:max(320px,50vh);padding:12px 14px;border:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Atkinson Hyperlegible",Arial,sans-serif;resize:vertical}
+textarea:focus{outline:none}
+.mail:focus-within{border-color:var(--ink)}
+.box{border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
+.box:focus-within{border-color:var(--ink)}
+textarea[readonly]{background:var(--sunT)}
+.wc{margin:8px 0 0;font-weight:600}
+.wc b{font-size:18px}
+.wc.enough b{color:var(--ok)}
+.confirm{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--sunT);border:1px solid var(--sun)}
+.confirm p{margin:0;font-weight:600}
+.post{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--bg)}
+.post.prof{border-left:5px solid var(--sun)}
+.post b{display:block;font-size:18px}
+.post p{margin:4px 0 0;font-size:18px;line-height:1.55}
+
+/* 결과 */
+.sum{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.sum div{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg)}
+.sum dt{color:var(--mute);font-size:16px}
+.sum dd{margin:0;font-weight:700;font-size:18px}
+.saved{margin:12px 0 0;font-size:16px}
+.big-n{font-size:26px;font-weight:700;margin-left:6px}
+.bres{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.br{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.br.ok{border-left:6px solid var(--ok)}
+.br.no{border-left:6px solid var(--no)}
+.br .bh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.mk{font-weight:700;font-size:22px;width:28px;flex:none}
+.br.ok .mk{color:var(--ok)}
+.br.no .mk{color:var(--no)}
+.br .q{font-size:18px;font-weight:700;flex:1 1 220px}
+.unit{font-size:16px;font-weight:700;border-radius:999px;padding:0 10px;background:var(--sunT);border:1px solid var(--sun)}
+.br dl{margin:8px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}
+.br dt{color:var(--mute);font-size:16px}
+.br dd{margin:0}
+.br dd.en{font-size:18px;font-weight:700}
+@media(max-width:560px){.br dl{grid-template-columns:1fr;gap:0}.br dt{margin-top:6px}}
+.mine{white-space:pre-wrap;font-size:18px;line-height:1.55;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);min-height:3em}
+.chk{border:0;padding:0;margin:16px 0 0}
+.chk legend{font-weight:700;padding:0;margin-bottom:6px}
+.chk label{display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--bg);cursor:pointer}
+.chk label:has(input:checked){border-color:var(--ok);background:var(--okT)}
+.chk input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--ok)}
+.fbout{margin-top:12px;white-space:pre-wrap;border-radius:14px;padding:12px 16px;border:1px solid var(--line);background:var(--bg)}
+.fbout.ok{border-color:var(--ok);background:var(--okT)}
+.fbout.no{border-color:var(--no);background:var(--noT)}
+.more{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.more summary{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 16px;font-weight:700;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"▸"}
+.more[open] summary::before{content:"▾"}
+.more .in{padding:0 16px 16px}
+.model{font-size:18px;line-height:1.55;border-left:4px solid var(--sun);padding:2px 0 2px 14px}
+.model p{margin:0 0 10px}
+.rows{display:grid;gap:10px}
+.rowc{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rowc dl{margin:0}
+.rowc dt{color:var(--mute);font-size:16px}
+.rowc dd{margin:0 0 6px}
+
+.foot{border-top:1px solid var(--line);padding:18px max(5vw,16px);font-size:16px;color:var(--mute)}
+.foot div{max-width:860px;margin:0 auto}
+.foot p{margin:0 0 4px}
+</style>
+</head>
+<body data-screen="home">
+
+<header class="top">
+  <div class="row">
+    <a class="back" id="back" href="./" hidden>← 토플 첫 화면</a>
+    <h1>쓰기 모의고사 2회</h1>
+    <p id="sub">실제 시험과 같은 차례로 풀어요: Build a Sentence 10문항 약 6분 → 이메일 7분 → 토론 10분, 모두 약 23분이에요.</p>
+  </div>
+</header>
+
+<div class="bar" id="bar" hidden>
+  <div class="row">
+    <div><span class="step" id="barStep"></span><span class="num" id="barNum"></span></div>
+    <span class="clock" id="clock" role="timer"></span>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="home">
+  <div class="panel">
+    <h2>시작하기</h2>
+    <p class="hint">책의 모의고사 1회와 문항도 글도 모두 달라요. 시간이 끝나면 바로 다음 과제로 넘어가요. 점수로 바꾸지 않고, 맞힌 수와 점검표만 기록해요.</p>
+    <button class="big" id="goExam" type="button">시험처럼 풀기(시간 재기)</button>
+    <button class="small" id="goFree" type="button">시간 없이 연습</button>
+    <p class="hint" style="margin-top:12px">「시간 없이 연습」은 시간이 다 돼도 넘어가지 않고, 걸린 시간만 보여 줘요. 풀다가 화면을 닫으면 처음부터 다시 풀어요.</p>
+  </div>
+  <div class="panel">
+    <h2>지난 기록</h2>
+    <ul class="recs" id="recs"></ul>
+  </div>
+</section>
+
+<section id="bas" hidden>
+  <div class="notice" id="nBas" role="status" hidden></div>
+  <div class="panel">
+    <p class="hint" id="bIntro"></p>
+    <p class="who en" id="bPrompt"></p>
+    <div class="resp en" id="bResp" aria-live="polite"></div>
+    <p class="lab">조각<small id="bExtra">(하나는 쓰지 않음)</small></p>
+    <div class="pool" id="bPool"></div>
+    <p class="msg" id="bMsg" role="status"></p>
+    <div class="acts"><button class="btn main" id="bNext" type="button">다음</button></div>
+    <p class="hint" style="margin:12px 0 0">넘기면 앞 문항으로 돌아오지 않아요. 넘기기 전에 답을 정해요.</p>
+  </div>
+</section>
+
+<section id="email" hidden>
+  <div class="notice" id="nEmail" role="status" hidden></div>
+  <div class="panel">
+    <h2>Write an Email</h2>
+    <div class="task en" id="eTask"></div>
+    <div class="mail">
+      <div class="f"><span>To</span><div class="v en" id="eTo"></div></div>
+      <div class="f"><span>Subject</span><div class="v en" id="eSubj"></div></div>
+      <textarea id="ew" aria-label="이메일 본문" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"></textarea>
+    </div>
+    <p class="wc">단어 수 <b id="ewc">0</b></p>
+    <div class="acts" id="eActs"><button class="btn main" id="eSub" type="button">제출</button></div>
+    <div class="confirm" id="eConf" hidden>
+      <p>제출하면 이 글은 더 고칠 수 없어요.</p>
+      <div class="acts"><button class="btn main" id="eYes" type="button">제출하기</button><button class="btn" id="eNo" type="button">더 쓰기</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="disc" hidden>
+  <div class="notice" id="nDisc" role="status" hidden></div>
+  <div class="panel">
+    <h2>Write for an Academic Discussion</h2>
+    <div class="task en" id="dTask"></div>
+    <div id="dPosts"></div>
+    <div class="box"><textarea id="dw" aria-label="토론 글" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"></textarea></div>
+    <p class="wc" id="dwcP">단어 수 <b id="dwc">0</b></p>
+    <div class="acts" id="dActs"><button class="btn main" id="dSub" type="button">제출</button></div>
+    <div class="confirm" id="dConf" hidden>
+      <p>제출하면 이 글은 더 고칠 수 없어요.</p>
+      <div class="acts"><button class="btn main" id="dYes" type="button">제출하기</button><button class="btn" id="dNo" type="button">더 쓰기</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div class="notice" id="nResult" role="status" hidden></div>
+  <div class="panel">
+    <h2>결과</h2>
+    <dl class="sum" id="sum"></dl>
+    <p class="saved" id="saved"></p>
+    <p class="hint" id="recNote" style="margin:6px 0 0"></p>
+  </div>
+
+  <div class="panel">
+    <h2>Build a Sentence<span class="big-n" id="rBasN"></span></h2>
+    <ol class="bres" id="rBas"></ol>
+  </div>
+
+  <div class="panel">
+    <h2>Write an Email</h2>
+    <h3>내 글 <span class="hint" id="rEW"></span></h3>
+    <div class="mine en" id="rEText"></div>
+    <fieldset class="chk" id="eChk"></fieldset>
+    <div class="acts"><button class="btn main" id="eFb" type="button">첨삭 받기</button></div>
+    <div class="fbout" id="eFbOut" role="status" hidden></div>
+    <details class="more"><summary>모범 답안과 풀이 보기</summary><div class="in" id="eMore"></div></details>
+  </div>
+
+  <div class="panel">
+    <h2>Write for an Academic Discussion</h2>
+    <h3>내 글 <span class="hint" id="rDW"></span></h3>
+    <div class="mine en" id="rDText"></div>
+    <fieldset class="chk" id="dChk"></fieldset>
+    <div class="acts"><button class="btn main" id="dFb" type="button">첨삭 받기</button></div>
+    <div class="fbout" id="dFbOut" role="status" hidden></div>
+    <details class="more"><summary>모범 답안과 풀이 보기</summary><div class="in" id="dMore"></div></details>
+  </div>
+
+  <div class="acts"><button class="btn main" id="goHome" type="button">처음으로</button></div>
+</section>
+
+</main>
+
+<footer class="foot"><div>
+  <p>TOEFL® is a registered trademark of ETS. This publication is not endorsed or approved by ETS.</p>
+  <p>© 2026 정세형. All rights reserved. 무단 복제 및 배포를 금지합니다.</p>
+</div></footer>
+
+<script>
+/* 첨삭 받기: 그루앙스 공용 앱스 스크립트로 보낸다.
+   구글 쪽에 토플첨삭.gs가 있으면 그 파일이 답하고(feedback), 없으면 원래의 해설 기능이 답한다(explanation). */
+const FB_URL='https://script.google.com/macros/s/AKfycbxDOZbcQhJa72ROS23_el4w1_430ipHJWQ7IS74yUwiksWFsvJhrCHSSAfFiD_9gWhJkg/exec';
+const FB_KIND={ladder:'문장 사다리 직접 쓰기',sentences:'짧은 글',email:'이메일',discussion:'토론 글',rewrite:'고쳐 쓰기'};
+function fbWords(t){return (String(t).trim().match(/\S+/g)||[]).length;}
+async function fbAsk(o){
+  const text=String(o.text||'').trim(), list=o.checklist||[];
+  const ask='이 영어 글을 첨삭해 주세요. 잘한 점 한 줄, 고칠 문장은 "원래 → 고침"과 까닭 한 줄(많아야 다섯), 점검표 줄마다 ○ 또는 ✕, 다시 쓸 때 할 일 한 가지를 쉬운 한국어로 적어 주세요. 글 전체를 대신 써 주지는 마세요.';
+  const body={action:'ai_explain',toefl:1,kind:o.kind||'',unit:o.unit||0,task:o.task||'',checklist:list,model:o.model||'',text,words:fbWords(text),
+    question:'[토플 쓰기 · '+(FB_KIND[o.kind]||'글')+(o.unit?' · '+o.unit+'단원':'')+']\n'+(o.task||'')+(list.length?'\n[점검표]\n- '+list.join('\n- '):''),
+    studentAnswer:text,correctAnswer:o.model||'',userQuestion:ask,axisOrType:'toefl_writing'};
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;const tm=ctl?setTimeout(()=>ctl.abort(),60000):null;
+  try{
+    const r=await fetch(FB_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined});
+    const d=await r.json();
+    if(d&&d.status==='ok'&&(d.feedback||d.explanation))return {ok:true,text:String(d.feedback||d.explanation)};
+    if(d&&d.status==='disabled')return {ok:false,text:'선생님이 아직 첨삭을 켜지 않았어요. 모범 답과 점검표로 먼저 고쳐 보세요.'};
+    if(d&&d.status==='limit')return {ok:false,text:'오늘은 첨삭을 많이 받아서 쉬어요. 내일 다시 보내 주세요.'};
+    return {ok:false,text:'첨삭을 받지 못했어요. 잠시 뒤에 다시 보내 보세요.'};
+  }catch(e){return {ok:false,text:'연결이 되지 않았어요. 인터넷을 확인하고 다시 보내 보세요.'};}
+  finally{if(tm)clearTimeout(tm);}
+}
+</script>
+<script>
+{
+/* 문항 데이터: 원고(모의고사 2회 앱용 원고)의 글을 그대로 옮김 */
+const D={"intro":"집에서 앱으로 보는 쓰기 모의고사예요. 책의 모의고사 1회와 문항도 글도 모두 달라요. 실제 시험과 같은 차례로 풀어요: Build a Sentence 10문항 약 6분 → 이메일 7분 → 토론 10분, 모두 약 23분이에요. 시간이 끝나면 바로 다음 과제로 넘어가요. 점수로 바꾸지 않고, 맞힌 수와 점검표만 기록해요.","basTitle":"Build a Sentence (10문항, 약 6분)","basIntro":"앞 사람의 말을 읽고, 조각을 빈칸에 놓아 대답 문장을 완성하세요. 줄 끝에 '(하나는 쓰지 않음)'이 있는 문항은 조각 하나가 남고, 표시가 없는 문항은 조각을 모두 써요.","basHead":["번호","정답","쓰지 않는 조각","풀이","단원"],"bas":[{"n":1,"prompt":"We need two tickets for the science museum.","frame":"OK. Can you _____ _____ _____ _____?","pieces":["is","where","tell me","the ticket office"],"extraMark":false,"answer":"OK. Can you tell me where the ticket office is?","unused":"없음","why":"문장 안에 들어간 질문은 의문사 + 주어 + 동사 차례예요. be동사 is가 주어 뒤, 맨 끝에 와요.","unit":"6단원"},{"n":2,"prompt":"I am going to take the bus downtown this Sunday.","frame":"Do you know _____ _____ _____ on weekends?","pieces":["comes","does","it","how often"],"extraMark":true,"answer":"Do you know how often it comes on weekends?","unused":"does","why":"문장 안에 들어간 질문에는 does를 쓰지 않아요. 주어 it 뒤에 comes가 바로 와요.","unit":"6단원"},{"n":3,"prompt":"Did you hand in your lab report?","frame":"Yes. It _____ _____ _____ _____ since Friday.","pieces":["the teacher's desk","been","have","on","has"],"extraMark":true,"answer":"Yes. It has been on the teacher's desk since Friday.","unused":"have","why":"주어 It은 he, she처럼 has를 쓰는 말이에요. has 뒤에 been이 오고, 그 뒤에 어디에(on the teacher's desk)가 와요.","unit":"7단원"},{"n":4,"prompt":"Why did you wake up so early today?","frame":"The dog _____ _____ _____ barks every morning.","pieces":["next door","live","that","lives"],"extraMark":true,"answer":"The dog that lives next door barks every morning.","unused":"live","why":"The dog가 하나라서 that 뒤의 동사는 lives예요. 작은 문장이 끝난 뒤에 큰 문장의 동사 barks가 와요.","unit":"8단원"},{"n":5,"prompt":"Why are you wearing your school uniform in PE class?","frame":"I couldn't find _____ _____ _____ _____ last night.","pieces":["washed","the gym clothes","I","that"],"extraMark":false,"answer":"I couldn't find the gym clothes that I washed last night.","unused":"없음","why":"명사 the gym clothes를 먼저 쓰고, that + 주어 + 동사를 뒤에 붙여요. washed 뒤에 them을 다시 쓰지 않아요.","unit":"8단원"},{"n":6,"prompt":"I need to catch the last bus tonight.","frame":"You _____ _____ _____ _____ the bus stop.","pieces":["the timetable","should","checks","at","check"],"extraMark":true,"answer":"You should check the timetable at the bus stop.","unused":"checks","why":"should 뒤에는 -s 없이 동사원형 check가 와요. 한 지점을 말할 때는 at을 써요.","unit":"7단원"},{"n":7,"prompt":"Where is your piano recital?","frame":"It is at the hall _____ _____ _____ _____ last year.","pieces":["had","which","my sister","her recital","where"],"extraMark":true,"answer":"It is at the hall where my sister had her recital last year.","unused":"which","why":"the hall은 곳이고, 뒤에 빠진 것이 없는 문장(my sister had her recital)이 와요. 그래서 which가 아니라 where예요.","unit":"8단원"},{"n":8,"prompt":"Can you come to the park with us now?","frame":"Not now. I will join you _____ _____ _____ _____.","pieces":["my report","will finish","when","I","finish"],"extraMark":true,"answer":"Not now. I will join you when I finish my report.","unused":"will finish","why":"때를 나타내는 when의 작은 문장에서는 앞으로의 일도 현재형(finish)으로 써요.","unit":"10단원"},{"n":9,"prompt":"Your neighbor has a really big dog.","frame":"Yes. Although _____ _____ _____, _____ _____ it.","pieces":["like","scary","it","I","looks"],"extraMark":false,"answer":"Yes. Although it looks scary, I like it.","unused":"없음","why":"Although 뒤에 주어 + 동사가 오고, 쉼표 뒤에 다시 주어 + 동사가 와요. it 뒤에는 looks, I 뒤에는 like예요.","unit":"14단원"},{"n":10,"prompt":"Are your parents coming to your piano recital?","frame":"Maybe. I _____ _____ _____ _____ on Saturday.","pieces":["they","don't know","are free","if"],"extraMark":false,"answer":"Maybe. I don't know if they are free on Saturday.","unused":"없음","why":"의문사가 없는 질문은 if를 세워 문장 안에 넣어요. if 뒤는 주어 + 동사(they are) 차례예요.","unit":"6단원"}],"emailTitle":"Write an Email (7분)","email":{"situation":"Your hiking club reserved a bus from a local bus company for a trip to a mountain next Saturday. You reserved the bus for 20 students, but five new students joined the trip this week. Your club also wants to leave at 7:00 a.m., not at 8:00 a.m.","instruction":"Write an email to Ms. Lane, the manager of the bus company. In your email, do the following.","reqs":["Tell her that the number of students changed.","Ask how much the bus will cost now.","Ask if you can change the departure time."],"closing":"Write as much as you can and in complete sentences.","to":"Ms. Lane","subject":"Bus reservation for the hiking club","markNote":"요구 사항의 표시는 ① Tell her that ~(말), ② Ask how much ~(물), ③ Ask if you can ~(부)예요.","models":[{"head":"모범 답안 A: 초보가 도달할 답 (69단어)","paras":["Dear Ms. Lane,","I am writing to tell you about a change in our bus reservation for next Saturday. We reserved a bus for 20 students, but now 25 students are going on the trip. Could you tell me how much the bus will cost now? I was wondering if we could leave at 7:00 a.m., not at 8:00 a.m.","Thank you for your help.","Best regards,","Hyunwoo Jung"]},{"head":"모범 답안 B: 좋은 답 (129단어)","paras":["Dear Ms. Lane,","I am a member of my school's hiking club, and I am writing about our bus reservation for next Saturday.","We reserved a bus for 20 students last week. Unfortunately, the number changed because five new students joined the trip. Now 25 students are going.","Could you tell me how much the bus will cost now? Could you also tell me if one bus has enough seats for everyone?","I was also wondering if we could change the departure time. We would like to leave at 7:00 a.m., not at 8:00 a.m., because we want to start hiking early. If this is not possible, we will leave at 8:00 a.m.","Thank you for your help. I look forward to hearing from you.","Best regards,","Hyunwoo Jung"]}],"table":{"head":["요구 사항","표시","A의 문장","B에서 더한 것"],"rows":[["① Tell her that the number ~ changed","말","We reserved a bus for 20 students, but now 25 students are going on the trip.","내가 누구인지(I am a member of ~), 왜 바뀌었는지(because five new students joined the trip)"],["② Ask how much ~","물","Could you tell me how much the bus will cost now?","물음 하나 더(Could you also tell me if one bus has enough seats for everyone?)"],["③ Ask if you can change ~","부","I was wondering if we could leave at 7:00 a.m., not at 8:00 a.m.","왜 바꾸고 싶은지(because we want to start hiking early)와 안 될 때 할 일(If this is not possible, ~)"]]},"after":"A는 요구 사항마다 한 문장씩 써서 세 번호가 모두 있어요. 바뀐 것을 알릴 때는 처음 수(20)와 지금 수(25)를 둘 다 써야 읽는 사람이 바로 알아요. B는 요구 사항마다 문단을 나누고 까닭을 더했어요. 두 답 모두 how much 뒤를 주어 + 동사(the bus will cost) 차례로, if 뒤를 주어 + could 차례로 썼어요."},"discTitle":"Write for an Academic Discussion (10분)","disc":{"intro":"Your professor is teaching a class on education. Write a post responding to the professor's question.","inst":"In your response, you should do the following.","bullets":["Express and support your opinion.","Make a contribution to the discussion in your own words."],"closing":"An effective response will contain at least 100 words.","posts":[{"name":"Dr. Hayes","text":"Today's topic is competition in schools. Many schools hold contests, such as math contests and speech contests, and some schools post a ranking of test scores. Some people believe that students work hard when they compete, but others think that competition creates too much stress. Is competition in school good for students? Why or why not?"},{"name":"Ella","text":"I think competition is good. When students have a goal, such as a prize, they practice a lot and learn new skills. They also learn how to lose and try again."},{"name":"Cole","text":"I disagree. Only a few students can win, so most students feel bad about themselves. I think students enjoy learning when they help each other."}],"models":[{"head":"모범 답안 A: 초보가 도달할 답 (94단어)","paras":["I agree with Ella that a contest gives students a goal. However, Cole points out that most students cannot win. In my opinion, competition in school is good for students. One reason is that students improve a lot when they prepare for a contest. For example, I joined an English speech contest last year. I did not win a prize, but I practiced my speech every day for a month. After the contest, I could speak in front of my class without fear. For this reason, I think school contests are good for students."]},{"head":"모범 답안 B: 좋은 답 (114단어)","paras":["Although Ella points out that a prize gives students a goal, I agree with Cole that competition is bad for many students. In my opinion, schools should not post rankings of test scores. One reason is that a public ranking hurts students who are near the bottom. In my experience, a low rank does not help students. When my middle school posted a ranking after every exam, my friend was always near the bottom of the list. He felt ashamed, so he stopped asking questions in class. However, he enjoyed our team quiz because nobody had a rank. For this reason, I think schools should choose team activities that do not rank each student."]}],"table":{"head":["자리","A (Ella 쪽)","B (Cole 쪽)"],"rows":[["① 다른 학생 언급","I agree with Ella that ~. However, Cole points out that ~.","Although Ella points out that ~, I agree with Cole that ~."],["② 내 의견","In my opinion, competition in school is good for students.","In my opinion, schools should not post rankings of test scores."],["③ 이유와 예","One reason is that ~. For example, I joined ~.","One reason is that ~. In my experience, ~. When my middle school ~, my friend ~."],["④ 마무리","For this reason, I think school contests are good for students.","For this reason, I think schools should choose team activities ~."]]},"after":"어느 쪽을 골라도 돼요. 채점은 어느 쪽인지가 아니라 의견이 분명한지, 설명과 예가 충분한지를 봐요. A는 Ella 쪽이에요. 상을 못 받았지만 한 달 동안 연습해서 얻은 것을 예로 썼어요. 이 예는 Cole의 걱정(대부분은 이기지 못한다)에 대한 답도 돼요. B는 Cole 쪽이에요. '순위를 붙이는 것'으로 의견을 좁히고, 친구의 예로 받쳤어요. 두 답 모두 두 학생의 문장을 그대로 옮기지 않았어요. without fear(두려움 없이)는 통째로 익혀 두세요. A는 100단어에 조금 못 미쳐요. 예를 한 문장 더 쓰면 100단어를 넘어요."},"recordNote":"점수로 바꾸지 않고 그대로 적어요. 책 18단원 '채점과 기록'의 표에서 '모의고사 2회(앱)' 칸에도 옮겨 적어요.","frameNote":"토론의 '틀 네 자리'는 다른 학생 언급, 내 의견, 이유와 예, 마무리예요.","frames":["① 다른 학생 언급","② 내 의견","③ 이유와 예","④ 마무리"]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reEsc=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const words=t=>String(t).trim().split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w)).length;
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const dur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+'분 '+(s%60)+'초';};
+const NUM='①②③④';
+const BLANK='_____';
+const LIMIT={bas:360,email:420,disc:600};
+const KEY='toefl_mock2_records',DRAFT='toefl_mock2_draft';
+
+/* 기록: localStorage가 안 되면 이 화면에서만 기억 */
+let mem=null;
+function loadRecs(){if(mem)return mem;try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){mem=[];return mem;}}
+function saveRecs(a){if(mem){mem=a;return;}try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){mem=a;}}
+function keepDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({email:$('ew').value,disc:$('dw').value}));}catch(e){}}
+function dropDraft(){try{localStorage.removeItem(DRAFT);}catch(e){}}
+
+/* 문항 준비: 정답 조각 차례는 정답표 문장에서 만든다 */
+function mixOf(it,k){
+  const base=it.pieces.map((p,i)=>i);
+  for(let s=0;s<60;s++){
+    let x=((2026+k*131+s*7)*7919+17)%2147483647;const r=()=>(x=(x*16807)%2147483647)/2147483647;r();r();
+    const m=base.slice();for(let i=m.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[m[i],m[j]]=[m[j],m[i]];}
+    if(!same(m,base)&&!same(m.filter(i=>it.order.includes(i)),it.order))return m;
+  }
+  return base.slice().reverse();
+}
+D.bas.forEach((it,k)=>{
+  it.segs=it.frame.split(BLANK);
+  it.blanks=it.segs.length-1;
+  const alt=it.pieces.slice().sort((a,b)=>b.length-a.length).map(reEsc).join('|');
+  const m=new RegExp('^'+it.segs.map(reEsc).join('('+alt+')')+'$').exec(it.answer);
+  it.order=m?m.slice(1).map(t=>it.pieces.indexOf(t)):[];
+  it.mix=mixOf(it,k);
+});
+
+/* 고정 글: 과제 글, 체크 상자, 모범 답안 */
+const ps=a=>a.map(t=>`<p>${esc(t)}</p>`).join('');
+$('bIntro').textContent=D.basIntro;
+$('eTask').innerHTML=ps([D.email.situation,D.email.instruction])+`<ul>${D.email.reqs.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+ps([D.email.closing]);
+$('eTo').textContent=D.email.to;$('eSubj').textContent=D.email.subject;
+$('dTask').innerHTML=ps([D.disc.intro,D.disc.inst])+`<ul>${D.disc.bullets.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+ps([D.disc.closing]);
+$('dPosts').innerHTML=D.disc.posts.map((p,i)=>`<div class="post en${i?'':' prof'}"><b>${esc(p.name)}</b><p>${esc(p.text)}</p></div>`).join('');
+$('eChk').innerHTML='<legend>요구 사항을 담았는지 스스로 확인해요</legend>'+D.email.reqs.map((t,i)=>`<label><input type="checkbox" data-i="${i}"><span class="en">${NUM[i]} ${esc(t)}</span></label>`).join('');
+$('dChk').innerHTML=`<legend>틀 네 자리를 썼는지 스스로 확인해요</legend><p class="hint">${esc(D.frameNote)}</p>`+D.frames.map((t,i)=>`<label><input type="checkbox" data-i="${i}"><span>${esc(t)}</span></label>`).join('');
+const modelsHTML=X=>(X.markNote?`<p>${esc(X.markNote)}</p>`:'')+
+  X.models.map(m=>`<h4>${esc(m.head)}</h4><div class="model en">${ps(m.paras)}</div>`).join('')+
+  `<h4>풀이</h4><div class="rows">${X.table.rows.map(r=>`<div class="rowc"><dl>${X.table.head.map((h,j)=>`<dt>${esc(h)}</dt><dd>${esc(r[j])}</dd>`).join('')}</dl></div>`).join('')}</div>`+
+  `<p>${esc(X.after)}</p>`;
+$('eMore').innerHTML=modelsHTML(D.email);
+$('dMore').innerHTML=modelsHTML(D.disc);
+$('recNote').textContent=D.recordNote;
+const emailTask=()=>[D.email.situation,D.email.instruction,...D.email.reqs.map(t=>'- '+t),D.email.closing,'To: '+D.email.to,'Subject: '+D.email.subject].join('\n');
+const discTask=()=>[D.disc.intro,D.disc.inst,...D.disc.bullets.map(t=>'- '+t),D.disc.closing,...D.disc.posts.map(p=>p.name+': '+p.text)].join('\n');
+const modelText=m=>m.paras.join('\n\n');
+
+/* 화면 바꾸기 */
+let S=null;
+const SCREENS=['home','bas','email','disc','result'];
+function show(id){
+  SCREENS.forEach(s=>{$(s).hidden=s!==id;});
+  document.body.dataset.screen=id;
+  $('bar').hidden=!['bas','email','disc'].includes(id);
+  const el=document.scrollingElement||document.documentElement;if(el)el.scrollTop=0;
+}
+function notice(id,t){$(id).textContent=t||'';$(id).hidden=!t;}
+
+/* 시간: 과제마다 따로 잰다. 시험처럼 풀기는 남은 시간, 연습은 걸린 시간 */
+const clk={task:null,t0:0,iv:null};
+const secs=()=>Math.max(0,(Date.now()-clk.t0)/1000);
+function startClock(task){clk.task=task;clk.t0=Date.now();clearInterval(clk.iv);clk.iv=setInterval(tick,500);tick();}
+function stopClock(){if(!clk.task)return;clearInterval(clk.iv);clk.iv=null;let e=secs();if(S.mode==='exam')e=Math.min(e,LIMIT[clk.task]);S.spent[clk.task]=Math.round(e);clk.task=null;}
+function tick(){
+  if(!clk.task)return;
+  const e=secs(),el=$('clock');
+  if(S.mode==='exam'){const left=Math.max(0,LIMIT[clk.task]-e);el.textContent='남은 시간 '+mmss(Math.ceil(left));el.classList.toggle('low',left<=60);if(left<=0)timeUp();}
+  else{el.textContent='걸린 시간 '+mmss(Math.floor(e));el.classList.remove('low');}
+}
+function timeUp(){
+  const t=clk.task;stopClock();
+  if(t==='bas')goEmail('Build a Sentence 시간이 다 되어 이메일로 넘어왔어요. 풀지 못한 문항은 틀린 것으로 셈해요.');
+  else if(t==='email'){S.email=$('ew').value;$('ew').readOnly=true;goDisc('이메일 시간이 다 되어 토론으로 넘어왔어요. 이메일은 쓴 데까지 제출했어요.');}
+  else if(t==='disc'){S.disc=$('dw').value;$('dw').readOnly=true;goResult('토론 시간이 다 되어 결과로 넘어왔어요. 토론 글은 쓴 데까지 제출했어요.');}
+}
+
+/* 시작 */
+function begin(mode){
+  S={mode,id:String(Date.now()),at:'',qi:0,place:D.bas.map(it=>Array(it.blanks).fill(null)),spent:{bas:0,email:0,disc:0},email:'',disc:'',eChk:[false,false,false],dChk:D.frames.map(()=>false),fb:{email:{busy:false,done:false},discussion:{busy:false,done:false}}};
+  dropDraft();
+  ['ew','dw'].forEach(id=>{$(id).value='';$(id).readOnly=false;});
+  $('ewc').textContent='0';$('dwc').textContent='0';$('dwcP').classList.remove('enough');
+  ['e','d'].forEach(p=>{$(p+'Conf').hidden=true;$(p+'Acts').hidden=false;const b=$(p+'Fb');b.disabled=false;b.textContent='첨삭 받기';const o=$(p+'FbOut');o.hidden=true;o.textContent='';o.className='fbout';});
+  document.querySelectorAll('.chk input').forEach(c=>{c.checked=false;});
+  document.querySelectorAll('details.more').forEach(d=>{d.open=false;});
+  $('sub').textContent='1 / 3 과제 · Build a Sentence';
+  show('bas');notice('nBas','');drawItem();startClock('bas');
+}
+$('goExam').addEventListener('click',()=>begin('exam'));
+$('goFree').addEventListener('click',()=>begin('free'));
+
+/* Build a Sentence */
+function drawItem(){
+  const it=D.bas[S.qi],pl=S.place[S.qi];
+  $('barStep').textContent='Build a Sentence';$('barNum').textContent=(S.qi+1)+' / '+D.bas.length;
+  $('bPrompt').textContent=it.prompt;
+  let h='';
+  it.segs.forEach((s,i)=>{
+    s.trim().split(/\s+/).filter(Boolean).forEach(w=>{h+=`<span class="fx${/^[,.?!]/.test(w)?' p':''}">${esc(w)}</span>`;});
+    if(i<it.blanks){const v=pl[i];h+=v==null?`<span class="slot" aria-label="빈칸 ${i+1}"></span>`:`<button type="button" class="slot full" data-s="${i}" aria-label="${esc(it.pieces[v])} 빼기">${esc(it.pieces[v])}</button>`;}
+  });
+  $('bResp').innerHTML=h;
+  $('bExtra').hidden=!it.extraMark;
+  $('bPool').innerHTML=it.mix.map(i=>pl.includes(i)?`<span class="chip ghost" aria-hidden="true">${esc(it.pieces[i])}</span>`:`<button type="button" class="chip" data-p="${i}">${esc(it.pieces[i])}</button>`).join('');
+  $('bNext').textContent=S.qi<D.bas.length-1?'다음':'다음: 이메일 쓰기';
+}
+$('bPool').addEventListener('click',e=>{
+  const b=e.target.closest('[data-p]');if(!b||!S)return;
+  const pl=S.place[S.qi],k=pl.indexOf(null);
+  if(k<0){$('bMsg').textContent='빈칸이 다 찼어요. 바꾸려면 빈칸에 든 조각을 눌러 빼세요.';return;}
+  pl[k]=+b.dataset.p;$('bMsg').textContent='';drawItem();
+});
+$('bResp').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!S)return;S.place[S.qi][+b.dataset.s]=null;$('bMsg').textContent='';drawItem();});
+$('bNext').addEventListener('click',()=>{
+  if(!S)return;$('bMsg').textContent='';
+  if(S.qi<D.bas.length-1){S.qi++;drawItem();const el=document.scrollingElement||document.documentElement;if(el)el.scrollTop=0;}
+  else{stopClock();goEmail('');}
+});
+
+/* 이메일 */
+function goEmail(note){
+  $('sub').textContent='2 / 3 과제 · Write an Email';
+  show('email');notice('nEmail',note);
+  $('barStep').textContent='Write an Email';$('barNum').textContent='';
+  startClock('email');
+}
+$('ew').addEventListener('input',()=>{$('ewc').textContent=words($('ew').value);keepDraft();});
+$('eSub').addEventListener('click',()=>{$('eActs').hidden=true;$('eConf').hidden=false;});
+$('eNo').addEventListener('click',()=>{$('eConf').hidden=true;$('eActs').hidden=false;});
+$('eYes').addEventListener('click',()=>{if(!S||clk.task!=='email')return;S.email=$('ew').value;stopClock();$('ew').readOnly=true;goDisc('');});
+
+/* 토론 */
+function goDisc(note){
+  $('sub').textContent='3 / 3 과제 · Write for an Academic Discussion';
+  show('disc');notice('nDisc',note);
+  $('barStep').textContent='Academic Discussion';$('barNum').textContent='';
+  startClock('disc');
+}
+$('dw').addEventListener('input',()=>{const n=words($('dw').value);$('dwc').textContent=n;$('dwcP').classList.toggle('enough',n>=100);keepDraft();});
+$('dSub').addEventListener('click',()=>{$('dActs').hidden=true;$('dConf').hidden=false;});
+$('dNo').addEventListener('click',()=>{$('dConf').hidden=true;$('dActs').hidden=false;});
+$('dYes').addEventListener('click',()=>{if(!S||clk.task!=='disc')return;S.disc=$('dw').value;stopClock();$('dw').readOnly=true;goResult('');});
+
+/* 결과 */
+const basOk=()=>D.bas.map((it,k)=>same(S.place[k],it.order));
+function placedText(it,pl){
+  const t=[];it.segs.forEach((s,i)=>{if(s.trim())t.push(s.trim());if(i<it.blanks)t.push(pl[i]==null?BLANK:it.pieces[pl[i]]);});
+  return t.join(' ').replace(/ ([,.?!])/g,'$1');
+}
+function record(){
+  const ok=basOk().filter(Boolean).length;
+  return {id:S.id,at:S.at,mode:S.mode,bas:ok,basT:S.spent.bas,eReq:S.eChk.filter(Boolean).length,eW:words(S.email),eT:S.spent.email,dW:words(S.disc),dFrame:S.dChk.filter(Boolean).length,dT:S.spent.disc,total:S.spent.bas+S.spent.email+S.spent.disc};
+}
+function saveRecord(){
+  const r=record(),a=loadRecs().filter(x=>x&&typeof x==='object');
+  const i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.unshift(r);
+  if(a.length>50)a.length=50;
+  saveRecs(a);
+}
+function drawSum(){
+  const r=record();
+  $('sum').innerHTML=[
+    ['Build a Sentence',`${r.bas}/10 · ${dur(r.basT)}`],
+    ['이메일',`요구 사항 ${r.eReq}/3 · ${r.eW}단어`],
+    ['토론',`${r.dW}단어 · 틀 네 자리 ${r.dFrame}/4`],
+    ['걸린 시간',dur(r.total)]
+  ].map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+}
+function goResult(note){
+  $('sub').textContent='결과';
+  S.at=new Date(Date.now()).toISOString();
+  show('result');notice('nResult',note);
+  const ok=basOk();
+  $('rBasN').textContent=ok.filter(Boolean).length+' / 10';
+  $('rBas').innerHTML=D.bas.map((it,k)=>{
+    const pl=S.place[k],empty=pl.every(v=>v==null);
+    return `<li class="br ${ok[k]?'ok':'no'}"><div class="bh"><span class="mk" aria-label="${ok[k]?'맞음':'틀림'}">${ok[k]?'○':'✕'}</span><span class="q en">${it.n}. ${esc(it.prompt)}</span><span class="unit">${esc(it.unit)} 문형</span></div>
+<dl><dt>내가 놓은 문장</dt><dd class="en">${esc(placedText(it,pl))}${empty?' <span class="hint">(풀지 못함)</span>':''}</dd>
+<dt>정답</dt><dd class="en">${esc(it.answer)}</dd>
+<dt>쓰지 않는 조각</dt><dd>${esc(it.unused)}</dd>
+<dt>풀이</dt><dd>${esc(it.why)}</dd></dl></li>`;
+  }).join('');
+  $('rEText').textContent=S.email.trim()?S.email:'(쓴 글이 없어요)';$('rEW').textContent='단어 수 '+words(S.email);
+  $('rDText').textContent=S.disc.trim()?S.disc:'(쓴 글이 없어요)';$('rDW').textContent='단어 수 '+words(S.disc);
+  saveRecord();drawSum();
+  $('saved').textContent='이 결과는 지난 기록에 남았어요. 아래 체크 상자를 누르면 기록도 바로 바뀌어요.';
+}
+$('eChk').addEventListener('change',e=>{const c=e.target.closest('input[data-i]');if(!c||!S)return;S.eChk[+c.dataset.i]=c.checked;saveRecord();drawSum();});
+$('dChk').addEventListener('change',e=>{const c=e.target.closest('input[data-i]');if(!c||!S)return;S.dChk[+c.dataset.i]=c.checked;saveRecord();drawSum();});
+
+/* 첨삭 받기: 같은 글은 한 번만 보낸다(받지 못했을 때만 다시 보내기) */
+async function askFb(kind){
+  if(!S)return;
+  const cur=S,st=S.fb[kind],p=kind==='email'?'e':'d',btn=$(p+'Fb'),out=$(p+'FbOut');
+  if(st.busy||st.done)return;
+  const text=kind==='email'?S.email:S.disc;
+  out.hidden=false;
+  if(!text.trim()){out.className='fbout no';out.textContent='보낼 글이 없어요. 다음에는 글을 써서 제출해 보세요.';return;}
+  st.busy=true;btn.disabled=true;out.className='fbout';out.textContent='첨삭을 받는 중이에요…';
+  const o=kind==='email'
+    ?{kind:'email',task:emailTask(),checklist:D.email.reqs.slice(),model:modelText(D.email.models[1]),text}
+    :{kind:'discussion',task:discTask(),checklist:D.frames.concat('100단어 이상'),model:modelText(D.disc.models[1]),text};
+  let r;
+  try{r=await fbAsk(o);}catch(e){r={ok:false,text:'첨삭을 받지 못했어요. 잠시 뒤에 다시 보내 보세요.'};}
+  if(S!==cur)return;
+  st.busy=false;
+  out.className='fbout '+(r&&r.ok?'ok':'no');out.textContent=String(r&&r.text||'');
+  if(r&&r.ok){st.done=true;btn.textContent='첨삭을 받았어요';}
+  else{btn.disabled=false;btn.textContent='다시 보내기';}
+}
+$('eFb').addEventListener('click',()=>askFb('email'));
+$('dFb').addEventListener('click',()=>askFb('discussion'));
+
+/* 첫 화면과 지난 기록 */
+function fmtDate(s){const d=new Date(s);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function drawHome(){
+  const a=loadRecs().filter(x=>x&&typeof x==='object');
+  $('recs').innerHTML=a.length?a.map(r=>`<li class="rec"><div class="rh"><b>${esc(fmtDate(r.at))}</b><span class="tag${r.mode==='exam'?' exam':''}">${r.mode==='exam'?'시험처럼':'연습'}</span></div>
+<dl><div><dt>Build a Sentence</dt><dd>${esc(r.bas)}/10</dd></div><div><dt>이메일</dt><dd>요구 사항 ${esc(r.eReq)}/3 · ${esc(r.eW)}단어</dd></div><div><dt>토론</dt><dd>${esc(r.dW)}단어 · 틀 네 자리 ${esc(r.dFrame)}/4</dd></div><div><dt>걸린 시간</dt><dd>${esc(dur(r.total))}</dd></div></dl></li>`).join('')
+    :'<li class="empty">아직 기록이 없어요. 한 번 풀면 여기에 남아요.</li>';
+}
+$('goHome').addEventListener('click',()=>{if(clk.task){clearInterval(clk.iv);clk.task=null;}S=null;$('sub').textContent='실제 시험과 같은 차례로 풀어요: Build a Sentence 10문항 약 6분 → 이메일 7분 → 토론 10분, 모두 약 23분이에요.';drawHome();show('home');});
+
+if(/github\.io$/.test(location.hostname))$('back').hidden=false;
+drawHome();
+}
+</script>
+</body>
+</html>

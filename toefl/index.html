@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>그루앙스 토플 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 토플 첫 화면: 네 영역 연습으로 들어가는 문. 영역마다 칸 하나 — 각 방은 자기 영역 칸만 고친다. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161a);--ink:light-dark(#1a1c21,#eceef2);--mute:light-dark(#5b606b,#a3a8b3);--line:light-dark(#e2e3e8,#2c3038);--card:light-dark(#fbfbfc,#1b1e23);--sun:#ffd23f;--sunT:light-dark(#fff4c7,#2a2410)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+a{color:inherit}
+.top{background:var(--sun);color:#1a1c21;padding:22px max(5vw,16px) 22px}
+.top div{max-width:960px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-.02em}
+.top p{margin:8px 0 0;font-size:16px}
+main{max-width:960px;margin:0 auto;padding:22px max(5vw,16px) 40px}
+h2{font-size:15px;color:var(--mute);margin:26px 0 10px;font-weight:700;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.area{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px;display:flex;flex-direction:column;gap:8px}
+.area h3{margin:0;font-size:20px}
+.area .when{font-size:14px;color:var(--mute);margin:0}
+.area p{margin:0;font-size:15px}
+.area .go{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.btn.sub{background:var(--bg);color:var(--ink)}
+.soon{display:inline-block;font-size:14px;font-weight:700;color:var(--mute);border:1px dashed var(--mute);border-radius:999px;padding:4px 12px}
+select{font:inherit;font-size:16px;min-height:48px;padding:0 10px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.tip{border-left:4px solid var(--sun);background:var(--sunT);border-radius:0 14px 14px 0;padding:12px 16px;font-size:15px;margin:0}
+footer{border-top:1px solid var(--line);padding:18px max(5vw,16px);font-size:13px;color:var(--mute)}
+footer div{max-width:960px;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <h1>그루앙스 토플 연습</h1>
+  <p>책으로 수업한 단원을 집에서 연습해요. 영역마다 주 3번, 한 번에 10분.</p>
+</div></header>
+
+<main>
+  <p class="tip">수업에서 배운 단원 번호를 고르고 들어가세요. 16~18주(실전 주)에는 한 번에 15분이에요.</p>
+
+  <h2>1교시 · 읽기</h2>
+  <div class="grid">
+    <section class="area" data-area="reading">
+      <h3>읽기 연습</h3>
+      <p class="when">주 3번 · 10분</p>
+      <p>낱말 완성, 생활 글, 학술 지문을 단원마다 풀어요.</p>
+      <div class="go"><span class="soon">준비 중</span></div>
+    </section>
+  </div>
+
+  <h2>2교시 · 듣기 &nbsp;/&nbsp; 4교시 · 말하기</h2>
+  <div class="grid">
+    <section class="area" data-area="listening">
+      <h3>듣기 연습</h3>
+      <p class="when">주 3번 · 10분</p>
+      <p>대화, 안내 방송, 강의를 듣고 문제를 풀어요.</p>
+      <div class="go"><span class="soon">준비 중</span></div>
+    </section>
+    <section class="area" data-area="speaking">
+      <h3>말하기 연습</h3>
+      <p class="when">주 3번 · 10분</p>
+      <p>따라 말하기와 인터뷰 답하기를 연습해요.</p>
+      <div class="go"><span class="soon">준비 중</span></div>
+    </section>
+    <section class="area" data-area="ls-book">
+      <h3>듣기·말하기 책</h3>
+      <p class="when">수업 시간</p>
+      <p>2·4교시 수업에서 여는 책 화면이에요.</p>
+      <div class="go"><span class="soon">준비 중</span></div>
+    </section>
+  </div>
+
+  <h2>3교시 · 쓰기</h2>
+  <div class="grid">
+    <section class="area" data-area="writing-ladder">
+      <h3>문장 사다리</h3>
+      <p class="when">주 3번 · 10분 (사다리 하나)</p>
+      <p>짧은 문장을 한 칸씩 늘려 긴 문장을 만들고, 순서 맞추기와 직접 쓰기로 마무리해요. 책 실전에서 쓴 글도 여기서 첨삭을 받아요.</p>
+      <div class="go">
+        <label for="wu" class="when" style="width:100%">단원</label>
+        <select id="wu"></select>
+        <a class="btn" id="wgo" href="ladder.html">열기</a>
+      </div>
+    </section>
+    <section class="area" data-area="writing-mock">
+      <h3>쓰기 모의고사</h3>
+      <p class="when">18주 · 약 23분</p>
+      <p>Build a Sentence 10문항 → 이메일 7분 → 토론 10분. 시험과 같은 차례로 풀고 기록을 남겨요.</p>
+      <div class="go"><a class="btn" href="writing-mock.html">모의고사 2회</a></div>
+    </section>
+  </div>
+</main>
+
+<footer><div>그루앙스 토플(가제)<br>TOEFL® is a registered trademark of ETS. This publication is not endorsed or approved by ETS.<br>© 2026 정세형. All rights reserved. 무단 복제 및 배포를 금지합니다.</div></footer>
+
+<script>
+{
+  const T=['문장의 뼈대','묻고 답하기','때를 나타내기','꾸미는 말','문장 잇기','Build a Sentence ①','Build a Sentence ②','Build a Sentence ③','이메일 ①','이메일 ②','이메일 ③','토론 ①','토론 ②','토론 ③','약점 다시 쓰기','쓰기 실전 ①','쓰기 실전 ②','모의고사와 정리'];
+  const sel=document.getElementById('wu'),go=document.getElementById('wgo');
+  let last=1;try{last=+localStorage.getItem('toefl_week')||1;}catch(e){}
+  sel.innerHTML=T.map((t,i)=>`<option value="${i+1}"${i+1===last?' selected':''}>${i+1}단원 ${t}</option>`).join('');
+  const upd=()=>{go.href='ladder.html#u'+sel.value;try{localStorage.setItem('toefl_week',sel.value);}catch(e){}};
+  sel.addEventListener('change',upd);upd();
+}
+</script>
+</body>
+</html>
