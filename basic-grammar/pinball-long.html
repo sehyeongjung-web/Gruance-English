@@ -212,6 +212,30 @@
     .cutbtn { opacity: .25; text-decoration: line-through; }
     .tok-new { border-color: #e879f9; box-shadow: 0 0 12px rgba(232, 121, 249, .45); }
     .bdg-new { background: rgba(232, 121, 249, .25); color: #f5d0fe; }
+    #teamStrip { position: sticky; top: 6px; z-index: 40; }
+    .ts-box { background: rgba(7, 11, 20, .95); border: 1.5px solid rgba(34, 211, 238, .55); border-radius: 16px; padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 6px; backdrop-filter: blur(8px); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
+    .ts-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ts-chips { gap: 5px; }
+    .ts-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 12px; border: 1.5px solid;
+      background: rgba(15, 23, 42, .85); font-size: 12px; font-weight: 800; white-space: nowrap; color: #e2e8f0; }
+    .ts-mine { box-shadow: 0 0 10px rgba(34, 211, 238, .35); }
+    .ts-score { font-family: 'Orbitron', sans-serif; font-size: 15px; color: #f8fafc; }
+    .ts-flag { font-size: 11px; color: #cbd5e1; }
+    .ts-time { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 18px; color: #fde68a; }
+    .ts-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
+      background: rgba(30, 41, 59, .9); border: 1px solid rgba(100, 116, 139, .7); color: #e2e8f0; }
+    .ts-hot { background: rgba(127, 29, 29, .85); border-color: #f87171; color: #fecaca; }
+    .ts-gold { background: rgba(113, 63, 18, .85); border-color: #fde047; color: #fef08a; }
+    .ts-end { background: rgba(6, 78, 59, .85); border-color: #34d399; color: #a7f3d0; }
+    .ts-bad { background: rgba(127, 29, 29, .75); border: 1px solid #f87171; color: #fecaca; }
+    .ts-good { background: rgba(6, 78, 59, .75); border: 1px solid #34d399; color: #a7f3d0; }
+    .ts-fx { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .ts-sub { font-size: 12px; color: #94a3b8; font-weight: 700; }
+    .ts-room { margin-left: auto; font-size: 11px; color: #64748b; font-weight: 800; }
+    .ts-x { padding: 2px 10px; border-radius: 10px; border: 1px solid rgba(100, 116, 139, .7); color: #cbd5e1; font-weight: 900; }
+    .ts-panel { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(51, 65, 85, .9); max-height: 46vh; overflow-y: auto; }
+    .ts-tk { background: rgba(15, 23, 42, .9); border: 1px solid rgba(71, 85, 105, .8); border-radius: 12px; padding: 8px 10px; font-size: 13px; color: #e2e8f0; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -224,7 +248,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="font-title-kr text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-cyan-300 via-white to-orange-300 bg-clip-text text-transparent">영문법 뼈대 핀볼 · 복잡한 문장 편</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">v7.2 · 짓기 · 코인·힌트</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">v7.3 · 짓기 · 팀 대항</span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block">핀볼로 코인과 힌트 표를 모으고, 긴 문장에서 시계를 찾아 뼈대만 남겨 보세요. 짓기에서는 뼈대에 재료를 붙여 긴 문장을 만들어요.</p>
         </div>
@@ -254,10 +278,13 @@
         <button id="bgmToggleBtn" onclick="toggleBGM()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-cyan-300 transition flex items-center gap-1.5" title="배경음악 켜기/끄기">
           <span id="bgmIcon">🔇</span><span class="text-xs font-bold hidden md:inline" id="bgmLabel">BGM OFF</span>
         </button>
+        <button id="teamBtn" onclick="openTeamModal(true)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-cyan-300 text-xs font-bold transition">👥 팀 대항</button>
         <button onclick="toggleHelpModal(true)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/80 text-amber-300 text-xs font-bold transition">? 규칙</button>
       </div>
     </div>
   </header>
+
+  <div id="teamStrip" class="max-w-6xl w-full mx-auto mb-3 hidden"></div>
 
   <main class="max-w-6xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <section class="lg:col-span-5 flex flex-col gap-3">
@@ -319,9 +346,20 @@
           · 핀에 닿으면 🪙1, 범퍼 🪙5, 칸에 들어가면 🪙30.<br>
           · 가게: 묶음 수 보기 🪙40 · 형식 보기 2개 지우기 🪙60 · 한글 뜻 🪙30 · 🛡️ 방패 🪙80(실수 1번을 막아 별·콤보를 지킴) · 🎟️ 유형 고르기권 🪙150(공이 고른 칸으로 끌려감).<br>
           · 힌트를 써도 별은 깎이지 않아요. 공부 점수(SCORE)와 코인은 따로 셉니다.</div>
+        <div class="bg-cyan-950/40 p-3 rounded-xl border border-cyan-500/50"><b class="text-cyan-300">👥 팀 대항</b> — 교실 화면의 방 번호로 들어가 팀끼리 동시에 겨뤄요. 한 판 점수 = ★★★ 30 · ★★ 20 · ★ 10 × 난이도(초급 ×1 · 중급 ×1.5 · 고급 ×2). 팀 점수 = 팀원 평균 + 유형 깃발(처음 ★★★를 딴 유형마다 +15, 여섯 개를 다 모으면 +40). 마지막 2분은 역전 시간이라 점수가 두 배예요. 팀 티켓은 ★★★ 세 판 연속 · 새 깃발 · 황금 범퍼(2분마다 20초)로 얻어요. 방해 티켓(🌙 조명 끄기 · 🔒 역할표 잠금 · ⛓️ 시계 묶기)은 우리보다 점수가 높은 팀에만, 팀마다 2분에 한 번 쓸 수 있어요. 도움 티켓은 ⚡ 두 배 · 🔁 되받기 · 💡 팀 힌트예요.</div>
         <div class="text-xs text-slate-400">난이도: 초급은 쉬운 문장과 개수 힌트, 중급은 쉬운·보통 문장, 고급은 보통·어려운 문장에 힌트 없음.</div>
       </div>
       <button onclick="toggleHelpModal(false)" class="btn-arcade btn-cyan w-full mt-5 py-3 rounded-xl font-title-kr text-lg">게임으로 돌아가기</button>
+    </div>
+  </div>
+
+  <div id="teamModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="arcade-panel max-w-md w-full rounded-2xl p-5 border-cyan-400/50 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-title-kr text-2xl text-cyan-300">👥 팀 대항</h2>
+        <button onclick="openTeamModal(false)" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+      <div id="teamModalBody" class="flex flex-col gap-2.5"></div>
     </div>
   </div>
 
@@ -329,6 +367,7 @@
     <div id="toastContent" class="px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-2xl border backdrop-blur-md text-center"></div>
   </div>
 
+  <script src="team-sync.js"></script>
   <script>
     class ArcadeAudioEngine {
       constructor() {
@@ -709,8 +748,11 @@
     const PRICE = { foldCount: 40, cut: 60, kr: 30, shield: 80, pick: 150 };
     const MAX_TICKET = 5, MAX_SHIELD = 3, MAX_PICK = 3;
     const SAVE_KEY = 'gruance-pinball-v7';
+    const TEAM_SESSION = 'gruance-team-session', TEAM_PLAY = 'gruance-team-play';   // 팀 대항 중에만 쓰는 탭 기억(sessionStorage)
+    const TEAM = { active: false, form: { code: '', meta: null, team: 0, name: '', err: '' }, be: null, timer: null, unwatch: null, view: null, room: null };
 
     function save() {
+      if (TEAM.active) { teamSaveSession(); return; }
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({ score: G.score, combo: G.combo, coins: G.coins, tickets: G.tickets,
           shields: G.shields, picks: G.picks, difficulty: G.difficulty, mode: G.mode, history: G.history.slice(0, 30) }));
@@ -810,6 +852,7 @@
 
     function launch() {
       if (G.phase !== 'LAUNCH' || ball) return;
+      if (TEAM.active && !teamCanPlay()) { showToast(TEAM.view && TEAM.view.status === 'end' ? '🏁 팀 대항이 끝났어요. 교실 화면을 보세요.' : '⏳ 선생님이 시작하면 쏠 수 있어요.', 'info'); return; }
       audio.init();
       if (G.mode === 'build' && (!R || !R.build)) newBuildRound();
       if (G.lock && G.mode !== 'build') { startRound(G.lock); return; }
@@ -886,6 +929,17 @@
             floats.push({ x: bp.x, y: bp.y - bp.r - 4, text: txt, color: bp.color, life: 1 });
             renderBag();
           }
+        }
+      }
+      const gb = teamGold();
+      if (gb) {
+        const dx = b.x - gb.x, dy = b.y - gb.y, d = Math.hypot(dx, dy), m = b.r + gb.r;
+        if (d < m && d > 0) {
+          const nx = dx / d, ny = dy / d;
+          b.x = gb.x + nx * (m + 1); b.y = gb.y + ny * (m + 1);
+          b.vx = nx * 6 * SC + (Math.random() - 0.5) * 1.5; b.vy = ny * 6 * SC - 0.6;
+          spawnParts(gb.x + nx * gb.r, gb.y + ny * gb.r, '#fde047', 14);
+          teamGoldHit(gb);
         }
       }
       if (b.y > pocketTop - b.r) {
@@ -969,6 +1023,16 @@
         cx.fillText(bp.label, bp.x, bp.y + bp.r * 0.55);
         bp.hit = Math.max(0, bp.hit - 0.06); bp.cool = Math.max(0, bp.cool - 1);
       });
+      const gbd = teamGold();
+      if (gbd) {
+        const pulse = 1 + 0.08 * Math.sin(Date.now() / 140);
+        cx.beginPath(); cx.arc(gbd.x, gbd.y, gbd.r * (gbd.taken ? 1 : pulse), 0, Math.PI * 2);
+        cx.fillStyle = gbd.taken ? 'rgba(100,116,139,0.25)' : 'rgba(253,224,71,0.35)'; cx.fill();
+        cx.lineWidth = 3; cx.strokeStyle = gbd.taken ? '#64748b' : '#fde047'; cx.stroke();
+        cx.fillStyle = '#fffbeb'; cx.textAlign = 'center';
+        cx.font = `${Math.max(10, gbd.r * 0.6)}px sans-serif`; cx.fillText(gbd.taken ? '✓' : '⭐', gbd.x, gbd.y - gbd.r * 0.05);
+        cx.font = `900 ${Math.max(9, gbd.r * 0.4)}px 'Noto Sans KR', sans-serif`; cx.fillText(gbd.taken ? '받음' : '티켓', gbd.x, gbd.y + gbd.r * 0.6);
+      }
       if (ball) {
         ball.trail.forEach((p, i) => {
           cx.beginPath(); cx.arc(p.x, p.y, ball.r * (i / ball.trail.length) * 0.8, 0, Math.PI * 2);
@@ -1587,6 +1651,7 @@
     /* ── 힌트 표 쓰기 · 가게 ── */
     function useTicket(kind) {
       if (!R || G.tickets[kind] <= 0) return;
+      if (teamLocked()) return;
       if (kind === 'clock' && G.phase === 'CLOCK') {
         const i = clockIdx(R.s).find(j => !R.clocks.has(j));
         if (i === undefined) { setMsg('info', '시계를 이미 모두 찾았어요. ⏰ 다 찾았어요를 누르세요.'); renderMission(); return; }
@@ -1608,6 +1673,7 @@
     }
 
     function buy(item) {
+      if (teamLocked()) return;
       const price = PRICE[item];
       if (G.coins < price) { showToast(`🪙 코인이 모자라요. (${price} 필요)`, 'warn'); return; }
       if (item === 'shield') { if (G.shields >= MAX_SHIELD) { showToast(`방패는 ${MAX_SHIELD}개까지 가질 수 있어요.`, 'warn'); return; } G.shields++; }
@@ -1672,6 +1738,7 @@
     }
 
     function resetAll() {
+      if (TEAM.active) { showToast('팀 대항 중에는 기록을 지울 수 없어요. 나간 뒤에 지우세요.', 'warn'); return; }
       const btn = document.getElementById('resetBtn');
       if (!btn.dataset.armed) {
         btn.dataset.armed = '1'; btn.textContent = '한 번 더 누르면 지워져요';
@@ -1731,6 +1798,7 @@
       R.bonus = bonus;
       R.stars = R.mistakes === 0 ? 3 : R.mistakes <= 2 ? 2 : 1;
       G.history.unshift({ type: R.s.type, en: R.s.w.map(w => w.t).join(' '), kr: R.s.kr, stars: R.stars, pat: R.s.pat });
+      if (TEAM.active) teamRoundDone();
       G.phase = 'DONE';
       audio.sfxModifierAttach();
       renderAll();
@@ -1755,6 +1823,7 @@
      * ========================================================================= */
     function renderAll() {
       renderModeTabs(); updateTypeNow(); updateScoreHUD(); renderSteps(); renderMission(); renderHistory(); renderLocks(); updateLaunchBtn(); renderBag(); save();
+      if (TEAM.active) { teamStep(); renderTeamStrip(); }
     }
 
     function updateScoreHUD() {
@@ -1770,6 +1839,10 @@
       document.getElementById('launchLabel').textContent = G.mode === 'build'
         ? `🚀 재료 공 발사 (${R && R.build ? R.placed.length : 0}/${R && R.build ? R.need : buildNeed()})`
         : G.lock ? '🎯 문장 뽑기' : '🚀 공 발사하기';
+      if (TEAM.active && !teamCanPlay()) {
+        btn.disabled = true; btn.classList.add('opacity-50');
+        document.getElementById('launchLabel').textContent = TEAM.view && TEAM.view.status === 'end' ? '🏁 팀 대항이 끝났어요' : '⏳ 선생님이 시작하면 쏠 수 있어요';
+      }
     }
 
     function renderSteps() {
@@ -1781,6 +1854,7 @@
     }
 
     function renderLocks() {
+      if (TEAM.active) { document.getElementById('lockChips').innerHTML = '<span class="text-xs text-slate-400">팀 대항 중에는 유형 고정을 쓰지 않아요. 원하는 유형은 가방의 🎟️ 고르기권으로 끌어오세요.</span>'; return; }
       if (G.mode === 'build') {
         document.getElementById('lockChips').innerHTML = '<span class="text-xs text-slate-400">짓기에서는 공이 재료를 정해요. 원하는 재료가 있으면 가방의 🎟️ 고르기권을 쓰세요.</span>';
         return;
@@ -1793,7 +1867,7 @@
     }
 
     function setLock(key) {
-      if (G.mode === 'build') return;
+      if (G.mode === 'build' || TEAM.active) return;
       if (G.phase !== 'LAUNCH' || ball) { showToast('판을 끝낸 뒤에 바꿀 수 있어요.', 'warn'); return; }
       G.lock = key; if (key) { G.pickType = null; G.pickOpen = false; } renderLocks(); updateLaunchBtn(); renderBag();
       showToast(key ? `🎯 [${TYPE_BY[key].name}]만 연습합니다.` : '🎱 핀볼로 유형을 고릅니다.', 'info');
@@ -2025,6 +2099,7 @@
           <div class="text-sm text-slate-200 bg-slate-900/80 border border-slate-700 rounded-xl p-3 leading-relaxed">
             <b class="text-orange-300">뼈대:</b> ${sk.map(g => `${g.text.replace(/[.,]$/, '')} <span class="text-slate-400">(${g.seat})</span>`).join(' / ')}
           </div>
+          ${TEAM.active ? (R.teamPts !== undefined ? `<div class="text-sm font-bold text-cyan-200 bg-cyan-950/40 border border-cyan-500/50 rounded-xl p-2.5">👥 팀 점수 <b class="font-arcade text-lg text-white">+${R.teamPts}</b> <span class="text-xs text-cyan-300/80">(${R.teamWhy})</span>${R.teamFlags ? ` · 🚩 새 깃발: ${R.teamFlags.map(TeamSync.typeName).join(' · ')}` : ''}</div>` : R.teamLate ? '<div class="text-xs font-bold text-amber-300">⏱ 시간이 끝나서 팀 점수에는 들어가지 않았어요.</div>' : '') : ''}
           <div class="text-xs text-slate-400">실수 ${R.mistakes}번${R.shielded ? ` (방패로 막은 실수 ${R.shielded}번)` : ''} · 도움 ${R.hintsUsed}번 · 이번 판 +${R.earned}점 ${R.mistakes === 0 ? `(실수 없음 보너스 +${R.bonus})` : ''}</div>
           <button onclick="nextRound()" class="btn-arcade btn-amber w-full py-3 rounded-xl font-title-kr text-xl">🎱 다음 판</button>
         </div>`;
@@ -2045,6 +2120,7 @@
     }
 
     function setDifficulty(level) {
+      if (TEAM.active && level !== G.difficulty && teamBusy()) { showToast('팀 대항 중에는 판을 끝낸 뒤에 난이도를 바꿀 수 있어요.', 'warn'); return; }
       G.difficulty = level;
       if (R && R.build && !R.placed.length && G.phase === 'LAUNCH') R.need = buildNeed();
       ['easy', 'medium', 'hard'].forEach(lv => {
@@ -2052,7 +2128,9 @@
           ? 'px-2.5 py-1.5 rounded-lg transition bg-emerald-500 text-slate-950'
           : 'px-2.5 py-1.5 rounded-lg transition text-slate-400 hover:text-white';
       });
+      ['easy', 'medium', 'hard'].forEach(lv => { document.getElementById(`diff-${lv}`).textContent = { easy: '초급', medium: '중급', hard: '고급' }[lv] + (TEAM.active && teamOk() ? ` ×${TeamSync.RULES.MULT[lv]}` : ''); });
       renderMission(); renderSteps(); updateLaunchBtn(); updateTypeNow(); save();
+      if (TEAM.active) { teamStep(); renderTeamStrip(); }
     }
 
     function toggleBGM() {
@@ -2078,12 +2156,358 @@
       boxEl._t = setTimeout(() => { boxEl.style.opacity = '0'; boxEl.style.transform = 'translate(-50%, 0)'; }, 2600);
     }
 
+    /* =========================================================================
+     * 팀 대항 (v7.3) — 같은 방 번호로 들어온 학생들이 각자 기기에서 동시에 겨룬다.
+     *  점수판 연결과 점수 규칙은 team-sync.js (교실 모니터 team-board.html과 같은 계산)
+     * ========================================================================= */
+    function teamOk() { return typeof TeamSync !== 'undefined'; }
+    function teamNow() { return TEAM.be ? TEAM.be.now() : Date.now(); }
+    function teamMine() { return TEAM.view ? TEAM.view.teams[TEAM.team - 1] || null : null; }
+    function teamHas(kind) { const t = teamMine(); return !!(t && t.effects.some(e => e.kind === kind)); }
+    function teamCanPlay() { return !TEAM.active || !!(TEAM.view && TEAM.view.status === 'play'); }
+    function teamPath(p) { return `rooms/${TEAM.code}${p ? '/' + p : ''}`; }
+    function teamBusy() { return !!(ball || (G.phase !== 'LAUNCH' && G.phase !== 'DONE') || (R && R.build && R.placed.length)); }
+    function teamLocked() {
+      if (TEAM.active && teamHas('lock')) { showToast('🔒 역할표 잠금 중이에요. 힌트 표와 가게는 잠깐 뒤에 쓸 수 있어요.', 'warn'); return true; }
+      return false;
+    }
+    function teamFeed(msg) { if (TEAM.be) TEAM.be.push(teamPath('feed'), { msg: String(msg).slice(0, 80), t: TeamSync.TS }).catch(() => {}); }
+
+    /* ── 들어가기 창 ── */
+    function openTeamModal(show) {
+      const m = document.getElementById('teamModal');
+      m.classList.toggle('hidden', !show); m.classList.toggle('flex', show);
+      if (show) renderTeamModal();
+    }
+    function teamKeepName() { const n = document.getElementById('teamName'); if (n) TEAM.form.name = n.value.trim().slice(0, 12); }
+    function renderTeamModal() {
+      const el = document.getElementById('teamModalBody');
+      const f = TEAM.form;
+      if (TEAM.active) {
+        el.innerHTML = `<div class="text-sm text-slate-200 leading-relaxed">지금 <b class="text-cyan-300">방 ${TEAM.code} · ${TEAM.team}팀</b>에서 <b>${TeamSync.esc(TEAM.name)}</b>(으)로 겨루고 있어요.</div>
+          <div class="text-xs text-slate-400">나가면 혼자 하기 기록(점수 · 코인 · 표)이 그대로 돌아와요. 팀 점수에 낸 기록은 남아요.</div>
+          <button onclick="teamLeave()" class="btn-arcade w-full py-3 rounded-xl font-title-kr text-lg bg-slate-700 text-white">👋 팀 대항 나가기</button>`;
+        return;
+      }
+      if (!teamOk()) { el.innerHTML = '<div class="text-sm text-rose-300">팀 대항 파일(team-sync.js)을 찾지 못했어요. 학생용 주소로 다시 열어 주세요.</div>'; return; }
+      if (!TeamSync.configured && !TeamSync.isDemo()) {
+        el.innerHTML = '<div class="text-sm text-amber-200 leading-relaxed">선생님이 점수판 설정을 마치면 열려요. 조금만 기다려 주세요.</div>';
+        return;
+      }
+      const teams = f.meta ? Array.from({ length: f.meta.teams }, (_, i) => i + 1) : [];
+      const col = n => TeamSync.RULES.TEAM_COLORS[(n - 1) % 6];
+      el.innerHTML = `
+        <label class="text-xs font-bold text-slate-300">방 번호 <span class="font-normal text-slate-500">(교실 화면의 네 자리)</span></label>
+        <div class="flex gap-2">
+          <input id="teamCode" inputmode="numeric" autocomplete="off" maxlength="4" value="${TeamSync.esc(f.code)}" placeholder="0000"
+            class="flex-1 min-w-0 bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 font-arcade text-2xl tracking-[0.3em] text-center text-cyan-200 outline-none focus:border-cyan-400"
+            onkeydown="if(event.key==='Enter')teamLookup()">
+          <button onclick="teamLookup()" class="btn-arcade btn-cyan px-4 rounded-xl font-title-kr text-lg">확인</button>
+        </div>
+        ${f.meta ? `
+          <div class="text-xs font-bold text-slate-300 mt-1">팀 고르기 <span class="font-normal text-slate-500">(${f.meta.teams}팀 · ${Math.round((f.meta.dur || 0) / 60)}분${f.meta.status === 'play' ? ' · 이미 시작했어요' : ''})</span></div>
+          <div class="grid grid-cols-3 gap-2">${teams.map(n => `<button onclick="teamKeepName();TEAM.form.team=${n};TEAM.form.err='';renderTeamModal()"
+            class="rounded-xl py-2.5 font-title-kr text-lg border-2 transition" style="${f.team === n ? `background:${col(n)};color:#0b1120;border-color:${col(n)}` : `border-color:${col(n)}88;color:${col(n)}`}">${n}팀</button>`).join('')}</div>
+          <label class="text-xs font-bold text-slate-300 mt-1">이름 또는 번호 <span class="font-normal text-slate-500">(12자까지 · 교실 화면에 나와요)</span></label>
+          <input id="teamName" maxlength="12" autocomplete="off" value="${TeamSync.esc(f.name)}" placeholder="예: 7번"
+            class="bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-slate-100 outline-none focus:border-cyan-400" onkeydown="if(event.key==='Enter')teamJoin()">
+          <button onclick="teamJoin()" class="btn-arcade btn-amber w-full py-3 rounded-xl font-title-kr text-xl mt-1">👥 들어가기</button>` : ''}
+        ${f.err ? `<div class="text-sm font-bold text-rose-300">${f.err}</div>` : ''}
+        <div class="text-[11px] text-slate-500 leading-relaxed">팀 대항 중에는 혼자 하기 기록(점수 · 코인 · 표)을 잠시 접어 두고 모두 0에서 시작해요. 나가면 그대로 돌아와요.${TeamSync.isDemo() ? ' <b class="text-amber-300">미리 해 보기(이 컴퓨터 안에서만)</b>' : ''}</div>`;
+    }
+    async function teamLookup() {
+      const f = TEAM.form;
+      f.code = (document.getElementById('teamCode').value || '').replace(/\D/g, '').slice(0, 4);
+      f.err = ''; f.meta = null;
+      if (f.code.length !== 4) { f.err = '방 번호는 네 자리 숫자예요.'; renderTeamModal(); return; }
+      try {
+        const be = TeamSync.backend(); await be.ready;
+        const meta = await be.get(`rooms/${f.code}/meta`);
+        if (!meta) f.err = '그 번호의 방이 없어요. 교실 화면의 번호를 다시 보세요.';
+        else if (meta.status === 'end') f.err = '이미 끝난 판이에요. 선생님께 새 방 번호를 여쭤 보세요.';
+        else { f.meta = meta; if (!f.team || f.team > meta.teams) f.team = 0; }
+      } catch (e) { f.err = '점수판에 연결하지 못했어요. 인터넷 연결을 확인하세요.'; }
+      renderTeamModal();
+      if (f.meta) { const n = document.getElementById('teamName'); if (n && !n.value) n.focus(); }
+    }
+    async function teamJoin() {
+      const f = TEAM.form;
+      teamKeepName();
+      if (!f.meta) { teamLookup(); return; }
+      if (!f.team) { f.err = '팀을 고르세요.'; renderTeamModal(); return; }
+      if (!f.name) { f.err = '이름이나 번호를 쓰세요.'; renderTeamModal(); return; }
+      if (teamBusy()) { f.err = '지금 판을 끝낸 뒤에 들어오세요.'; renderTeamModal(); return; }
+      let pid = '';
+      try { pid = (JSON.parse(sessionStorage.getItem(TEAM_SESSION) || 'null') || {}).pid || ''; } catch (e) {}
+      if (!pid) pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      try {
+        const be = TeamSync.backend(); await be.ready;
+        await be.set(`rooms/${f.code}/players/${pid}`, { team: f.team, name: f.name, step: 'LAUNCH', last: 0, n: 0, diff: G.difficulty, mode: G.mode, seen: TeamSync.TS });
+        teamEnter({ code: f.code, pid, team: f.team, name: f.name, joined: be.now() }, null);
+        openTeamModal(false);
+        showToast(f.meta.status === 'play' ? `👥 ${f.team}팀으로 들어왔어요! 바로 쏘세요.` : `👥 ${f.team}팀으로 들어왔어요! 선생님이 시작하면 함께 시작해요.`, 'success');
+      } catch (e) { f.err = '들어가지 못했어요. 인터넷 연결을 확인하고 다시 눌러 보세요.'; renderTeamModal(); }
+    }
+
+    /* ── 팀 대항 들어가기 · 나가기 (혼자 하기 기록은 접어 두었다가 그대로 돌려줌) ── */
+    function teamEnter(sess, saved) {
+      TEAM.be = TeamSync.backend();
+      Object.assign(TEAM, { active: true, code: sess.code, pid: sess.pid, team: sess.team, name: sess.name, joined: sess.joined || teamNow(),
+        streak: 0, n: 0, lastStep: '', lastDiff: '', lastMode: '', goldTaken: -1, seenFx: {}, endShown: false, panel: false, pickSab: null, view: null, room: null });
+      TEAM.solo = { score: G.score, combo: G.combo, coins: G.coins, tickets: Object.assign({}, G.tickets), shields: G.shields, picks: G.picks, history: G.history, lock: G.lock };
+      Object.assign(G, { score: 0, combo: 0, coins: 0, tickets: { clock: 0, conn: 0, dress: 0 }, shields: 0, picks: 0, history: [], lock: null, pickType: null, pickOpen: false });
+      if (saved) {
+        Object.assign(G, { score: saved.score || 0, combo: saved.combo || 0, coins: saved.coins || 0, tickets: Object.assign({ clock: 0, conn: 0, dress: 0 }, saved.tickets || {}),
+          shields: saved.shields || 0, picks: saved.picks || 0, history: saved.history || [] });
+        if (saved.difficulty) G.difficulty = saved.difficulty;
+        Object.assign(TEAM, { streak: saved.streak || 0, n: saved.n || 0, goldTaken: saved.goldTaken ?? -1, seenFx: saved.seenFx || {} });
+      }
+      try { sessionStorage.setItem(TEAM_SESSION, JSON.stringify(sess)); } catch (e) {}
+      if (TEAM.unwatch) TEAM.unwatch();
+      TEAM.unwatch = TEAM.be.watch(teamPath(), room => {
+        if (!TEAM.active) return;
+        if (!room || !room.meta) { teamLeave(true, '방이 닫혀서 혼자 하기로 돌아왔어요.'); return; }
+        TEAM.room = room; teamTick();
+      });
+      clearInterval(TEAM.timer); TEAM.timer = setInterval(teamTick, 1000);
+      document.getElementById('teamStrip').classList.remove('hidden');
+      document.getElementById('teamBtn').classList.add('neon-glow-cyan');
+      if (G.phase === 'DONE') nextRound();
+      addCoins(0); setDifficulty(G.difficulty); renderAll(); renderTeamStrip();
+    }
+    function teamSaveSession() {
+      try {
+        sessionStorage.setItem(TEAM_PLAY, JSON.stringify({ code: TEAM.code, score: G.score, combo: G.combo, coins: G.coins, tickets: G.tickets, shields: G.shields,
+          picks: G.picks, history: G.history.slice(0, 30), difficulty: G.difficulty, streak: TEAM.streak, n: TEAM.n, goldTaken: TEAM.goldTaken, seenFx: TEAM.seenFx }));
+      } catch (e) {}
+    }
+    function teamLeave(forced, why) {
+      if (!TEAM.active) return;
+      if (!forced && teamBusy()) { showToast('지금 판을 끝낸 뒤에 나갈 수 있어요.', 'warn'); return; }
+      if (TEAM.unwatch) TEAM.unwatch();
+      TEAM.unwatch = null; clearInterval(TEAM.timer);
+      if (!forced && TEAM.be) TEAM.be.update(teamPath(`players/${TEAM.pid}`), { step: 'OUT', seen: TeamSync.TS }).catch(() => {});
+      const s = TEAM.solo;
+      Object.assign(TEAM, { active: false, view: null, room: null, panel: false, pickSab: null });
+      if (s) Object.assign(G, { score: s.score, combo: s.combo, coins: s.coins, tickets: s.tickets, shields: s.shields, picks: s.picks, history: s.history, lock: s.lock || null });
+      try { sessionStorage.removeItem(TEAM_SESSION); sessionStorage.removeItem(TEAM_PLAY); } catch (e) {}
+      document.getElementById('teamStrip').classList.add('hidden');
+      document.getElementById('teamBtn').classList.remove('neon-glow-cyan');
+      if (forced && teamBusy()) { ball = null; G.phase = 'LAUNCH'; R = null; if (G.mode === 'build') newBuildRound(); }
+      else if (G.phase === 'DONE') nextRound();
+      addCoins(0); setDifficulty(G.difficulty); renderAll(); openTeamModal(false);
+      showToast(why || '혼자 하기로 돌아왔어요. 기록은 그대로예요.', 'info');
+    }
+    function teamAutoRejoin() {
+      if (!teamOk()) return;
+      const q = new URLSearchParams(location.search);
+      if (q.get('room')) TEAM.form.code = q.get('room').replace(/\D/g, '').slice(0, 4);
+      let sess = null, saved = null;
+      try { sess = JSON.parse(sessionStorage.getItem(TEAM_SESSION) || 'null'); saved = JSON.parse(sessionStorage.getItem(TEAM_PLAY) || 'null'); } catch (e) {}
+      const be = TeamSync.backend();
+      if (sess && sess.code && be) {
+        be.ready.then(() => Promise.all([be.get(`rooms/${sess.code}/players/${sess.pid}`), be.get(`rooms/${sess.code}/meta`)])).then(([p, meta]) => {
+          if (p && meta && meta.status !== 'end') teamEnter(sess, saved && saved.code === sess.code ? saved : null);
+          else { try { sessionStorage.removeItem(TEAM_SESSION); sessionStorage.removeItem(TEAM_PLAY); } catch (e) {} }
+        }).catch(() => {});
+      } else if (TEAM.form.code) openTeamModal(true);
+    }
+
+    /* ── 1초마다: 남은 시간 · 팀 점수 · 우리 팀에 걸린 효과 ── */
+    function teamTick() {
+      if (!TEAM.active || !TEAM.room) return;
+      const prev = TEAM.view ? TEAM.view.status : null;
+      const v = TEAM.view = TeamSync.compute(TEAM.room, teamNow());
+      const me = teamMine();
+      const mute = TEAM.muteFx && TEAM.muteFx > Date.now();
+      v.effects.forEach(e => {
+        if (e.to !== TEAM.team || TEAM.seenFx[e.id] || (e.t || 0) < TEAM.joined - 2000) return;
+        TEAM.seenFx[e.id] = 1;
+        const d = TeamSync.RULES.TICKETS[e.kind];
+        if (!d) return;
+        if (e.kind === 'hint') {
+          if (G.tickets.clock < MAX_TICKET) G.tickets.clock++;
+          renderBag(); showToast('💡 우리 팀이 팀 힌트를 썼어요! ⏰ 시계 표 +1', 'success');
+        } else if (!mute && d.sab) showToast(`${d.icon} ${e.from}팀이 우리 팀에 [${d.name}]! ${Math.round(d.dur / 1000)}초`, 'error');
+        else if (!mute && e.kind === 'double') showToast('⚡ 두 배! 1분 동안 우리 팀 점수가 두 배예요.', 'success');
+        save();
+      });
+      if (prev !== v.status) {
+        if (prev && v.status === 'play') { showToast('🏁 시작! 공을 쏘세요.', 'success'); audio.sfxSuccess(); }
+        if (v.status === 'end' && !TEAM.endShown) {
+          TEAM.endShown = true; TEAM.panel = false;
+          showToast(`🏁 끝! 우리 팀 ${me ? me.rank : '-'}위 · ${me ? me.score : 0}점. 교실 화면을 보세요.`, 'info');
+        }
+        updateLaunchBtn();
+      }
+      renderTeamStrip();
+    }
+
+    /* ── 걸음 알리기 (교실 화면의 팀원 칸) ── */
+    function teamStep() {
+      if (!TEAM.active || !TEAM.be) return;
+      if (G.phase === TEAM.lastStep && G.difficulty === TEAM.lastDiff && G.mode === TEAM.lastMode) return;
+      Object.assign(TEAM, { lastStep: G.phase, lastDiff: G.difficulty, lastMode: G.mode });
+      TEAM.be.update(teamPath(`players/${TEAM.pid}`), { step: G.phase, diff: G.difficulty, mode: G.mode, seen: TeamSync.TS }).catch(() => {});
+    }
+
+    /* ── 한 판을 끝내면 팀 점수판에 보냄 ── */
+    function teamRoundDone() {
+      R.teamPts = undefined;
+      const v = TEAM.view;
+      if (!v || v.status !== 'play' || teamNow() > v.endT) { R.teamLate = true; showToast('⏱ 시간이 끝나서 이 판은 팀 점수에 들어가지 않아요.', 'warn'); return; }
+      const me = teamMine(); if (!me) return;
+      const types = R.build ? [...new Set(R.placed.map(p => p.type))] : [R.s.type];
+      const miss = R.mistakes + (R.shielded || 0);
+      const pts = TeamSync.points(R.stars, G.difficulty, me, v.comeback);
+      const newFlags = R.stars === 3 ? types.filter(k => !me.flags.includes(k)) : [];
+      R.teamPts = pts; R.teamWhy = teamPtsWhy(R.stars, me, v.comeback);
+      TEAM.be.push(teamPath('results'), { pid: TEAM.pid, team: TEAM.team, stars: R.stars, diff: G.difficulty, types: types.join(','), miss, pts, mode: G.mode, t: TeamSync.TS }).catch(() => {});
+      TEAM.n = (TEAM.n || 0) + 1;
+      TEAM.be.update(teamPath(`players/${TEAM.pid}`), { last: R.stars, n: TEAM.n, step: 'DONE', seen: TeamSync.TS }).catch(() => {});
+      if (newFlags.length) {
+        R.teamFlags = newFlags;
+        teamFeed(`${me.name} 깃발: ${newFlags.map(TeamSync.typeName).join(' · ')}`);
+        if (me.flags.length + newFlags.length >= TeamSync.RULES.TYPES.length) teamFeed(`${me.name} 깃발 여섯 개 완성! 보너스 +${TeamSync.RULES.ALL_FLAGS_BONUS}`);
+        teamGrant('새 깃발');
+      }
+      TEAM.streak = R.stars === 3 ? TEAM.streak + 1 : 0;
+      if (TEAM.streak >= TeamSync.RULES.STREAK) { TEAM.streak = 0; teamGrant('★★★ 세 판 연속'); }
+    }
+    function teamPtsWhy(stars, me, comeback) {
+      const RU = TeamSync.RULES, has = k => me.effects.some(e => e.kind === k);
+      const parts = [`★${stars} ${RU.BASE[stars] || 0}`, has('clock') ? '⛓️ ×1' : `${RU.DIFF_NAME[G.difficulty]} ×${RU.MULT[G.difficulty]}`];
+      if (has('double')) parts.push('⚡ ×2');
+      if (comeback) parts.push('🔥 ×2');
+      return parts.join(' · ');
+    }
+    function teamGrant(reason) {
+      const me = teamMine(); if (!me) return;
+      if (me.tickets.length >= TeamSync.RULES.TEAM_TICKET_MAX) { showToast(`🎫 팀 티켓이 가득 찼어요(${TeamSync.RULES.TEAM_TICKET_MAX}장). 먼저 쓰세요!`, 'warn'); return; }
+      const kind = TeamSync.randomTicket(!!(TEAM.view.meta && TEAM.view.meta.sab));
+      const d = TeamSync.RULES.TICKETS[kind];
+      TEAM.be.push(teamPath(`tickets/${TEAM.team}`), { kind, by: TEAM.name, t: TeamSync.TS }).catch(() => {});
+      teamFeed(`${me.name} ${reason}! 티켓 1장`);
+      setTimeout(() => showToast(`🎫 ${reason}! 팀 티켓 [${d.icon} ${d.name}]을 얻었어요.`, 'success'), 900);
+    }
+
+    /* ── 황금 범퍼: 2분마다 20초 나타나고, 맞히면 팀 티켓 ── */
+    function teamGold() {
+      if (!TEAM.active || !TEAM.view) return null;
+      const g = TeamSync.goldWindow(TEAM.view.start, TEAM.view.endT, teamNow(), TEAM.view.status);
+      if (!g) return null;
+      return { x: playW * g.x, y: BH * 0.268, r: Math.max(14, BW * 0.042), k: g.k, taken: TEAM.goldTaken === g.k, left: g.until - teamNow() };
+    }
+    function teamGoldHit(gb) {
+      if (gb.taken) return;
+      TEAM.goldTaken = gb.k;
+      floats.push({ x: gb.x, y: gb.y - gb.r - 4, text: '+🎫', color: '#fde047', life: 1 });
+      audio.sfxSuccess();
+      teamGrant('황금 범퍼'); save();
+    }
+
+    /* ── 팀 티켓 쓰기 ── */
+    function teamTicketPanel() { TEAM.panel = !TEAM.panel; TEAM.pickSab = null; renderTeamStrip(); }
+    async function teamUse(id) {
+      const v = TEAM.view, me = teamMine();
+      if (!v || !me || v.status !== 'play') return;
+      const tkt = me.tickets.find(x => x.id === id); if (!tkt) return;
+      const d = TeamSync.RULES.TICKETS[tkt.kind]; if (!d || d.passive) return;
+      if (d.sab) { TEAM.pickSab = TEAM.pickSab === id ? null : id; renderTeamStrip(); return; }
+      if (!(await TEAM.be.claim(teamPath(`tickets/${TEAM.team}/${id}`)))) { showToast('그 티켓은 방금 동료가 썼어요.', 'info'); return; }
+      const now = teamNow();
+      await TEAM.be.push(teamPath('effects'), { kind: tkt.kind, from: TEAM.team, to: TEAM.team, until: now + (d.dur || 1500), t: TeamSync.TS });
+      teamFeed(`${me.name} ${d.icon} ${d.name}!`);
+      TEAM.panel = false; renderTeamStrip();
+    }
+    async function teamSab(id, targetNo) {
+      const v = TEAM.view, me = teamMine();
+      if (!v || !me || v.status !== 'play') return;
+      const tkt = me.tickets.find(x => x.id === id);
+      const d = tkt && TeamSync.RULES.TICKETS[tkt.kind];
+      if (!d || !d.sab) return;
+      const left = TeamSync.sabCoolLeft(v, TEAM.team);
+      if (left > 0) { showToast(`방해는 팀마다 2분에 한 번! ${TeamSync.fmt(left)} 뒤에 쓸 수 있어요.`, 'warn'); return; }
+      const target = TeamSync.sabTargets(v, TEAM.team).find(t => t.no === targetNo);
+      if (!target) { showToast('그 팀에는 지금 쓸 수 없어요. 우리보다 점수가 높고 방해가 걸려 있지 않은 팀에만 써요.', 'warn'); return; }
+      if (!(await TEAM.be.claim(teamPath(`tickets/${TEAM.team}/${id}`)))) { showToast('그 티켓은 방금 동료가 썼어요.', 'info'); return; }
+      const now = teamNow();
+      TEAM.muteFx = Date.now() + 2500;
+      await TEAM.be.set(teamPath(`cool/${TEAM.team}`), TeamSync.TS);
+      const refl = target.tickets.find(x => x.kind === 'reflect');
+      if (refl && await TEAM.be.claim(teamPath(`tickets/${target.no}/${refl.id}`))) {
+        await TEAM.be.push(teamPath('effects'), { kind: tkt.kind, from: target.no, to: TEAM.team, until: now + d.dur, t: TeamSync.TS });
+        teamFeed(`${target.name} 🔁 되받기! ${me.name}에게 ${d.icon} ${d.name}`);
+        showToast(`🔁 ${target.name}이 되받기를 갖고 있었어요! [${d.name}]이 우리 팀으로 돌아왔어요.`, 'error');
+      } else {
+        await TEAM.be.push(teamPath('effects'), { kind: tkt.kind, from: TEAM.team, to: target.no, until: now + d.dur, t: TeamSync.TS });
+        teamFeed(`${me.name} → ${target.name}에게 ${d.icon} ${d.name}`);
+        showToast(`${d.icon} ${target.name}에게 [${d.name}]을 썼어요!`, 'success');
+      }
+      TEAM.pickSab = null; TEAM.panel = false; renderTeamStrip();
+    }
+
+    /* ── 위쪽 팀 띠 ── */
+    function renderTeamStrip() {
+      const el = document.getElementById('teamStrip');
+      if (!el || !TEAM.active) return;
+      const v = TEAM.view, RU = TeamSync.RULES, E = TeamSync.esc;
+      if (!v) { el.innerHTML = `<div class="ts-box"><span class="ts-sub">방 ${TEAM.code} · 점수판에 연결하는 중…</span></div>`; return; }
+      const me = teamMine();
+      const dark = teamHas('lights');
+      let head;
+      if (v.status === 'lobby') head = `<span class="ts-pill">⏳ 대기 중 — 선생님이 시작하면 함께 시작해요</span>`;
+      else if (v.status === 'end') head = `<span class="ts-pill ts-end">🏁 끝! 우리 팀 ${me ? me.rank : '-'}위 · ${me ? me.score : 0}점 — 교실 화면을 보세요</span>`;
+      else head = `<span class="ts-time">⏱ ${TeamSync.fmt(v.remain)}</span>` + (v.comeback ? '<span class="ts-pill ts-hot">🔥 역전 시간 · 점수 ×2</span>' : `<span class="ts-sub">역전 시간까지 ${TeamSync.fmt(v.remain - v.cbLen)}</span>`);
+      const gold = v.status === 'play' ? teamGold() : null;
+      if (gold && !gold.taken) head += `<span class="ts-pill ts-gold">⭐ 황금 범퍼 ${TeamSync.fmt(gold.left)}</span>`;
+      const chips = v.teams.map(t => {
+        const mine = t.no === TEAM.team, hide = dark && !mine;
+        return `<span class="ts-chip ${mine ? 'ts-mine' : ''}" style="border-color:${t.color}${mine ? ';background:' + t.color + '26' : ''}">
+          <b style="color:${t.color}">${t.name}${mine ? ' · 우리' : ''}</b><span class="ts-score">${hide ? '??' : t.score}</span><span class="ts-flag">🚩${hide ? '?' : t.flags.length}</span>${!hide && t.sabbed ? '<span title="방해 받는 중">💥</span>' : ''}</span>`;
+      }).join('');
+      const empty = me ? RU.TYPES.filter(x => !me.flags.includes(x.key)).map(x => x.name) : [];
+      const fx = me ? me.effects.map(e => { const d = RU.TICKETS[e.kind]; return d && d.dur ? `<span class="ts-fx ${d.sab ? 'ts-bad' : 'ts-good'}">${d.icon} ${d.name} ${TeamSync.fmt(e.until - v.now)}</span>` : ''; }).join('') : '';
+      const mult = teamHas('clock') ? '<span class="ts-pill ts-bad">⛓️ 배수 ×1</span>' : `<span class="ts-pill">${RU.DIFF_NAME[G.difficulty]} ×${RU.MULT[G.difficulty]}</span>`;
+      const tk = me ? me.tickets : [];
+      let panel = '';
+      if (TEAM.panel && me) {
+        const cool = TeamSync.sabCoolLeft(v, TEAM.team);
+        const targets = TeamSync.sabTargets(v, TEAM.team);
+        panel = `<div class="ts-panel">${tk.length ? tk.map(x => {
+          const d = RU.TICKETS[x.kind]; if (!d) return '';
+          const btn = d.passive ? '<span class="ts-sub">갖고 있으면 저절로</span>'
+            : v.status !== 'play' ? '' : `<button class="itm itm-btn" onclick="teamUse('${x.id}')">${d.sab ? (TEAM.pickSab === x.id ? '닫기' : '상대 고르기') : '쓰기'}</button>`;
+          let pick = '';
+          if (d.sab && TEAM.pickSab === x.id) {
+            pick = cool > 0 ? `<div class="ts-sub mt-1">방해는 팀마다 2분에 한 번 — ${TeamSync.fmt(cool)} 뒤에 쓸 수 있어요.</div>`
+              : targets.length ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${targets.map(t => `<button class="ts-chip" style="border-color:${t.color}" onclick="teamSab('${x.id}',${t.no})"><b style="color:${t.color}">${t.name}</b><span class="ts-score">${dark ? '??' : t.score}</span></button>`).join('')}</div>`
+              : '<div class="ts-sub mt-1">지금은 쓸 상대가 없어요. 우리보다 점수가 높고 방해가 걸려 있지 않은 팀에만 써요.</div>';
+          }
+          return `<div class="ts-tk"><div class="flex items-center justify-between gap-2"><div><b>${d.icon} ${d.name}</b> <span class="ts-sub">— ${E(x.by || '')}</span><div class="ts-sub">${d.desc}</div></div>${btn}</div>${pick}</div>`;
+        }).join('') : '<div class="ts-sub">아직 팀 티켓이 없어요. ★★★ 세 판 연속 · 새 깃발 · 황금 범퍼로 얻어요.</div>'}</div>`;
+      }
+      el.innerHTML = `<div class="ts-box">
+        <div class="ts-row">${head}<span class="ts-room">방 ${TEAM.code}</span><button class="ts-x" onclick="openTeamModal(true)" title="팀 대항 정보 · 나가기">⋯</button></div>
+        ${dark ? '<div class="ts-row"><span class="ts-pill ts-bad">🌙 조명이 꺼져서 다른 팀이 안 보여요</span></div>' : ''}
+        <div class="ts-row ts-chips">${chips}</div>
+        ${me ? `<div class="ts-row">
+          <span class="ts-sub"><b style="color:${me.color}">${me.name}</b> · ${E(TEAM.name)} · 우리 팀 ${me.members.length}명</span>
+          <span class="ts-sub">빈 깃발: <b class="${empty.length ? 'text-rose-300' : 'text-emerald-300'}">${empty.length ? empty.join(' · ') : '없음 — 여섯 개 완성!'}</b></span>
+          ${fx}${v.status === 'play' ? mult : ''}
+          <button class="itm itm-btn ${TEAM.panel ? 'border-cyan-400' : ''}" onclick="teamTicketPanel()">🎫 팀 티켓 <b>${tk.length}</b> ${TEAM.panel ? '▴' : '▾'}</button>
+        </div>` : ''}
+        ${panel}
+      </div>`;
+    }
+
     window.addEventListener('keydown', e => {
       if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); launch(); }
     });
     window.addEventListener('resize', layoutBoard);
     window.addEventListener('load', () => {
       load(); if (G.mode === 'build') newBuildRound(); layoutBoard(); setDifficulty(G.difficulty); renderAll(); loop();
+      teamAutoRejoin();
     });
   </script>
 </body>
