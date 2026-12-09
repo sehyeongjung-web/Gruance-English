@@ -89,6 +89,9 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .big{font-size:19px;font-weight:700}
 footer{padding:14px 16px 18px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;line-height:1.5;text-align:center}
 footer p{margin:0 0 2px}
+#tostats{margin:4px 0 0}
+.loglist{list-style:none;margin:0;padding:0;font-size:15px;color:var(--soft)}
+.loglist li{padding:7px 0;border-bottom:1px solid var(--line)}
 .band{background:var(--sun);color:#1a1c21;margin:-16px -16px 16px;padding:18px 16px 16px}
 .band h1{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
 .band p{margin:0;font-size:16px}
@@ -143,13 +146,21 @@ var UNITS = DATA.units, NOTE = DATA.note, COPY = DATA.copyright;
 
 /* ---------- 기록: localStorage 가 안 되면 화면을 닫을 때까지만 기억 ---------- */
 var KEY = 'gruance_toefl_read_v1';
-var mem = { done: {}, wrong: {} };
+var mem = { done: {}, wrong: {}, total: null, log: [] };
 (function () {
   try {
     var s = window.localStorage.getItem(KEY);
-    if (s) { var o = JSON.parse(s); if (o && typeof o === 'object') { mem.done = o.done || {}; mem.wrong = o.wrong || {}; } }
+    if (s) { var o = JSON.parse(s); if (o && typeof o === 'object') { mem.done = o.done || {}; mem.wrong = o.wrong || {}; mem.total = o.total || null; mem.log = o.log || []; } }
   } catch (e) {}
 })();
+/* 예전 기록(누적이 없던 때)은 차례별 마지막 기록을 더해 누적을 처음 만든다 */
+if (!mem.total) {
+  mem.total = {};
+  Object.keys(mem.done).forEach(function (key) {
+    var st = (mem.done[key] || {}).stats || {};
+    Object.keys(st).forEach(function (k) { var t = mem.total[k] || (mem.total[k] = [0, 0]); t[0] += st[k][0]; t[1] += st[k][1]; });
+  });
+}
 function save() { try { window.localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
 function setWrong(unit, id, tested, wrongIdx) {
   var u = mem.wrong[unit] || (mem.wrong[unit] = {});
@@ -274,7 +285,37 @@ function home() {
   band.push(el('p', { text: '수업한 단원을 골라 집에서 하는 연습을 차례대로 해요.' }));
   show(null, [
     el('div', { cls: 'band' }, band),
+    el('button', { cls: 'btn ghost', id: 'tostats', text: '내 기록 보기 (유형별 맞힌 수)', onclick: statsScreen }),
     el('ul', { cls: 'list' }, items)
+  ]);
+}
+
+/* ---------- 내 기록: 유형별 맞힌 수(15단원 진단표의 '앱 기록' 줄) ---------- */
+function pct(v) { return v && v[1] ? Math.round(v[0] * 100 / v[1]) : null; }
+function statsScreen() {
+  stopTick();
+  var main3 = ['ctest', 'daily', 'academic'];
+  var rated = main3.filter(function (k) { return mem.total[k] && mem.total[k][1]; });
+  var low = rated.slice().sort(function (a, b) { return pct(mem.total[a]) - pct(mem.total[b]); });
+  var rows = main3.map(function (k) {
+    var v = mem.total[k], p = pct(v);
+    var mark = (rated.length >= 2 && (k === low[0] || (rated.length >= 3 && k === low[1]))) ? ' ○' : '';
+    return el('tr', null, [el('td', { text: TYPE_NAME[k] + mark }), el('td', { text: v && v[1] ? statLine(k, v) + ' (' + p + '%)' : '아직 없음' })]);
+  });
+  var left = 0;
+  Object.keys(mem.wrong).forEach(function (u) { Object.keys(mem.wrong[u]).forEach(function (id) { left += mem.wrong[u][id].length; }); });
+  rows.push(el('tr', null, [el('td', { text: '다시 풀 틀린 곳' }), el('td', { text: left + '곳' })]));
+  var recent = mem.log.slice(0, 8).map(function (r) {
+    var d = new Date(r.at), day = (d.getMonth() + 1) + '/' + d.getDate();
+    return el('li', { cls: 'logline', text: day + ' · ' + r.u + '단원 ' + r.s + '번째 · ' + (statSummary(r.stats) || '끝냄') + ' · ' + korTime(r.secs) });
+  });
+  show(null, [
+    el('button', { cls: 'back', text: '‹ 단원 목록', onclick: home }),
+    el('h2', { text: '내 기록' }),
+    el('p', { cls: 'sub', text: '이 기기에서 푼 연습을 모두 더한 수입니다. ○는 맞힌 비율이 낮은 두 유형이에요. 15단원 진단표의 \u2018앱 기록\u2019 줄에 옮겨 적으세요.' }),
+    el('table', { cls: 'res', id: 'stats' }, [el('tbody', null, rows)]),
+    el('h3', { text: '최근 연습' }),
+    recent.length ? el('ul', { cls: 'loglist' }, recent) : el('p', { cls: 'sub', text: '아직 끝낸 차례가 없어요.' })
   ]);
 }
 
@@ -611,6 +652,9 @@ function finish() {
   stopTick();
   var secs = Math.round((Date.now() - S.t0) / 1000);
   mem.done['u' + S.unit + '-s' + S.sess.n] = { at: new Date().toISOString(), secs: secs, stats: S.stats };
+  Object.keys(S.stats).forEach(function (k) { var t = mem.total[k] || (mem.total[k] = [0, 0]); t[0] += S.stats[k][0]; t[1] += S.stats[k][1]; });
+  mem.log.unshift({ at: new Date().toISOString(), u: S.unit, s: S.sess.n, secs: secs, stats: S.stats });
+  if (mem.log.length > 60) mem.log.length = 60;
   save();
   var rows = TYPE_ORDER.filter(function (k) { return S.stats[k]; }).map(function (k) {
     return el('tr', null, [el('td', { text: TYPE_NAME[k] }), el('td', { text: statLine(k, S.stats[k]) })]);
