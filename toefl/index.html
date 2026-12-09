@@ -50,8 +50,18 @@ footer div{max-width:960px;margin:0 auto}
     <section class="area" data-area="reading">
       <h3>읽기 연습</h3>
       <p class="when">주 3번 · 10분</p>
-      <p>낱말 완성, 생활 글, 학술 지문을 단원마다 풀어요.</p>
-      <div class="go"><span class="soon">준비 중</span></div>
+      <p>낱말 완성, 생활 글, 학술 지문을 단원마다 풀어요. 18단원은 모의고사 2회예요.</p>
+      <div class="go"><select id="ru" aria-label="읽기 단원"></select><a class="btn" id="rgo" href="reading.html">들어가기</a><a class="btn sub" href="reading.html">단원 목록</a></div>
+      <script>
+      {
+        const T=['낱말 완성 ①','생활 글 ①','학술 지문 ①','낱말 완성 ②','생활 글 ②','학술 지문 ②','낱말 완성 ③','생활 글 ③','학술 지문 ③','모듈 연습 ①','학술 지문 ④','생활 글 ④','낱말 완성 ④','모듈 연습 ②','약점 유형 다시 풀기','실전 세트 ①','실전 세트 ②','모의고사'];
+        const sel=document.getElementById('ru'),go=document.getElementById('rgo');
+        let last=1;try{last=+localStorage.getItem('toefl_week')||1;}catch(e){}
+        sel.innerHTML=T.map((t,i)=>`<option value="${i+1}"${i+1===last?' selected':''}>${i+1}단원 ${t}</option>`).join('');
+        const upd=()=>{go.href='reading.html#u'+sel.value;try{localStorage.setItem('toefl_week',sel.value);}catch(e){}};
+        sel.addEventListener('change',upd);upd();
+      }
+      </script>
     </section>
   </div>
 
