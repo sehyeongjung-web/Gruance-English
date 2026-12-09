@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>카톡 연결 코드 — 그루앙스 리포트</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F4F1EA; color: #1F2937; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h1 { font-size: 18px; color: #16324F; margin: 0 0 6px; }
+  p { font-size: 13.5px; line-height: 1.65; margin: 0 0 10px; color: #374151; }
+  #code { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; padding: 12px; border: 1.5px solid #93C5FD; border-radius: 10px; background: #F8FBFF; word-break: break-all; min-height: 64px; resize: none; }
+  button { width: 100%; margin-top: 10px; padding: 13px; border: none; border-radius: 12px; background: #16324F; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  ol { margin: 12px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.8; color: #374151; }
+  code { background: #F3F4F6; border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  .err { color: #B42318; font-weight: 700; }
+  footer { text-align: center; font-size: 11px; color: #9CA3AF; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="box">
+    <h1>카톡 연결 코드</h1>
+    <p id="lead">카카오 로그인과 동의가 끝났어요. 아래 코드를 복사해 주세요.</p>
+    <textarea id="code" readonly aria-label="연결 코드"></textarea>
+    <button id="copy" type="button">코드 복사하기</button>
+    <ol>
+      <li>앱스 스크립트 → 왼쪽 톱니바퀴(프로젝트 설정) → 맨 아래 <b>스크립트 속성</b></li>
+      <li><b>속성 추가</b> → 속성 <code>KAKAO_CODE</code> · 값에 복사한 코드 붙여 넣기 → 저장</li>
+      <li>편집기로 돌아가 함수 <code>mnrKakaoConnect</code>를 고르고 ▶ 실행</li>
+      <li>카톡 「나와의 채팅」에 연결 끝 메시지가 오면 다 됐어요.</li>
+    </ol>
+    <p style="margin-top:10px;font-size:12.5px;color:#6B7280;">코드는 한 번만, 10분쯤 안에 쓸 수 있어요. 시간이 지나면 <code>mnrKakaoLoginUrl</code>부터 다시 해 주세요. 이 페이지는 코드를 어디에도 보내거나 저장하지 않아요.</p>
+  </div>
+  <footer>그루앙스 리포트 · ⓒ 정세형. 무단 복제 및 배포를 금지합니다.</footer>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error');
+  var box = document.getElementById('code'), lead = document.getElementById('lead'), btn = document.getElementById('copy');
+  if (!code) {
+    lead.className = 'err';
+    lead.textContent = err ? '연결하지 못했어요: ' + (q.get('error_description') || err) + ' — 동의 화면에서 「카카오톡 메시지 전송」에 동의했는지 보고, mnrKakaoLoginUrl부터 다시 해 주세요.'
+                           : '코드가 없어요. 메일로 받은 「카카오 로그인 · 동의하기」 단추로 다시 들어와 주세요.';
+    box.style.display = 'none'; btn.style.display = 'none'; return;
+  }
+  box.value = code;
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* 주소창에서 코드를 지움 */ }
+  btn.onclick = function () {
+    var done = function (ok) { btn.textContent = ok ? '복사했어요 — 스크립트 속성 KAKAO_CODE에 붙여 넣으세요' : '복사하지 못했어요 — 위 칸을 길게 눌러 복사해 주세요'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function () { done(true); }, function () { box.select(); try { done(document.execCommand('copy')); } catch (e) { done(false); } });
+    else { box.select(); try { done(document.execCommand('copy')); } catch (e) { done(false); } }
+  };
+})();
+</script>
+</body>
+</html>
