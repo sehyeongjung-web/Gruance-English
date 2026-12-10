@@ -176,8 +176,8 @@ function mnRecordChoose(it, ok, chosenText) {
 //   sk = {c · p: {s 묶음, n 연속(+ 정답 · − 오답)}} · kq = {day, sets}(그날 「계속」을 고른 묶음). mv는 시트에도 보내 선생님 진도표 · 학생 기록에 보인다.
 const MN_REC = { c: { up: 7, down: 7 }, p: { up: 3, down: 5 } };
 const MN_MV_MAX = 60, MN_MV_MERGE = 120000;
-const MN_MV_WHY = { menu: '첫 화면 단추', btn: '연습 화면 단추', up: '올림 권함', down: '내림 권함', keepUp: '올림 권함을 받고 계속', keepDown: '내림 권함을 받고 계속' };
-const MN_MV_SHORT = { menu: '단추', btn: '단추', up: '올림 권함', down: '내림 권함', keepUp: '올림 권함 · 계속', keepDown: '내림 권함 · 계속' };
+const MN_MV_WHY = { menu: '첫 화면 단추', btn: '연습 화면 단추', up: '올림 권함', down: '내림 권함', keepUp: '올림 권함을 받고 계속', keepDown: '내림 권함을 받고 계속', start: '시작 추천' };
+const MN_MV_SHORT = { menu: '단추', btn: '단추', up: '올림 권함', down: '내림 권함', keepUp: '올림 권함 · 계속', keepDown: '내림 권함 · 계속', start: '시작 추천' };
 let _mnParaOpen = '', _mnParaReview = false; // 지금 푸는 단락(끝 문제 전) · 오답 노트에서 연 단락인지
 function mnSetUp(k) { const i = SUM_SET_KEYS.indexOf(k || sumSet); return i >= 0 && i < SUM_SET_KEYS.length - 1 ? SUM_SET_KEYS[i + 1] : null; }
 function mnSetDown(k) { const i = SUM_SET_KEYS.indexOf(k || sumSet); return i > 0 ? SUM_SET_KEYS[i - 1] : null; }
@@ -287,6 +287,7 @@ function mnRecGate(kind, cont, after) {
 // 선생님 화면용 글: 옮긴 기록 한 줄
 function mnMoveArrow(e) { const a = SUM_SET_KEYS.indexOf(e[1]), b = SUM_SET_KEYS.indexOf(e[2]); return b > a ? '▲' : b < a ? '▼' : '·'; }
 function mnMoveWhy(e, short) {
+  if (e[3] === 'start') return mnStartWhy(e, short);
   const base = (short ? MN_MV_SHORT : MN_MV_WHY)[e[3]] || String(e[3]);
   if (short || !e[4]) return base;
   const up = e[3] === 'up' || e[3] === 'keepUp', n = e[5] || (MN_REC[e[4]] ? MN_REC[e[4]][up ? 'up' : 'down'] : '');
@@ -297,7 +298,7 @@ function mnMoveText(e, short) {
   const where = e[1] === e[2] ? nm(e[1]) : (short ? `${nm(e[1])}→${nm(e[2])}` : `${nm(e[1])} → ${nm(e[2])}`);
   return `${mnMoveArrow(e)} ${where} · ${mnMoveWhy(e, short)}`;
 }
-function mnMoveColor(e) { return e[3] === 'down' || e[3] === 'keepDown' ? '#B45309' : e[3] === 'up' ? '#1E7B3A' : '#4B5563'; }
+function mnMoveColor(e) { return e[3] === 'start' ? '#1D4ED8' : e[3] === 'down' || e[3] === 'keepDown' ? '#B45309' : e[3] === 'up' ? '#1E7B3A' : '#4B5563'; }
 function mnMoves(st, days) { const from = days ? Date.now() - days * 86400000 : 0; return ((st && st.mv) || []).filter(e => Array.isArray(e) && e[0] >= from); }
 function mnLastMv(st) { const m = mnMoves(st); return m.length ? m[m.length - 1][0] : 0; }
 function mnMdHm(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
@@ -309,7 +310,7 @@ function mnSetCell(p, cell) {
   if (last) {
     const d = new Date(last[0]);
     cell.append(myEl('div', `font-size:11px;color:${mnMoveColor(last)};line-height:1.45;margin-top:1px;`, `${d.getMonth() + 1}/${d.getDate()} ${mnMoveText(last, true)}`));
-    const r14 = mnMoves(p.st, 14), mv = r14.filter(e => e[1] !== e[2]).length, kp = r14.length - mv;
+    const r14 = mnMoves(p.st, 14), mv = r14.filter(e => e[1] !== e[2]).length, kp = r14.filter(e => e[1] === e[2] && e[3] !== 'start').length;
     if (r14.length > 1) cell.append(myEl('div', 'font-size:10.5px;color:#9CA3AF;white-space:nowrap;', `14일: 옮김 ${mv}${kp ? ` · 계속 ${kp}` : ''}`));
   } else cell.append(myEl('div', 'font-size:10.5px;color:#9CA3AF;white-space:nowrap;', '옮긴 기록 없음'));
   return cell;
@@ -402,7 +403,7 @@ async function mnPull() {
     if (sumState.set && SUM_SETS[sumState.set]) sumSet = sumState.set;
     const after = JSON.stringify([sumState.c, sumState.w, sumState.p, sumState.d, sumState.x, sumState.mv || []]);
     const remoteKey = JSON.stringify([remote.c || {}, remote.w || {}, remote.p || {}, remote.d || {}, remote.x || [], remote.mv || []]);
-    if (after !== before) { try { appStorage.set(sumKey(), JSON.stringify(sumState), true); } catch (e) { /* 저장 막힘 */ } if (_mnOnMenu) renderSumMenu(); }
+    if (after !== before) { try { appStorage.set(sumKey(), JSON.stringify(sumState), true); } catch (e) { /* 저장 막힘 */ } if (_mnOnMenu) renderSumMenu(true); }
     if (after !== remoteKey) { _mnPushPending = true; mnPushNow(); }
   } catch (e) { _mnPulled = ''; /* 시트에 닿지 못함 — 다음에 다시 */ }
 }
@@ -460,13 +461,209 @@ function sumSentenceBox(card, it) {
   card.append(box);
 }
 
-async function renderSumMenu() {
+// ===== 시작 묶음 추천 · 오늘의 연습 · 단락 일찍 (748번 설계 · 선생님 결정 2026-12-10 · 749번) =====
+// ① 처음 오는 학생(이 기기에 여백 노트 기록이 하나도 없을 때)만 묶음을 권한다. 기록이 있는 학생의 묶음은 건드리지 않는다(746번 연속 권함이 맡음).
+//    그루앙스 앱 레벨 테스트 결과(이 기기에 앱이 남긴 diag-profile — 읽기만)의 어휘 · 문장해석(syntax) 레벨 중 낮은 쪽: 6 이하 기본 · 7 도약 · 8 심화 · 9 실전.
+//    결과가 이 기기에 없으면 첫 판 10문항(기본 5 + 도약 5를 섞음)을 풀고 권한다: 모두 8 이상이고 도약 4 이상이면 도약, 아니면 기본.
+//    「이 묶음으로 시작」을 고르면 옮긴 기록 mv에 까닭 start를 남긴다 — [때, 앞 묶음, 시작 묶음, 'start', 'lv'(레벨 테스트) · 'try'(첫 판), 근거 글].
+//    「내가 고를게요」는 기록 없이 첫 화면으로(묶음 단추로 고름).
+// ② 첫 화면 맨 위 「오늘의 연습」(고르기 10 + 단락 1): 하루 칸 d로 셈(오늘 고르기 ≥ 10 · 단락 ≥ 1).
+//    고르기 한 판 → 결과 화면 첫 단추 「이어서 단락 하나」 → 지금 묶음에서 안 푼 첫 단락(다 풀었으면 주제 · 빈칸을 틀린 단락) → 다 하면 「오늘의 연습 끝」.
+//    판 중간의 올림 · 내림 권함(746번)은 그대로 뜬다.
+// ③ 단락을 일찍: 첫 화면 설명 · 연습 3 단추 「하나에 약 ○분」 · 단락 목록 「여기부터」 · 보통 고르기 판 결과에서 오늘 고르기 20 이상 · 단락 0이면 「단락 하나 해 볼까요?」.
+// 기록 꼴(c · w · p · d · x · set · mv)은 그대로 — mv에 까닭 start가 하나 늘 뿐. sr(시작 추천을 마친 꼴) · tdn(오늘의 연습 끝을 알린 날)은 이 기기에만 둔다.
+const MN_TODAY = { c: 10, p: 1 };
+// 「약 ○분」: 묶음별 글 길이(고르기 영어 30 ~ 43낱말 · 단락 175 ~ 205낱말)로 어림한 값(2026-12-10). 2026-12-23 즈음 하루 칸의 초로 다시 맞춘다.
+const MN_MIN = { c: { basic: 8, mid: 8, adv: 10, top: 10 }, p: { basic: 10, mid: 10, adv: 12, top: 12 } };
+function mnMinC(s) { return MN_MIN.c[s || sumSet] || 10; }
+function mnMinP(s) { return MN_MIN.p[s || sumSet] || 10; }
+function mnMinAll(s) { return Math.round((mnMinC(s) + mnMinP(s)) / 5) * 5; }
+let _mnToday = false; // 「오늘의 연습」 단추로 들어와 푸는 중(첫 화면으로 돌아가면 끝)
+function mnToday() { const r = ((sumState && sumState.d) || {})[mnDay(Date.now())] || []; return { c: r[0] || 0, p: r[3] || 0 }; }
+function mnTodayDone(t) { t = t || mnToday(); return t.c >= MN_TODAY.c && t.p >= MN_TODAY.p; }
+// 지금 묶음에서 다음에 풀 단락(목록 차례): 안 푼 첫 단락 → 주제 · 빈칸을 틀린 첫 단락 → (모두 맞혔으면) 가장 오래전에 푼 단락
+function mnNextPara() {
+  const L = sumBank().paras || [], R = sumState.p || {};
+  if (!L.length) return -1;
+  let i = L.findIndex(P => !R[P.id]); if (i >= 0) return i;
+  i = L.findIndex(P => R[P.id] && !R[P.id].c); if (i >= 0) return i;
+  let best = 0; L.forEach((P, k) => { if ((R[P.id].t || 0) < (R[L[best].id].t || 0)) best = k; });
+  return best;
+}
+function mnOpenNextPara() { const i = mnNextPara(); if (i < 0) { renderSumParaMenu(); return; } sumRenderPara(sumBank().paras[i], i); window.scrollTo(0, 0); }
+function mnTodayGo() {
+  const t = mnToday(); _mnToday = true;
+  if (t.c < MN_TODAY.c) sumStartRound('c'); else if (t.p < MN_TODAY.p) mnOpenNextPara(); else renderSumMenu();
+}
+// 첫 화면 「오늘의 연습」 칸
+function mnTodayCard(host) {
+  const t = mnToday(), done = mnTodayDone(t), top = sumSet === 'top';
+  const box = myEl('div', `border-radius:12px;padding:12px 13px;margin:2px 0 12px;border:1.5px solid ${done ? '#86C99A' : '#16324F'};background:${done ? '#F0FAF3' : '#F5F8FC'};`); box.id = 'mnToday';
+  const head = myEl('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;');
+  head.append(myEl('span', `font-size:15px;font-weight:700;color:${done ? '#1E7B3A' : '#16324F'};`, done ? '오늘의 연습 끝 ✓' : '오늘의 연습'),
+    myEl('span', 'font-size:12px;color:#6B7280;', done ? `고르기 ${MN_TODAY.c} + ${top ? '수능 단락' : '단락'} ${MN_TODAY.p}` : `날마다 약 ${mnMinAll()}분`));
+  box.append(head);
+  const row = myEl('div', 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;');
+  const chip = (label, n, need, id) => {
+    const ok = n >= need;
+    const c = myEl('span', `font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid ${ok ? '#86C99A' : '#CBD5E1'};background:${ok ? '#E7F6EC' : '#fff'};color:${ok ? '#1E7B3A' : '#475569'};`, ok ? `✓ ${label} ${n}` : `${label} ${n} / ${need}`);
+    c.id = id; return c;
+  };
+  row.append(chip('고르기', t.c, MN_TODAY.c, 'mnTodayC'), chip('단락', t.p, MN_TODAY.p, 'mnTodayP'));
+  box.append(row);
+  if (done) {
+    box.append(myEl('p', 'font-size:12.5px;color:#374151;margin:8px 0 0;line-height:1.6;', '오늘 할 몫을 다 했어요. 더 하고 싶으면 아래에서 골라 풀어요.'));
+  } else {
+    const txt = t.c < MN_TODAY.c && t.p < MN_TODAY.p ? `오늘의 연습 — 고르기 ${MN_TODAY.c} + 단락 ${MN_TODAY.p} (약 ${mnMinAll()}분)`
+      : t.c < MN_TODAY.c ? `오늘의 연습 — 고르기 한 판 남음 (약 ${mnMinC()}분)`
+      : `오늘의 연습 — 이어서 단락 하나 (약 ${mnMinP()}분)`;
+    const b = myEl('button', null, txt); b.className = 'primary'; b.id = 'mnTodayGo'; b.style.marginTop = '10px'; b.onclick = mnTodayGo;
+    box.append(b);
+  }
+  host.append(box);
+}
+// 「오늘의 연습 끝」 카드 — 오늘 처음 다 했을 때 한 번만(고르기 판 결과 · 단락 끝에서)
+function mnTodayEndBox() {
+  const t = mnToday(), today = mnDay(Date.now());
+  if (!mnTodayDone(t) || sumState.tdn === today) return null;
+  sumState.tdn = today; _mnToday = false; sumSave();
+  const box = myEl('div', 'margin-top:12px;border-radius:12px;padding:12px 13px;background:#F0FAF3;border:1.5px solid #86C99A;'); box.id = 'mnTodayEnd';
+  box.append(myEl('div', 'font-size:15px;font-weight:700;color:#1E7B3A;margin-bottom:4px;', '오늘의 연습 끝 ✓'),
+    myEl('div', 'font-size:13px;color:#1F2937;line-height:1.65;', `오늘 고르기 ${t.c}문항 · 단락 ${t.p}개를 풀었어요. 내일도 첫 화면의 「오늘의 연습」으로 만나요.`),
+    myEl('div', 'font-size:12.5px;color:#4B5563;line-height:1.6;margin-top:4px;', '더 하고 싶으면 아래 단추나 첫 화면에서 골라 풀어요.'));
+  return box;
+}
+// 고르기 판 결과 화면 덧붙임: 오늘의 연습 끝 · 이어서 단락 하나(오늘의 연습) · 단락 하나 해 볼까요?(보통 판 · 오늘 고르기 20 이상 · 단락 0)
+function mnEndHook(card, R, again) {
+  if (R.kind !== 'c' || R.review || R.trial) return;
+  const end = mnTodayEndBox();
+  if (end) { card.insertBefore(end, again); return; }
+  const t = mnToday(); if (t.p > 0 || !(sumBank().paras || []).length) return;
+  let b = null;
+  if (_mnToday && t.c >= MN_TODAY.c) b = myEl('button', null, `이어서 단락 하나 (약 ${mnMinP()}분)`);
+  else if (!_mnToday && t.c >= 20) {
+    const note = myEl('p', 'font-size:12.8px;color:#16324F;background:#F0F7FF;border:1px solid #C7DBF2;border-radius:10px;padding:8px 11px;margin:12px 0 0;line-height:1.6;', `오늘 고르기를 ${t.c}문항 풀었어요. 이번에는 단락 하나로 문장마다 줄여 글 전체를 읽어 봐요.`);
+    note.id = 'mnParaNudgeNote'; card.insertBefore(note, again);
+    b = myEl('button', null, `단락 하나 해 볼까요? (약 ${mnMinP()}분)`);
+  }
+  if (!b) return;
+  b.className = 'primary'; b.id = 'mnEndPara'; b.onclick = mnOpenNextPara;
+  card.insertBefore(b, again); again.className = 'secondary';
+}
+// 단락을 끝 문제까지 풀었을 때(sumParaQuestion): 오늘의 연습 끝
+function mnParaDoneHook(host) { const end = mnTodayEndBox(); if (end) host.append(end); }
+// 단락 목록: 맨 위 「다음 단락 풀기」 · 그 단락에 「여기부터」
+function mnParaTop(card, nxt) {
+  window.scrollTo(0, 0);
+  card.append(myEl('p', 'font-size:12px;font-weight:700;color:#16324F;margin:0 0 8px;', `단락 하나에 약 ${mnMinP()}분 · 읽기 → 역할 · 축약어 → 풀이`));
+  if (nxt < 0) return;
+  const P = sumBank().paras[nxt];
+  const b = myEl('button', null, `여기부터 — 단락 ${nxt + 1} 풀기 (약 ${mnMinP()}분)`); b.className = 'primary'; b.id = 'mnParaNext';
+  b.style.cssText = 'margin:0 0 12px;'; b.onclick = () => { sumRenderPara(P, nxt); window.scrollTo(0, 0); };
+  card.append(b);
+}
+function mnParaMark(b) {
+  const col = SUM_SET_COLOR[sumSet] || '#16324F';
+  b.style.border = `2px solid ${col}`; b.style.background = '#FFFDF3'; b.id = 'mnParaHere';
+  const tag = myEl('span', `display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:${col};border-radius:6px;padding:1px 7px;vertical-align:1px;`, '여기부터');
+  b.firstChild.append(tag);
+}
+
+// ===== ① 시작 묶음 추천 =====
+function mnIsNew() {
+  const s = sumState || {};
+  return !s.sr && !(s.mv || []).length && !Object.keys(s.c || {}).length && !Object.keys(s.w || {}).length && !Object.keys(s.p || {}).length;
+}
+function mnLv(x) { if (x === null || x === undefined || x === '') return null; const n = Number(x); return Number.isFinite(n) && n >= 0 && n <= 9 ? Math.round(n) : null; }
+function mnLvSet(v, s) { const m = Math.min(v, s), k = m <= 6 ? 'basic' : m === 7 ? 'mid' : m === 8 ? 'adv' : 'top'; return SUM_SETS[k] ? k : 'basic'; }
+// 그루앙스 앱이 이 기기에 남긴 레벨 테스트 결과(읽기만). 어휘 · 문장해석(vocab · syntax)이 둘 다 있을 때만 쓴다.
+async function mnDiagLevel() {
+  const keys = [], add = p => { if (p && p.name) { const k = ['diag-profile', p.school, p.grade, p.number, p.name].join(':'); if (keys.indexOf(k) < 0) keys.push(k); } };
+  try { const r = await appStorage.get('device-last-profile'); if (r && r.value) { const p = JSON.parse(r.value); if (p && p.name === studentName) add(p); } } catch (e) { /* 없음 */ }
+  add({ name: studentName, school: studentSchool, grade: studentGrade, number: studentNumber });
+  try { const r = await appStorage.get('margin-note-profile'); if (r && r.value) { const p = JSON.parse(r.value); if (p && p.name === studentName) add(p); } } catch (e) { /* 없음 */ }
+  try { // 이름이 같고 학교가 같은(또는 학교를 모르는) 결과
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || '';
+      if (k.indexOf(MN_PREFIX + 'diag-profile:') !== 0 || !k.endsWith(':' + studentName)) continue;
+      const kk = k.slice(MN_PREFIX.length), sch = kk.split(':')[1];
+      if (!studentSchool || studentSchool === '-' || sch === studentSchool) add({ name: studentName, school: sch, grade: kk.split(':')[2], number: kk.split(':').slice(3, -1).join(':') });
+    }
+  } catch (e) { /* 저장 막힘 */ }
+  for (const k of keys) {
+    try { const r = await appStorage.get(k); if (!r || !r.value) continue; const p = JSON.parse(r.value); const v = mnLv(p.vocab), s = mnLv(p.syntax); if (v != null && s != null) return { v, s }; } catch (e) { /* 다음 */ }
+  }
+  return null;
+}
+function mnStartSet(to, src, info) {
+  if (!SUM_SETS[to]) to = 'basic';
+  mnLogMove(sumSet, to, 'start', src, info);
+  sumSet = to; sumState.set = to; sumState.sk = {}; sumState.sr = src;
+  if (sumState.ts) sumState.ts = Date.now();
+  sumSave();
+}
+function mnPickSelf() { sumState.sr = 'self'; sumSave(); renderSumMenu().then(() => { const s = document.getElementById('mnSet_basic'); if (s) { try { s.parentNode.scrollIntoView({ block: 'center' }); } catch (e) { /* 무시 */ } } }); }
+function mnStartWhy(e, short) { return short ? '시작 추천' : `시작 추천 (${e[4] === 'lv' ? '레벨 테스트' : '첫 판'}${e[5] ? ' ' + e[5] : ''})`; }
+// 첫 화면 시작 추천 칸(처음 오는 학생만)
+function mnStartCard(host, lv) {
+  const box = myEl('div', 'border-radius:12px;padding:12px 13px;margin:2px 0 12px;border:1.5px solid #16324F;background:#F5F8FC;'); box.id = 'mnStart';
+  box.append(myEl('div', 'font-size:15px;font-weight:700;color:#16324F;margin-bottom:4px;', '처음 오셨네요! 어느 묶음에서 시작할까요?'));
+  const small = myEl('p', 'font-size:12px;color:#6B7280;margin:8px 0 0;line-height:1.55;', `묶음은 언제든 바꿀 수 있어요. 고르기 ${MN_REC.c.up}문제를 연속으로 맞히면 다음 묶음을 권해 드려요.`);
+  if (lv) {
+    const k = mnLvSet(lv.v, lv.s), nm = SUM_SET_NAME[k], col = SUM_SET_COLOR[k];
+    const lvp = myEl('p', 'font-size:13.5px;color:#1F2937;margin:0;line-height:1.65;', '그루앙스 앱 레벨 테스트 — '); lvp.append(myEl('span', 'white-space:nowrap;', `어휘 레벨 ${lv.v} · 문장해석 레벨 ${lv.s}`));
+    box.append(lvp,
+      myEl('p', `font-size:15px;font-weight:700;color:${col};margin:4px 0 2px;`, `${nm} 묶음에서 시작하면 좋아요.`),
+      myEl('p', 'font-size:12.5px;color:#4B5563;margin:0;line-height:1.55;', `어휘 · 문장해석 레벨 중 낮은 쪽(${Math.min(lv.v, lv.s)})에 맞췄어요. ${nm} — ${SUM_SET_NOTE[k] || SUM_SET_LEVEL[k]}`));
+    const go = myEl('button', null, `${nm} 묶음으로 시작하기`); go.className = 'primary'; go.id = 'mnStartGo'; go.style.background = col; go.style.marginTop = '10px';
+    go.onclick = () => { mnStartSet(k, 'lv', `어휘 ${lv.v} · 문장해석 ${lv.s}`); renderSumMenu(); };
+    const self = myEl('button', null, '내가 고를게요'); self.className = 'secondary'; self.id = 'mnStartSelf'; self.onclick = mnPickSelf;
+    box.append(go, self, small);
+  } else {
+    box.append(myEl('p', 'font-size:13.5px;color:#1F2937;margin:0;line-height:1.65;', `10문항으로 알아봐요. 기본 5문항과 도약 5문항을 섞어 내요(약 ${mnMinC('basic')}분). 다 풀면 맞는 묶음을 알려 드려요.`));
+    const go = myEl('button', null, '10문항으로 알아보기'); go.className = 'primary'; go.id = 'mnStartTry'; go.style.marginTop = '10px'; go.onclick = mnTrialStart;
+    const self = myEl('button', null, '내가 고를게요'); self.className = 'secondary'; self.id = 'mnStartSelf'; self.onclick = mnPickSelf;
+    box.append(go, self, small);
+  }
+  host.append(box);
+}
+// 첫 판(기본 5 + 도약 5): 연속 수(746번)는 세지 않고 권함 창도 띄우지 않는다. 문항 기록 · 하루 칸은 보통처럼 남는다.
+function mnTrialStart() {
+  const a = sumPick(SUM_SETS.basic.choose, sumState.c, 5), b = SUM_SETS.mid ? sumPick(SUM_SETS.mid.choose, sumState.c, 5) : [];
+  const tset = {}; a.forEach(it => tset[it.id] = 'basic'); b.forEach(it => tset[it.id] = 'mid');
+  sumRound = { kind: 'c', list: shuffleArr(a.concat(b)), i: 0, score: 0, half: 0, miss: {}, trial: true, tset };
+  if (!sumRound.list.length) { renderSumMenu(); return; }
+  sumRenderItem();
+}
+function mnTrialEnd(R) {
+  const { app, card } = sumShell('여백 노트 · 첫 판 결과', '');
+  const got = s => R.list.filter(it => R.tset[it.id] === s && sumState.c[it.id] && sumState.c[it.id].c).length;
+  const nB = R.list.filter(it => R.tset[it.id] === 'basic').length, nM = R.list.filter(it => R.tset[it.id] === 'mid').length;
+  const b = got('basic'), m = got('mid'), k = (R.score >= 8 && m >= 4 && SUM_SETS.mid) ? 'mid' : 'basic', nm = SUM_SET_NAME[k], col = SUM_SET_COLOR[k];
+  card.append(myEl('p', 'font-size:18px;font-weight:700;color:#16324F;margin:4px 0 4px;', `${R.list.length}문항 중 ${R.score}문항 맞음`));
+  card.append(myEl('p', 'font-size:13px;color:#4B5563;margin:0 0 10px;', `기본 ${b} / ${nB} · 도약 ${m} / ${nM}`));
+  const box = myEl('div', `border-radius:12px;padding:12px 13px;border:1.5px solid ${col};background:#fff;`); box.id = 'mnTrialRec';
+  box.append(myEl('p', `font-size:15px;font-weight:700;color:${col};margin:0 0 4px;`, `${nm} 묶음에서 시작하면 좋아요.`),
+    myEl('p', 'font-size:13px;color:#374151;margin:0 0 4px;line-height:1.6;', k === 'mid' ? '도약 문항도 거의 다 맞혔어요. 한 단계 위에서 시작해 봐요.' : '기본 묶음부터 차근차근 다지고 올라가요.'),
+    myEl('p', 'font-size:12.5px;color:#4B5563;margin:0;line-height:1.55;', `${nm} — ${SUM_SET_NOTE[k] || SUM_SET_LEVEL[k]}`));
+  const go = myEl('button', null, `${nm} 묶음으로 시작하기`); go.className = 'primary'; go.id = 'mnTrialGo'; go.style.background = col;
+  go.onclick = () => { mnStartSet(k, 'try', `기본 ${b}/${nB} · 도약 ${m}/${nM}`); renderSumMenu(); };
+  const self = myEl('button', null, '내가 고를게요'); self.className = 'secondary'; self.id = 'mnTrialSelf'; self.onclick = mnPickSelf;
+  box.append(go, self, myEl('p', 'font-size:12px;color:#6B7280;margin:8px 0 0;line-height:1.55;', `묶음은 언제든 바꿀 수 있어요. 고르기 ${MN_REC.c.up}문제를 연속으로 맞히면 다음 묶음을 권해 드려요.`));
+  card.append(box);
+  sumNavCard(app);
+}
+
+async function renderSumMenu(keep) {
   await sumLoad();
+  const mnLv0 = mnIsNew() ? await mnDiagLevel() : null;
+  _mnToday = false; if (keep !== true) window.scrollTo(0, 0); // 첫 화면은 맨 위(오늘의 연습)부터 — 다른 기기 기록을 받아 다시 그릴 때만 그 자리
   _mnOnMenu = true; _mnParaOpen = ''; mnDialogClose();
   const app = document.getElementById('app'); app.innerHTML = '';
   const card = myEl('div'); card.className = 'card';
   card.append(myEl('p', 'font-size:14px;font-weight:700;color:#16324F;margin:0 0 4px;', studentName ? `${studentName}님, 어서 오세요` : '어서 오세요'));
-  card.append(myEl('p', 'font-size:12.5px;color:#6B7280;margin:0 0 10px;line-height:1.6;', '연습은 세 가지예요. 연습 1 고르기 → 연습 2 직접 쓰기 → 연습 3 단락 차례로 올라가면 좋아요. 문제마다 풀자마자 정답과 해설이 나와요.'));
+  if (mnIsNew()) mnStartCard(card, mnLv0); else mnTodayCard(card);
+  card.append(myEl('p', 'font-size:12.5px;color:#6B7280;margin:0 0 10px;line-height:1.6;', '날마다 「오늘의 연습」(고르기 한 판 + 단락 하나)을 해요. 직접 쓰기는 시간이 날 때 더 해요. 문제마다 풀자마자 정답과 해설이 나와요.'));
   const tip = myEl('div', 'background:#F0F7FF;border:1px solid #C7DBF2;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:12.5px;color:#16324F;line-height:1.65;');
   tip.innerHTML = '<b>축약어 쓰는 법</b><br>· 우리말로 씁니다. 영어를 그대로 베끼면 이해했는지 알 수 없어요.<br>· 화제만 쓰지 말고, 그 화제에 대해 하는 말까지 씁니다. 화살표 앞은 무엇에 대해, 뒤는 그것에 대해 하는 말이에요. 화살표를 쓰면 앞뒤를 각각 짧게 씁니다. 예: 운동 → 숙면<br>· 낱말만 늘어놓은 것(예: 운동 · 잠 · 학생)은 축약이 아니에요.';
   card.append(tip);
@@ -495,7 +692,7 @@ async function renderSumMenu() {
   if (!B.choose.length || !B.write.length || !B.paras.length || B.choose.length < 50) card.append(myEl('p', 'font-size:12px;color:' + SUM_SET_COLOR[sumSet] + ';background:#F0FDFA;border:1px solid #99F6E4;border-radius:8px;padding:7px 10px;margin:0 0 10px;line-height:1.6;', `${SUM_SET_NAME[sumSet]} 묶음은 지금 만드는 중이에요. 문항이 차례로 늘어나요.`));
   card.append(prac('연습 1 · 한 문장 — 축약어 고르기', B.choose, line(sc, '문항') + ` · 한 번에 ${SUM_ROUND}문항씩 섞어서`, () => sumStartRound('c')));
   card.append(prac('연습 2 · 한 문장 — 축약어 직접 쓰기', B.write, line(sw, '문항') + ' · 쓰고 나서 모범 답과 견줘요', () => sumStartRound('w')));
-  card.append(prac(sumSet === 'top' ? '연습 3 · 수능 단락 — 문장마다 줄이고 빈칸 채우기' : '연습 3 · 단락 — 문장마다 줄이고 주제 찾기', B.paras, line(sp, '단락') + (sumSet === 'top' ? ' · 역할 · 축약어 · 한 줄 · 수능 빈칸 문제' : ' · 역할 · 축약어 · 한 줄 · 주제 문제'), renderSumParaMenu));
+  card.append(prac(sumSet === 'top' ? '연습 3 · 수능 단락 — 문장마다 줄이고 빈칸 채우기' : '연습 3 · 단락 — 문장마다 줄이고 주제 찾기', B.paras, line(sp, '단락') + ` · 하나에 약 ${mnMinP()}분` + (sumSet === 'top' ? ' · 역할 · 축약어 · 한 줄 · 수능 빈칸 문제' : ' · 역할 · 축약어 · 한 줄 · 주제 문제'), renderSumParaMenu));
   { // 틀린 문제 다시 보기(오답 노트, 2026-11-17)
     const W = sumWrongLists(); const left = W.c.open.length + W.w.open.length + W.p.open.length, fixed = W.c.fixed.length + W.w.fixed.length + W.p.fixed.length;
     const wb = btn('틀린 문제 다시 보기 · 오답 노트', left ? `아직 못 고친 문제 ${left}개${fixed ? ` · 고친 문제 ${fixed}개` : ''} · 친절한 설명과 함께 다시 풀어요` : fixed ? `틀렸던 문제를 모두 고쳤어요(${fixed}개) · 설명을 다시 볼 수 있어요` : '아직 틀린 문제가 없어요', renderSumWrong);
@@ -527,7 +724,7 @@ function sumNextButtons(card) {
   const last = R.i + 1 >= R.list.length;
   const next = myEl('button', null, last ? '결과 보기' : '다음 문제'); next.className = 'primary'; next.style.margin = '0';
   const go = () => { R.i++; sumRenderItem(); };
-  next.onclick = () => { if (R.kind === 'c' && !R.review && mnRecGate('c', go, () => sumStartRound('c'))) return; go(); };
+  next.onclick = () => { if (R.kind === 'c' && !R.review && !R.trial && mnRecGate('c', go, () => sumStartRound('c'))) return; go(); };
   const menu = myEl('button', null, '목록'); menu.className = 'secondary'; menu.style.cssText = 'margin:0;width:auto;padding:0 16px;white-space:nowrap;flex:none;'; menu.onclick = renderSumMenu;
   wrap.append(next, menu); card.append(wrap);
   return next;
@@ -535,7 +732,7 @@ function sumNextButtons(card) {
 
 function sumRenderChoose(it) {
   const R = sumRound;
-  const { app, card } = sumShell(`여백 노트 ${SUM_SET_NAME[sumSet]} · 고르기`, `${R.i + 1} / ${R.list.length}`, () => sumStartRound('c'));
+  const { app, card } = sumShell(R.trial ? '여백 노트 · 첫 판 (기본 + 도약)' : `여백 노트 ${SUM_SET_NAME[sumSet]} · 고르기`, `${R.i + 1} / ${R.list.length}`, R.trial ? null : () => sumStartRound('c'));
   card.append(myEl('p', 'font-size:13.5px;font-weight:600;color:#111827;margin:0 0 10px;', '문장의 요점을 가장 잘 줄인 것을 고르세요.'));
   sumSentenceBox(card, it);
   const opts = shuffleArr([{ t: it.a, ok: true, why: '' }].concat(it.tr.map(x => ({ t: x[0], ok: false, why: x[1] }))));
@@ -554,7 +751,7 @@ function sumRenderChoose(it) {
       if (o.ok) { btns[j].style.background = '#E7F6EC'; btns[j].style.borderColor = '#34A853'; }
       else if (j === k) { btns[j].style.background = '#FDECEC'; btns[j].style.borderColor = '#E06666'; }
     });
-    if (!R.review) mnStreak('c', ok);
+    if (!R.review && !R.trial) mnStreak('c', ok);
     mnRecordChoose(it, ok, chosen.t);
     if (ok) R.score++; else R.miss[it.k] = (R.miss[it.k] || 0) + 1;
     const box = myEl('div', `margin-top:6px;border-radius:10px;padding:12px 13px;line-height:1.7;font-size:13.5px;color:#1F2937;background:${ok ? '#F0FAF3' : '#FFF6F6'};border:1px solid ${ok ? '#B7E1C3' : '#F3C2C2'};`);
@@ -660,6 +857,7 @@ function sumRenderWrite(it) {
 
 function sumRenderEnd() {
   const R = sumRound;
+  if (R.trial) { mnTrialEnd(R); return; }
   const { app, card } = sumShell(R.kind === 'c' ? `여백 노트 ${SUM_SET_NAME[sumSet]} · 고르기 결과` : `여백 노트 ${SUM_SET_NAME[sumSet]} · 직접 쓰기 결과`, '', () => sumStartRound(R.kind));
   card.append(myEl('p', 'font-size:18px;font-weight:700;color:#16324F;margin:4px 0 6px;', `${R.list.length}문항 중 ${R.score}문항 맞음${R.half ? ` · 반만 맞음 ${R.half}` : ''}`));
   const steps = Object.keys(R.miss).sort();
@@ -674,6 +872,7 @@ function sumRenderEnd() {
   if (R.review) { again.textContent = '오답 노트로 돌아가기'; again.onclick = renderSumWrong; card.append(again, menu); }
   else if (steps.length) { const wr = myEl('button', null, '방금 틀린 문제 다시 보기 (오답 노트)'); wr.className = 'secondary'; wr.id = 'mnEndWrong'; wr.onclick = renderSumWrong; card.append(again, wr, menu); }
   else card.append(again, menu);
+  mnEndHook(card, R, again);
   sumNavCard(app);
 }
 
@@ -850,12 +1049,14 @@ function sumLabelLine(host, label, text) {
 function renderSumParaMenu() {
   _mnOnMenu = false;
   const { app, card } = sumShell(`여백 노트 ${SUM_SET_NAME[sumSet]} · 단락`, '', renderSumParaMenu);
+  const nxt = mnNextPara(); mnParaTop(card, nxt);
   card.append(myEl('p', 'font-size:13px;color:#374151;margin:0 0 12px;line-height:1.65;', '① 먼저 단락 전체를 읽고 ② 모든 문장에 축약어를 쓰며, 묻는 문장(노란 테 · 모든 문장 꼴이면 전부)의 역할(반대쪽 · 주장 · 근거 · 예시 · 결론)을 고르고 끝에서 ' + (sumSet === 'top' ? '짝꿍 문장(빈칸과 같은 생각을 다른 말로 한 문장)' : '주장 문장') + ' 번호를 골라요. ③ 모범 답과 견주면 단락 전체 역할 지도(맞음 · 틀림)가 나와요. 마지막으로 내 축약어를 이어 한 줄로 만들고 ' + (sumSet === 'top' ? '그 한 줄로 수능 빈칸 문제를 풉니다.' : '주제 문제를 풉니다.') + ' 문장마다 역할 풀이 · 해석 · 모범 축약어와 모범 한 줄은 문제를 푼 뒤에 보여요. 다시 풀면 묻는 문장이 바뀌어요.'));
   sumBank().paras.forEach((P, idx) => {
     const r = sumState.p[P.id];
     const qn = P.blank != null ? '빈칸' : '주제'; const sub = r ? `${r.c ? qn + ' 맞힘' : qn + ' 틀림'} · 역할 ${r.roles}/${r.of || P.sents.length} 맞음` : '아직 안 풀었어요';
     const b = myEl('button', 'display:block;width:100%;text-align:left;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:12px 13px;margin-bottom:8px;cursor:pointer;');
     b.append(myEl('div', 'font-size:14px;font-weight:700;color:#111827;', `단락 ${idx + 1} — ${P.title}`), myEl('div', 'font-size:12px;color:#6B7280;margin-top:3px;', `${P.sents.length}문장 · ${sub}`));
+    if (idx === nxt) mnParaMark(b);
     b.onclick = () => sumRenderPara(P, idx); card.append(b);
   });
   const menu = myEl('button', null, '목록'); menu.className = 'secondary'; menu.onclick = renderSumMenu; card.append(menu);
@@ -1129,6 +1330,7 @@ function sumParaQuestion(host, P, roleOk, onDone, rec) {
       const more = myEl('button', null, '다른 단락'); more.className = 'primary'; more.style.margin = '0'; more.onclick = () => { if (!_mnParaReview && mnRecGate('p', renderSumParaMenu, renderSumParaMenu)) return; renderSumParaMenu(); };
       const menu = myEl('button', null, '목록'); menu.className = 'secondary'; menu.style.cssText = 'margin:0;width:auto;padding:0 16px;white-space:nowrap;flex:none;'; menu.onclick = renderSumMenu;
       if (onDone) { const extra = onDone(); if (extra) host.append(extra); }
+      mnParaDoneHook(host);
       wrap.append(more, menu); host.append(wrap);
     };
     btns.push(b); host.append(b);
