@@ -69,7 +69,7 @@ footer div{max-width:960px;margin:0 auto}
   <div class="grid">
     <section class="area" data-area="listening">
       <h3>듣기 연습</h3>
-      <p class="when">주 3번 · 10분 (실전 주 15분)</p>
+      <p class="when">주 3번 · 10분 (16·17주 15분 · 18주 약 28분)</p>
       <p>책의 세트를 소리로 한 번만 듣고 풀어요. 끝나면 대본과 해설, 틀린 보기의 함정 이름이 나와요.</p>
       <div class="go">
         <label for="lu" class="when" style="width:100%">단원</label>
@@ -78,7 +78,7 @@ footer div{max-width:960px;margin:0 auto}
       </div>
       <script>
       {
-        const T=['질문에 바로 답하는 응답','생활 대화의 목적','안내 방송의 목적과 날짜·장소','강의의 주제와 구조','돌려 말하는 응답','말하는 사람의 의도','듣고 나서 할 일','예와 비교의 역할','빠른 연속 문항','모듈 연습 ①','어려운 모듈 강의','돌려 말한 뜻','방송 ③ + 응답 ④','모듈 연습 ②','약점 유형 다시 풀기','실전 세트 1회','실전 세트 2회','모의고사'];
+        const T=['응답 고르기 ①','대화 ①','안내 방송 ①','강의 ①','응답 고르기 ②','대화 ②','안내 방송 ②','강의 ②','응답 고르기 ③','모듈 연습 ①','강의 ③','대화 ③','안내 방송 ③ + 응답 고르기 ④','모듈 연습 ②','약점 유형 다시 풀기','실전 ① (세트 A)','실전 ② (세트 B·C)','모의고사'];
         const sel=document.getElementById('lu'),go=document.getElementById('lgo');
         let last=1;try{last=+localStorage.getItem('toefl_week')||1;}catch(e){}
         sel.innerHTML=T.map((t,i)=>`<option value="${i+1}"${i+1===last?' selected':''}>${i+1}단원 ${t}</option>`).join('');
