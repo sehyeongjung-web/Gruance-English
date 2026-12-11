@@ -39,11 +39,11 @@ footer div{max-width:960px;margin:0 auto}
 <body>
 <header class="top"><div>
   <h1>그루앙스 토플 연습</h1>
-  <p>책으로 수업한 단원을 집에서 연습해요. 영역마다 주 3번, 한 번에 10분.</p>
+  <p>책으로 수업한 단원을 집에서 연습해요.</p>
 </div></header>
 
 <main>
-  <p class="tip">수업에서 배운 단원 번호를 고르고 들어가세요. 16~18주(실전 주)에는 한 번에 15분이에요.</p>
+  <p class="tip">수업에서 배운 단원 번호를 고르고 들어가세요. 평소 주 3번, 한 번에 10분. 16·17주는 한 번에 15분. 18주 모의고사 2회는 과목마다 달라요(읽기 15분씩 두 번, 쓰기 약 23분, 듣기 약 28분 — 나눠 풀어도 돼요).</p>
 
   <h2>1교시 · 읽기</h2>
   <div class="grid">
@@ -119,12 +119,13 @@ footer div{max-width:960px;margin:0 auto}
   <div class="grid">
     <section class="area" data-area="writing-ladder">
       <h3>문장 사다리</h3>
-      <p class="when">주 3번 · 10분 (사다리 하나)</p>
-      <p>짧은 문장을 한 칸씩 늘려 긴 문장을 만들고, 순서 맞추기와 직접 쓰기로 마무리해요. 책 실전에서 쓴 글도 여기서 첨삭을 받아요.</p>
+      <p class="when">주 3번 · 10분 (16·17주 15분) · 사다리 하나</p>
+      <p>짧은 문장을 한 칸씩 늘려 긴 문장을 만들고, 순서 맞추기와 직접 쓰기로 마무리해요. 책 실전에서 쓴 글도 여기서 첨삭을 받아요. 1~15단원은 사다리 셋을 마친 뒤 단원 테스트(순서 맞추기 5문항 + 그 단원 과제)를 풀어요.</p>
       <div class="go">
         <label for="wu" class="when" style="width:100%">단원</label>
         <select id="wu"></select>
         <a class="btn" id="wgo" href="ladder.html">열기</a>
+        <a class="btn sub" href="ladder.html#rec">내 기록 보기</a>
       </div>
     </section>
     <section class="area" data-area="writing-mock">
@@ -140,7 +141,7 @@ footer div{max-width:960px;margin:0 auto}
 
 <script>
 {
-  const T=['문장의 뼈대','묻고 답하기','때를 나타내기','꾸미는 말','문장 잇기','Build a Sentence ①','Build a Sentence ②','Build a Sentence ③','이메일 ①','이메일 ②','이메일 ③','토론 ①','토론 ②','토론 ③','약점 다시 쓰기','쓰기 실전 ①','쓰기 실전 ②','모의고사와 정리'];
+  const T=['문장의 뼈대','묻고 답하기','때를 나타내기','꾸미는 말','문장 잇기','Build a Sentence ①','Build a Sentence ②','Build a Sentence ③','이메일 ①','이메일 ②','이메일 ③','토론 ①','토론 ②','토론 ③','약점 다시 쓰기','실전 ①','실전 ②','모의고사'];
   const sel=document.getElementById('wu'),go=document.getElementById('wgo');
   let last=1;try{last=+localStorage.getItem('toefl_week')||1;}catch(e){}
   sel.innerHTML=T.map((t,i)=>`<option value="${i+1}"${i+1===last?' selected':''}>${i+1}단원 ${t}</option>`).join('');
