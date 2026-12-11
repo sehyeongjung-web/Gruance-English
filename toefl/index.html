@@ -89,9 +89,23 @@ footer div{max-width:960px;margin:0 auto}
     </section>
     <section class="area" data-area="speaking">
       <h3>말하기 연습</h3>
-      <p class="when">주 3번 · 10분</p>
-      <p>따라 말하기와 인터뷰 답하기를 연습해요.</p>
-      <div class="go"><span class="soon">준비 중</span></div>
+      <p class="when">주 3번 · 10분 (16·17주 15분 · 18주 약 8분)</p>
+      <p>따라 말하기와 인터뷰 답하기를 소리 내어 녹음하고, 내 녹음을 들으며 점검표로 고쳐요.</p>
+      <div class="go">
+        <label for="su" class="when" style="width:100%">단원</label>
+        <select id="su"></select>
+        <a class="btn" id="sgo" href="speaking.html">열기</a>
+      </div>
+      <script>
+      {
+        const T=['소리 규칙','질문의 억양','인터뷰 기초 ①','인터뷰 기초 ②','1단계 정리','따라 말하기 ①','따라 말하기 ②','따라 말하기 ③','인터뷰 ①','인터뷰 ②','인터뷰 ③','인터뷰 ④','인터뷰 ⑤','따라 말하기 ④','약점 다시 말하기','실전 ①','실전 ②','모의고사'];
+        const sel=document.getElementById('su'),go=document.getElementById('sgo');
+        let last=1;try{last=+localStorage.getItem('toefl_week')||1;}catch(e){}
+        sel.innerHTML=T.map((t,i)=>`<option value="${i+1}"${i+1===last?' selected':''}>${i+1}단원 ${t}</option>`).join('');
+        const upd=()=>{go.href='speaking.html#u'+sel.value;try{localStorage.setItem('toefl_week',sel.value);}catch(e){}};
+        sel.addEventListener('change',upd);upd();
+      }
+      </script>
     </section>
     <section class="area" data-area="ls-book">
       <h3>듣기·말하기 책</h3>
