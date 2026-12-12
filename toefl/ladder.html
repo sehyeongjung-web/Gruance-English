@@ -191,6 +191,11 @@ textarea:focus{outline:none;border-color:var(--ink)}
 .checks li::before{content:"○ ";color:var(--mute)}
 .checks li.hit::before{content:"● ";color:var(--ok)}
 .note{font-size:14px;color:var(--mute);margin-top:10px}
+.who{font-size:15px;color:var(--mute);margin:0 0 12px}
+.who button{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:0 4px;cursor:pointer}
+.fld{display:block;margin:12px 0 4px;font-size:15px;font-weight:600}
+.wfi{width:100%;font:17px/1.4 inherit;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#whomsg{color:#c0392b;min-height:1.2em;font-size:15px;margin:8px 0}
 </style>
 <style>
 .count{font-size:16px;font-weight:600;color:var(--mute);margin-left:6px}
@@ -457,6 +462,52 @@ let REC=null;
 function recLoad(){if(REC)return REC;let r=null;try{r=JSON.parse(localStorage.getItem(RK)||'null');}catch(e){}
  if(!r||typeof r!=='object')r={};if(!r.tests||typeof r.tests!=='object')r.tests={};if(!Array.isArray(r.log))r.log=[];if(!r.total||typeof r.total!=='object')r.total={};if(!r.ord||typeof r.ord!=='object')r.ord={};REC=r;return r;}
 function recSave(){try{localStorage.setItem(RK,JSON.stringify(REC));}catch(e){}}
+/* ---------- 단원 테스트 첫 결과를 선생님 시트로 (토플 네 앱 공통: 종류 toefl_read · toefl_ls · toefl_write · toefl_speak) ---------- */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbxDOZbcQhJa72ROS23_el4w1_430ipHJWQ7IS74yUwiksWFsvJhrCHSSAfFiD_9gWhJkg/exec';
+const SYNC_KIND='toefl_write',WHO_KEY='grouance_fallback_toefl-profile',SKIP_KEY='grouance_fallback_toefl-profile-skip';
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){/* 저장 막힘 */}};
+function getWho(){const keys=[WHO_KEY,'grouance_fallback_device-last-profile','grouance_fallback_margin-note-profile'];
+ for(let i=0;i<keys.length;i++){try{const p=JSON.parse(lsGet(keys[i])||'null');if(p&&p.name)return{name:String(p.name),school:String(p.school||'-'),grade:String(p.grade||'-'),number:String(p.number||'-'),saved:i===0};}catch(e){/* 깨진 값은 건너뜀 */}}
+ return null;}
+const sendOn=()=>{const w=getWho();return !!(w&&w.saved&&lsGet(SKIP_KEY)!=='1');};
+function sheetPost(body,ms){const ctl=typeof AbortController!=='undefined'?new AbortController():null;const timer=ctl?setTimeout(()=>ctl.abort(),ms||8000):null;
+ return fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined}).then(r=>r.json()).finally(()=>{if(timer)clearTimeout(timer);});}
+const iso=at=>{const d=new Date(typeof at==='number'?at:Date.parse(at));return isNaN(d)?String(at):d.toISOString();};
+const firstOf=v=>[v[0],v[1],iso(v[2])];
+const earlier=(a,b)=>!a?b:!b?a:(String(a[2])<=String(b[2])?a:b);
+let _syncing=false;
+function syncTests(){recLoad();const w=getWho();if(!sendOn()||_syncing||typeof fetch==='undefined')return;_syncing=true;
+ const id={name:w.name,school:w.school,grade:w.grade,number:w.number};
+ sheetPost(Object.assign({action:'get_session_state',kind:SYNC_KIND},id),8000).then(d=>{
+  let remote={};try{remote=d&&d.status==='ok'&&d.stateJson?(JSON.parse(d.stateJson).tests||{}):{};}catch(e){remote={};}
+  const tests={};let changed=false;Object.keys(remote).forEach(n=>{tests[n]=remote[n];});
+  Object.keys(REC.tests).forEach(n=>{const e=REC.tests[n];if(e&&e.first)tests[n]=earlier(tests[n],firstOf(e.first));});
+  Object.keys(tests).forEach(n=>{const e=REC.tests[n],r=tests[n],v=[r[0],r[1],Date.parse(r[2])||r[2]];
+   if(!e||!e.first){REC.tests[n]={first:v,best:v,tries:1};changed=true;}
+   else if(String(r[2])<iso(e.first[2])){e.first=v;changed=true;}});
+  if(changed)recSave();
+  const key=o=>JSON.stringify(Object.keys(o).sort().map(n=>[n,o[n]]));
+  if(key(tests)===key(remote)){REC.pending=false;recSave();return;}
+  return sheetPost(Object.assign({action:'save_session_state',kind:SYNC_KIND,stateJson:JSON.stringify({v:1,area:'write',tests,ts:Date.now()})},id),10000)
+   .then(r=>{if(r&&r.status==='ok'){REC.pending=false;recSave();}});
+ }).catch(()=>{REC.pending=true;recSave();}).finally(()=>{_syncing=false;});}
+function whoForm(box,then,back){const w=getWho()||{name:'',school:'',grade:'',number:''};const v=x=>x&&x!=='-'?esc(x):'';
+ box.innerHTML=`<h2>선생님께 보낼 이름</h2>
+ <p class="hint">단원 테스트의 첫 결과(맞힌 수와 날짜)만 선생님께 보냅니다. 다른 기록은 이 기기에만 남습니다. 다른 기기에서도 똑같이 넣으면 같은 학생으로 모입니다.</p>
+ <label class="fld" for="wName">이름 (꼭)</label><input class="wfi" id="wName" type="text" placeholder="예: 김민준" value="${v(w.name)}">
+ <label class="fld" for="wSchool">학교</label><input class="wfi" id="wSchool" type="text" placeholder="예: OO고등학교" value="${v(w.school)}">
+ <label class="fld" for="wGrade">학년</label><input class="wfi" id="wGrade" type="text" placeholder="예: 1" value="${v(w.grade)}">
+ <label class="fld" for="wNumber">반 / 번호</label><input class="wfi" id="wNumber" type="text" placeholder="예: 3반 12번" value="${v(w.number)}">
+ <p id="whomsg"></p>
+ <div class="acts"><button class="main" id="whosave" type="button">저장</button><button id="whoskip" type="button">보내지 않기 (이 기기에만)</button>${back?'<button id="whoback" type="button">돌아가기</button>':''}</div>`;
+ $('whosave').onclick=()=>{const g=id=>$(id).value.trim();const p={name:g('wName'),school:g('wSchool')||'-',grade:g('wGrade')||'-',number:g('wNumber')||'-'};
+  if(!p.name){$('whomsg').textContent='이름을 넣어 주세요.';return;}
+  lsSet(WHO_KEY,JSON.stringify(p));lsSet(SKIP_KEY,null);recLoad();REC.pending=true;recSave();syncTests();then();};
+ $('whoskip').onclick=()=>{lsSet(SKIP_KEY,'1');then();};
+ if(back)$('whoback').onclick=back;}
+function whoLine(){const w=getWho(),on=sendOn();
+ return `<p class="who" id="wholine">${on?'단원 테스트 첫 결과를 선생님께 보내는 이름: '+esc(w.name):'단원 테스트 결과를 선생님께 보내지 않고 있어요.'}<button id="whochange" type="button">${on?'바꾸기':'이름 넣기'}</button></p>`;}
 function addTot(k,r,t){const v=REC.total[k]||(REC.total[k]=[0,0]);v[0]+=r;v[1]+=t;}
 function logIt(e){REC.log.unshift(e);if(REC.log.length>40)REC.log.length=40;}
 const korTime=x=>{x=Math.max(0,Math.round(+x||0));return Math.floor(x/60)+'분 '+(x%60)+'초';};
@@ -481,10 +532,10 @@ function utIntro(){utStop();UT=null;const X=curTest(),box=$('ut');
  <ol class="steps"><li>순서 맞추기 ${X.order.length}문항 (${fmt(X.orderSecs)}): 한 문항씩 놓고 다음으로 가요. 지나간 문항으로는 돌아가지 않아요.</li>
  <li>${esc(X.task.title)} (${X.task.minutes}분, ${esc(X.task.target)})</li>
  <li>채점: 맞힌 수에 점검표 ○ 수를 더해 8할 이상이면 ○, 이번 단원은 끝이에요.</li></ol>
- <p class="note">사다리 세 개를 마친 뒤, 다음 수업 전에 한 번 풀어요. 점수로 바꾸지 않고 맞힌 수만 적습니다. 기록은 이 기기에만 남습니다.</p>
+ <p class="note">사다리 세 개를 마친 뒤, 다음 수업 전에 한 번 풀어요. 점수로 바꾸지 않고 맞힌 수만 적습니다. 단원 테스트 첫 결과만 선생님께 보내고, 다른 기록은 이 기기에만 남습니다.</p>
  ${tr&&tr.first?`<p class="note" id="utlast">지난 기록: 첫 번 ${sc(tr.first)} · 가장 높은 ${sc(tr.best)} · ${tr.tries}번 풀었어요.</p>`:''}
  <div class="acts" style="margin-top:12px"><button class="main" id="utgo" type="button">시작하기</button></div>`;
- $('utgo').onclick=()=>utStart(X);}
+ $('utgo').onclick=()=>{const w=getWho();if((!w||!w.saved)&&lsGet(SKIP_KEY)!=='1')whoForm($('ut'),()=>utStart(X),utIntro);else utStart(X);};}
 function utStart(X){utStop();UT={t:X,i:0,place:[],line:[],text:'',t0:Date.now(),phase:'order',end:Date.now()+X.orderSecs*1000,checks:X.task.checklist.map(()=>false),done:false};
  UT.iv=setInterval(utTick,250);utOrder();}
 function utTick(){if(!UT||UT.phase==='result')return utStop();const left=(UT.end-Date.now())/1000,c=$('utclock');if(c)c.textContent=fmt(left);
@@ -545,13 +596,13 @@ function utResult(){const X=UT.t,k=X.task,or=UT.ok.filter(Boolean).length;
  if(UT.done)drawVerdict();}
 function utRecord(){if(!UT||UT.done)return;const X=UT.t,or=UT.ok.filter(Boolean).length,ot=X.order.length,cr=UT.checks.filter(Boolean).length,ct=X.task.checklist.length;
  recLoad();const at=Date.now(),v=[or+cr,ot+ct,at,or,ot,cr,ct];const e=REC.tests[X.unit]||(REC.tests[X.unit]={first:null,best:null,tries:0});
- if(!e.first)e.first=v;if(!e.best||v[0]/v[1]>e.best[0]/e.best[1])e.best=v;e.tries=(e.tries||0)+1;
+ const isFirst=!e.first;if(isFirst){e.first=v;REC.pending=true;}if(!e.best||v[0]/v[1]>e.best[0]/e.best[1])e.best=v;e.tries=(e.tries||0)+1;
  addTot('order',or,ot);addTot(KIND[X.task.kind],cr,ct);logIt({at,u:X.unit,s:'T',r:v[0],t:v[1],secs:UT.secs});recSave();
- UT.done=true;UT.v=v;document.querySelectorAll('#utself input').forEach(c=>c.disabled=true);$('utrec').disabled=true;$('utrec').textContent='기록했어요';drawVerdict();}
+ UT.done=true;UT.v=v;UT.sent=isFirst&&sendOn();if(isFirst)syncTests();document.querySelectorAll('#utself input').forEach(c=>c.disabled=true);$('utrec').disabled=true;$('utrec').textContent='기록했어요';drawVerdict();}
 function drawVerdict(){const X=UT.t,v=UT.v,ok=passed(v);
  const wrong=X.order.map((O,i)=>UT.ok[i]?null:O.from).filter(x=>x!=null),miss=X.task.checklist.filter((c,i)=>!UT.checks[i]);
  const back=[...new Set(wrong)].sort((a,b)=>a-b).map(n=>n+'단원 사다리 ② 순서 맞추기');
- $('utverdict').innerHTML=`<div class="verdict ${ok?'ok':'no'}"><b>${ok?'○ 이번 단원은 끝이에요.':'다시 볼 곳이 있어요.'}</b><br>순서 맞추기 ${v[3]}/${v[4]} + 점검표 ${v[5]}/${v[6]} = ${v[0]}/${v[1]}. 점수로 바꾸지 않고 맞힌 수만 적습니다.`+
+ $('utverdict').innerHTML=`<div class="verdict ${ok?'ok':'no'}"><b>${ok?'○ 이번 단원은 끝이에요.':'다시 볼 곳이 있어요.'}</b><br>순서 맞추기 ${v[3]}/${v[4]} + 점검표 ${v[5]}/${v[6]} = ${v[0]}/${v[1]}. ${UT.sent?'첫 결과를 선생님께 보냈습니다. ':''}점수로 바꾸지 않고 맞힌 수만 적습니다.`+
   (ok?'':`${back.length?'<br>다시 볼 곳: '+esc(back.join(', ')):''}${miss.length?'<br>다음 글에서 지킬 줄: '+esc(miss.join(' / ')):''}`)+`</div>`;}
 
 /* 내 기록: 단원 테스트 표 → 유형별 맞힌 비율 → 다시 풀 틀린 곳 → 최근 연습 */
@@ -564,13 +615,14 @@ function recScreen(){utStop();recLoad();let mock=[];try{mock=JSON.parse(localSto
  const trows=TESTS.map(t=>t.unit).filter(n=>REC.tests[n]&&REC.tests[n].first).map(n=>{const e=REC.tests[n];return `<tr data-test="${n}"><td>${n}단원</td><td class="${passed(e.first)?'pass':''}">${sc(e.first)}</td><td class="${passed(e.best)?'pass':''}">${sc(e.best)}</td><td>${day(e.best[2])}</td></tr>`;}).join('');
  let left=0;const redo=[];Object.keys(REC.ord).forEach(key=>{const v=REC.ord[key];if(!Array.isArray(v)||v[0]>=v[1])return;const [u,li]=key.split('-').map(Number),U=UNITS.find(x=>x.unit===u),L=U&&U.ladders[li];left+=v[1]-v[0];redo.push(`${u}단원 ${L?L.name:'사다리 '+(li+1)}: ${v[1]-v[0]}곳`);});
  const recent=REC.log.map(r=>({at:r.at,t:`${r.u}단원 ${r.s==='T'?'단원 테스트':r.s} · ${r.r}/${r.t} · ${korTime(r.secs)}`})).concat(mock.map(m=>({at:Date.parse(m.at)||+m.at||0,t:`모의고사 2회 · Build a Sentence ${+m.bas||0}/10 · ${korTime(m.total)}`}))).sort((a,b)=>b.at-a.at).slice(0,8);
- $('rec').innerHTML=`<h2>내 기록</h2><p class="hint">기록은 이 기기에만 남습니다.</p>
+ $('rec').innerHTML=`<h2>내 기록</h2><p class="hint">단원 테스트 첫 결과만 선생님께 보내고, 다른 기록은 이 기기에만 남습니다.</p>${whoLine()}
  <h3>단원 테스트</h3>${trows?`<table class="tt" id="rtests"><thead><tr><th>단원</th><th>첫 번</th><th>가장 높은</th><th>푼 날</th></tr></thead><tbody>${trows}</tbody></table>`:'<p class="hint" id="rnotests">아직 푼 단원 테스트가 없어요. ○는 8할 이상이에요.</p>'}
  <h3>유형별 맞힌 비율</h3><p class="hint">사다리의 순서 맞추기(처음 놓은 답), 단원 테스트, 쓰기 모의고사에서 푼 것을 모두 더한 수입니다. 쓰기 과제는 점검표에 스스로 표시한 줄의 수예요. ○는 맞힌 비율이 낮은 유형이에요. 15단원 진단표의 '앱 기록' 줄에 옮겨 적으세요.</p>
  <table class="tt" id="rstats"><tbody>${Object.keys(tot).map(k=>`<tr><td>${NAME[k]}${low.includes(k)?' ○':''}</td><td>${tot[k][1]?tot[k][0]+' / '+tot[k][1]+' ('+pc(tot[k])+'%)':'아직 없음'}</td></tr>`).join('')}</tbody></table>
  <p class="big" id="rleft">다시 풀 틀린 곳: ${left}곳</p>${redo.length?`<ul class="loglist">${redo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  <p class="hint">사다리 ② 순서 맞추기에서 처음 놓은 답이 틀린 곳이에요. 그 사다리를 다시 오르면 새 기록으로 바뀌어요. 단원 테스트에서 틀린 것은 셈에 넣지 않습니다.</p>
- <h3>최근 연습</h3>${recent.length?`<ul class="loglist" id="rrecent">${recent.map(r=>`<li>${day(r.at)} · ${esc(r.t)}</li>`).join('')}</ul>`:'<p class="hint">아직 끝낸 연습이 없어요.</p>'}`;}
+ <h3>최근 연습</h3>${recent.length?`<ul class="loglist" id="rrecent">${recent.map(r=>`<li>${day(r.at)} · ${esc(r.t)}</li>`).join('')}</ul>`:'<p class="hint">아직 끝낸 연습이 없어요.</p>'}`;
+ $('whochange').onclick=()=>whoForm($('rec'),recScreen,recScreen);}
 
 /* 사다리 고르기와 탭 */
 function drawLegend(){const seen=new Set();LD().rungs.forEach(g=>{g.start.forEach(c=>seen.add(c.split(':')[0]));g.steps.forEach(s=>(s.set||[]).forEach(c=>seen.add(c.split(':')[0])));});$('legend').innerHTML=['who','aux','wh','do','what','mod','add','link','cut'].filter(r=>seen.has(r)).map(r=>`<span class="r-${r}">${RL[r]}</span>`).join('');}
@@ -585,6 +637,7 @@ if(/github\.io$/.test(location.hostname))$('home').hidden=false;
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openTab(b.dataset.p);});
 let u0=(location.hash.match(/^#u(\d+)$/)||[])[1];if(!u0){try{u0=localStorage.getItem('toefl_week')||'';}catch(e){}}
 openUnit(Math.max(0,UNITS.findIndex(u=>String(u.unit)===String(u0))));if(location.hash==='#rec')openTab('p6');
+recLoad();if(REC.pending||Object.keys(REC.tests).length||sendOn())setTimeout(syncTests,800);
 }
 </script>
 </body>

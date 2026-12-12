@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그루앙스 토플 · 선생님 화면</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#1a1c21;--soft:#5b606b;--line:#e2e3e8;--bg:#fff;--sun:#ffd23f;--ok:#1a7f4b;--ok-tint:#e6f5ec;--no:#c0392b;--no-tint:#fdecea}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f4f5f7;color:var(--ink);font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55;word-break:keep-all}
+#app{max-width:1100px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column}
+.band{background:var(--sun);padding:14px 18px}
+.band small{display:block;font-size:13px;font-weight:600;letter-spacing:.04em}
+.band b{font-size:21px}
+main{flex:1;padding:16px 18px 28px}
+h2{font-size:19px;margin:6px 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--soft);font-size:15px}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+select,input[type=text]{min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+label.chk{display:flex;gap:6px;align-items:center;font-size:15px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:center;white-space:nowrap}
+th{background:#fafafa;font-weight:600;position:sticky;top:0}
+td.name,th.name{text-align:left;position:sticky;left:0;background:#fff;z-index:1;min-width:120px}
+th.name{background:#fafafa;z-index:2}
+td.name small{display:block;color:var(--soft);font-size:12px}
+td.ok{background:var(--ok-tint);color:var(--ok);font-weight:600}
+td.low{background:var(--no-tint);color:var(--no)}
+td.none{color:#c3c6cd}
+.msg{color:var(--soft);font-size:15px;min-height:1.4em}
+.err{color:var(--no)}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600}
+.add input{flex:1 1 140px}
+footer{font-size:12px;color:var(--soft);text-align:center;padding:14px 12px 22px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="band"><small>GRUANCE TOEFL</small><b>선생님 화면 · 단원 테스트 첫 결과</b></div>
+  <main id="main">
+    <p class="sub">학생이 연습 앱에서 푼 <b>단원 테스트의 첫 결과</b>(맞힌 수와 날짜)만 모아 봅니다. 다시 푼 결과와 그 밖의 연습 기록은 학생 기기에만 남습니다.</p>
+    <div class="row"><button class="btn" id="login">비밀번호 넣고 열기</button></div>
+    <p class="msg" id="msg"></p>
+  </main>
+  <footer>TOEFL® is a registered trademark of ETS. This publication is not endorsed or approved by ETS.<br>© 2026 정세형. All rights reserved.</footer>
+</div>
+<script>
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbxDOZbcQhJa72ROS23_el4w1_430ipHJWQ7IS74yUwiksWFsvJhrCHSSAfFiD_9gWhJkg/exec';
+var KINDS = [['toefl_read', '읽기'], ['toefl_write', '쓰기'], ['toefl_ls', '듣기'], ['toefl_speak', '말하기']];
+var UNITS_N = 15, PASS = 0.8;
+var ROSTER_KEY = 'gruance_toefl_teacher_roster';
+/* 선생님 비밀번호: 수능영어코치 · 여백 노트와 같은 저장(12시간) */
+var GRU_TPW_KEY = 'gruance-teacher-login', GRU_TPW_HOURS = 12;
+var GRU_TPW_ASK = '선생님 모드 비밀번호를 입력하세요.\n(한 번 맞으면 이 기기에서 12시간 동안 다시 묻지 않습니다.)';
+var PW = '', STUDENTS = [], VIEW = { kind: 'toefl_read', school: '', all: false };
+
+function $(id) { return document.getElementById(id); }
+function say(t) { var m = $('msg'); if (m) m.textContent = t; }
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) {
+    var v = attrs[k];
+    if (v == null) return;
+    if (k === 'text') e.textContent = v; else if (k === 'cls') e.className = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  });
+  (kids || []).forEach(function (c) { if (c != null) e.append(c); });
+  return e;
+}
+function post(body, ms) {
+  var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms || 15000) : null;
+  return fetch(SHEET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .finally(function () { if (timer) clearTimeout(timer); });
+}
+function pwLoad() {
+  try { var o = JSON.parse(localStorage.getItem(GRU_TPW_KEY) || 'null'); if (o && o.pw && Number(o.until) > Date.now()) return o.pw; } catch (e) { /* 저장소 막힘 */ }
+  return '';
+}
+function pwSave(pw) { try { localStorage.setItem(GRU_TPW_KEY, JSON.stringify({ pw: pw, until: Date.now() + GRU_TPW_HOURS * 3600000 })); } catch (e) { /* 저장소 막힘 */ } }
+function rosterLoad() { try { return JSON.parse(localStorage.getItem(ROSTER_KEY) || '[]') || []; } catch (e) { return []; } }
+function rosterSave(r) { try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { /* 저장소 막힘 */ } }
+function idOf(p) { return [p.name, p.school, p.grade, p.number].join('|'); }
+
+function check(pw) {
+  return post({ action: 'teacher_login', teacherPw: pw }, 15000).then(function (d) {
+    return d && d.status === 'ok' && d.teacher === true ? { ok: true } : { ok: false, msg: (d && d.message) || '비밀번호가 틀렸습니다.' };
+  }, function () { return { ok: false, net: true, msg: '비밀번호를 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.' }; });
+}
+function login() {
+  var saved = pwLoad();
+  var ask = function () {
+    var pw = window.prompt(GRU_TPW_ASK);
+    if (pw === null) return Promise.resolve('');
+    return check(pw).then(function (r) { if (!r.ok) { say(r.msg); return ''; } pwSave(pw); return pw; });
+  };
+  say('비밀번호를 확인하는 중…');
+  var first = saved ? check(saved).then(function (r) { return r.ok ? saved : ask(); }) : ask();
+  return first.then(function (pw) { if (pw) { PW = pw; load(); } else if ($('msg') && $('msg').textContent === '비밀번호를 확인하는 중…') say(''); });
+}
+
+function load() {
+  say('학생 목록을 불러오는 중…');
+  post({ action: 'get_all_profiles', teacherPw: PW }, 30000).then(function (d) {
+    if (!d || d.status !== 'ok') throw new Error((d && d.message) || '목록을 받지 못함');
+    return (d.profiles || []);
+  }).catch(function () { return []; }).then(function (profiles) {
+    var seen = {}, list = [];
+    profiles.concat(rosterLoad()).forEach(function (p) {
+      if (!p || !p.name) return;
+      var s = { name: String(p.name), school: String(p.school == null ? '' : p.school), grade: String(p.grade == null ? '' : p.grade), number: String(p.number == null ? '' : p.number) };
+      var k = idOf(s); if (seen[k]) return; seen[k] = 1; s.st = {}; list.push(s);
+    });
+    STUDENTS = list;
+    var jobs = [];
+    list.forEach(function (s) { KINDS.forEach(function (k) { jobs.push([s, k[0]]); }); });
+    var done = 0, i = 0;
+    function next() {
+      if (i >= jobs.length) return Promise.resolve();
+      var j = jobs[i++];
+      return post({ action: 'get_session_state', kind: j[1], name: j[0].name, school: j[0].school, grade: j[0].grade, number: j[0].number }, 20000)
+        .then(function (d) { try { if (d && d.status === 'ok' && d.stateJson) j[0].st[j[1]] = (JSON.parse(d.stateJson).tests || {}); } catch (e) { /* 깨진 줄은 건너뜀 */ } })
+        .catch(function () { j[0].fail = true; })
+        .then(function () { done++; say('기록을 불러오는 중… ' + done + ' / ' + jobs.length); return next(); });
+    }
+    var workers = [];
+    for (var w = 0; w < 4; w++) workers.push(next());
+    return Promise.all(workers);
+  }).then(render);
+}
+
+function cell(r) {
+  if (!r) return el('td', { cls: 'none', text: '—' });
+  var ok = r[1] && r[0] / r[1] >= PASS - 1e-9;
+  var day = String(r[2] || '').slice(5, 10).replace('-', '/');
+  return el('td', { cls: ok ? 'ok' : 'low', title: String(r[2] || '').slice(0, 10), text: r[0] + '/' + r[1] + (ok ? ' ○' : '') }, [el('br'), el('small', { text: day })]);
+}
+
+function render() {
+  var main = $('main'); main.innerHTML = '';
+  var schools = {};
+  STUDENTS.forEach(function (s) { schools[s.school + (s.grade ? ' ' + s.grade + '학년' : '')] = [s.school, s.grade]; });
+  var kindSel = el('select', { id: 'kind', 'aria-label': '과목', onchange: function () { VIEW.kind = this.value; render(); } },
+    KINDS.map(function (k) { var o = el('option', { value: k[0], text: k[1] }); if (k[0] === VIEW.kind) o.selected = true; return o; }));
+  var schoolSel = el('select', { id: 'school', 'aria-label': '학교와 학년', onchange: function () { VIEW.school = this.value; render(); } },
+    [el('option', { value: '', text: '모든 학교 · 학년' })].concat(Object.keys(schools).sort().map(function (k) { var o = el('option', { value: k, text: k || '(학교 없음)' }); if (k === VIEW.school) o.selected = true; return o; })));
+  var allBox = el('input', { type: 'checkbox', id: 'all', onchange: function () { VIEW.all = this.checked; render(); } }); allBox.checked = VIEW.all;
+  var rows = STUDENTS.filter(function (s) {
+    var key = s.school + (s.grade ? ' ' + s.grade + '학년' : '');
+    if (VIEW.school && key !== VIEW.school) return false;
+    var t = s.st[VIEW.kind];
+    return VIEW.all || (t && Object.keys(t).length);
+  }).sort(function (a, b) { return (a.school + a.grade + a.number + a.name).localeCompare(b.school + b.grade + b.number + b.name, 'ko'); });
+  var head = [el('th', { cls: 'name', text: '학생' })];
+  for (var u = 1; u <= UNITS_N; u++) head.push(el('th', { text: u + '단원' }));
+  head.push(el('th', { text: '○' }));
+  var body = rows.map(function (s) {
+    var t = s.st[VIEW.kind] || {}, oks = 0;
+    var tds = [el('td', { cls: 'name' }, [s.name, el('small', { text: [s.school, s.grade && s.grade !== '-' ? s.grade + '학년' : '', s.number && s.number !== '-' ? s.number : ''].filter(function (x) { return x && x !== '-'; }).join(' · ') })])];
+    for (var u = 1; u <= UNITS_N; u++) { var r = t[u]; if (r && r[1] && r[0] / r[1] >= PASS - 1e-9) oks++; tds.push(cell(r)); }
+    tds.push(el('td', { text: String(oks) }));
+    return el('tr', null, tds);
+  });
+  var kindName = KINDS.filter(function (k) { return k[0] === VIEW.kind; })[0][1];
+  var withData = STUDENTS.filter(function (s) { var t = s.st[VIEW.kind]; return t && Object.keys(t).length; }).length;
+  [
+    el('p', { cls: 'msg', id: 'msg' }),
+    el('div', { cls: 'row' }, [kindSel, schoolSel, el('label', { cls: 'chk' }, [allBox, '기록 없는 학생도 보기']), el('button', { cls: 'btn ghost', id: 'reload', text: '다시 불러오기', onclick: load })]),
+    el('p', { cls: 'sub', id: 'summary', text: kindName + ' 단원 테스트를 한 번이라도 푼 학생 ' + withData + '명 · 칸마다 첫 결과(맞힌 수/문항 수)와 날짜, 8할 이상이면 ○.' }),
+    rows.length ? el('div', { cls: 'wrap' }, [el('table', { id: 'grid' }, [el('thead', null, [el('tr', null, head)]), el('tbody', null, body)])])
+      : el('p', { cls: 'msg', id: 'empty', text: '아직 ' + kindName + ' 단원 테스트 결과를 보낸 학생이 없습니다.' }),
+    STUDENTS.some(function (s) { return s.fail; }) ? el('p', { cls: 'msg err', text: '일부 학생의 기록을 받지 못했습니다. 「다시 불러오기」를 눌러 주세요.' }) : null,
+    addForm()
+  ].forEach(function (x) { if (x) main.append(x); });
+}
+
+function addForm() {
+  var f = ['이름', '학교', '학년', '반 / 번호'].map(function (ph, i) { return el('input', { type: 'text', id: 'add' + i, placeholder: ph }); });
+  var roster = rosterLoad();
+  return el('details', null, [
+    el('summary', { text: '목록에 없는 학생 찾기 (' + roster.length + '명 더함)' }),
+    el('p', { cls: 'sub', text: '목록은 수능영어코치 앱에 레벨 테스트를 저장한 학생입니다. 그 밖의 학생은 토플 앱의 「선생님께 보낼 이름」에 넣은 그대로(빈칸은 -) 넣으면 이 기기에 기억해 두고 함께 불러옵니다.' }),
+    el('div', { cls: 'row add' }, f.concat([el('button', { cls: 'btn', id: 'addbtn', text: '더하기', onclick: function () {
+      var p = { name: $('add0').value.trim(), school: $('add1').value.trim() || '-', grade: $('add2').value.trim() || '-', number: $('add3').value.trim() || '-' };
+      if (!p.name) { $('add0').focus(); return; }
+      var r = rosterLoad(); if (!r.some(function (x) { return idOf(x) === idOf(p); })) r.push(p); rosterSave(r); load();
+    } })])),
+    roster.length ? el('p', { cls: 'sub' }, [roster.map(function (p) { return p.name; }).join(', ') + ' ', el('button', { cls: 'btn ghost', text: '더한 학생 지우기', onclick: function () { rosterSave([]); load(); } })]) : null
+  ]);
+}
+
+$('login').addEventListener('click', login);
+if (pwLoad()) login();
+</script>
+</body>
+</html>
