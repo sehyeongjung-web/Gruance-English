@@ -899,6 +899,113 @@ function mnGenreTeachLine(ws, id, e) {
   ws.append(myEl('div', 'font-size:12px;color:#6B7280;', `· ${mnGGroup(P.g).name} 「${P.title}」: ${P.q ? '수능형' : P.no.short} ${e.c ? '맞힘' : '틀림'} · 역할 ${e.roles || 0}/${e.of || P.sents.length} · ${e.n || 1}번 풂`));
 }
 
+// ===== 쓰기 두 칸 확인표 · 연습마다 수능 번호 한 줄 (748번 ⑤ ⑦ · 752번) =====
+// ⑤ 연습 2 직접 쓰기: 모범 답을 본 뒤 「① 화제(무엇에 대해) · ② 하는 말(그 화제가 어떻다는 것인지)」 두 칸을 모범 답과 견줘 「있어요 / 없어요」로 확인한다.
+//    두 칸 모두 있음 → 맞게 썼어요(g 2) · 한 칸 → 반만 맞았어요(g 1) · 없음 → 다시 볼래요(g 0) — 옛 세 단추 매김과 같은 값이라 오답 노트 · 선생님 화면 · 시트가 그대로 읽는다.
+//    기록 w[id]에 h = [화제, 하는 말](1 있음 · 0 없음)을 더한다(옛 칸 c · g · n · t 그대로). 모범 답 · 내 답은 화살표(→) 앞뒤로 나눠 칸마다 보인다.
+//    아무것도 안 쓰고 모범 답을 보면 두 칸 모두 「없어요」로 정해진다.
+// ⑦ 첫 화면 연습 단추마다 「수능 ○번에 쓰는 힘」 한 줄(실전 묶음 연습 3은 빈칸).
+const MN_TWO = [['화제', '무엇에 대해'], ['하는 말', '그 화제가 어떻다는 것인지']];
+const MN_GRADE_TEXT = ['다시 볼래요', '반만 맞았어요', '맞게 썼어요'];
+function mnSplitArrow(t) { const s = String(t || ''); const k = s.indexOf('→'); return k < 0 ? null : [s.slice(0, k).trim(), s.slice(k + 1).trim()]; }
+function mnTwoGrade(h) { const n = (h[0] ? 1 : 0) + (h[1] ? 1 : 0); return n === 2 ? 2 : n === 1 ? 1 : 0; }
+function mnTwoMissText(h) { const m = MN_TWO.filter((x, i) => !h[i]).map(x => x[0]); return m.join(' · '); }
+// 오답 노트 · 선생님 화면에 붙이는 「빠진 칸」(h가 있는 기록만)
+function mnTwoMiss(e) { if (!e || !Array.isArray(e.h)) return ''; const m = mnTwoMissText(e.h); return m ? ` · 빠진 칸: ${m}` : ''; }
+// 쓰기 칸 아래 귀띔 한 줄
+function mnTwoHint(card) {
+  const p = myEl('p', 'font-size:12px;color:#6B7280;margin:-2px 0 6px;line-height:1.55;'); p.id = 'mnTwoHint';
+  p.innerHTML = '→ 앞에는 <b style="color:#16324F;">① 화제</b>(무엇에 대해), 뒤에는 <b style="color:#16324F;">② 하는 말</b>(그 화제가 어떻다는 것인지)을 써요.';
+  card.append(p);
+}
+// 모범 답을 본 뒤 두 칸 확인표 → 다음 문제
+function mnTwoCheck(fb, it, mine) {
+  const R = sumRound, M = mnSplitArrow(it.model), Y = mnSplitArrow(mine);
+  const h = mine ? [null, null] : [0, 0];
+  const box = myEl('div', 'margin-top:12px;border:1.5px solid #16324F;border-radius:12px;padding:11px 12px 12px;background:#fff;'); box.id = 'mnTwo';
+  box.append(myEl('div', 'font-size:14.5px;font-weight:700;color:#16324F;', '내 답 두 칸 확인'));
+  box.append(myEl('div', 'font-size:12px;color:#6B7280;margin:2px 0 9px;line-height:1.55;', mine ? '모범 답과 칸마다 견줘 보세요. 낱말이 달라도 뜻이 같으면 「있어요」예요.' : '아무것도 안 써서 두 칸 모두 비었어요. 모범 답을 읽고 다음에 써 봐요.'));
+  if (!M) box.append(myEl('div', 'font-size:12.5px;color:#374151;margin:0 0 8px;', `모범 답 전체: ${it.model}`));
+  const tag = (t, bg, fg) => myEl('span', `display:inline-block;flex:none;min-width:44px;text-align:center;box-sizing:border-box;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:${bg};color:${fg};margin-right:7px;`, t);
+  const btns = [];
+  MN_TWO.forEach(([name, ask], i) => {
+    const r = myEl('div', 'border:1px solid #E5E7EB;border-radius:10px;padding:8px 10px 9px;margin-bottom:7px;'); r.id = 'mnTwoRow' + i;
+    const t = myEl('div', 'font-size:13.5px;font-weight:700;color:#111827;'); t.append(`${'①②'[i]} ${name} `, myEl('span', 'font-size:12px;font-weight:500;color:#6B7280;', `— ${ask}`)); r.append(t);
+    const line = (label, bg, fg, text, empty) => { const d = myEl('div', 'display:flex;align-items:baseline;font-size:13px;color:#1F2937;margin-top:4px;line-height:1.5;'); d.append(tag(label, bg, fg), myEl('span', empty ? 'color:#9CA3AF;' : null, text)); r.append(d); };
+    if (M) line('모범 답', '#E7F6EC', '#1E7B3A', M[i] || '—');
+    if (Y) line('내 답', '#EEF2F7', '#374151', Y[i] || '(비어 있음)', !Y[i]);
+    const g = myEl('div', 'display:flex;gap:6px;margin-top:7px;');
+    const mk = (v, label, on) => {
+      const b = myEl('button', 'flex:1;margin:0;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;', label);
+      b.className = 'mnTwoBtn'; b.dataset.row = String(i); b.dataset.v = String(v);
+      b.paint = () => { const sel = h[i] === v; b.style.background = sel ? on[0] : '#fff'; b.style.color = sel ? '#fff' : on[0]; b.style.border = `1.5px solid ${sel ? on[0] : on[1]}`; };
+      b.onclick = () => { if (!mine) return; h[i] = v; btns.forEach(x => x.paint()); paint(); };
+      if (!mine) { b.disabled = true; b.style.cursor = 'default'; }
+      btns.push(b); return b;
+    };
+    g.append(mk(1, '✓ 있어요', ['#1E7B3A', '#86C99A']), mk(0, '✕ 없어요', ['#B42318', '#F3C2C2']));
+    r.append(g); box.append(r);
+  });
+  const res = myEl('div', 'border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.6;margin-top:2px;'); res.id = 'mnTwoRes'; box.append(res);
+  fb.append(box);
+  const wrap = myEl('div', 'display:flex;gap:8px;margin-top:12px;');
+  const last = R.i + 1 >= R.list.length;
+  const next = myEl('button', null, last ? '결과 보기' : '다음 문제'); next.className = 'primary'; next.style.margin = '0'; next.id = 'mnTwoNext';
+  next.onclick = () => {
+    if (h[0] == null || h[1] == null) return;
+    const prev = sumState.w[it.id], g = mnTwoGrade(h);
+    sumState.w[it.id] = { c: g === 2, g, n: ((prev && prev.n) || 0) + 1, t: Date.now(), h: [h[0], h[1]] }; mnTally('w', g === 2); sumSave();
+    if (g === 2) R.score++; else { if (g === 1) R.half++; R.miss[it.k] = (R.miss[it.k] || 0) + 1; }
+    R.two = R.two || [0, 0, 0]; R.two[0] += h[0]; R.two[1] += h[1]; R.two[2]++;
+    R.i++; sumRenderItem();
+  };
+  const menu = myEl('button', null, '목록'); menu.className = 'secondary'; menu.style.cssText = 'margin:0;width:auto;padding:0 16px;white-space:nowrap;flex:none;'; menu.onclick = renderSumMenu;
+  wrap.append(next, menu); fb.append(wrap);
+  function paint() {
+    btns.forEach(x => x.paint());
+    const ready = h[0] != null && h[1] != null;
+    next.disabled = !ready; next.style.opacity = ready ? '1' : '.5'; next.style.cursor = ready ? 'pointer' : 'default';
+    if (!ready) { res.style.cssText += 'background:#F9FAFB;border:1px dashed #D1D5DB;color:#6B7280;'; res.textContent = '두 칸을 다 고르면 매김이 정해져요.'; return; }
+    const g = mnTwoGrade(h), miss = mnTwoMissText(h);
+    const col = [['#FFF6F6', '#F3C2C2', '#B42318'], ['#FFFBEB', '#FCD9A0', '#92400E'], ['#F0FAF3', '#B7E1C3', '#1E7B3A']][g];
+    res.style.background = col[0]; res.style.border = `1px solid ${col[1]}`; res.style.color = '#1F2937';
+    res.innerHTML = '';
+    res.append(myEl('div', `font-weight:700;color:${col[2]};`, g === 2 ? '두 칸 모두 있어요 → 맞게 썼어요' : g === 1 ? `한 칸만 있어요(빠진 칸: ${miss}) → 반만 맞았어요` : '두 칸 모두 없어요 → 다시 볼래요'));
+    if (g < 2) res.append(myEl('div', 'font-size:12px;color:#4B5563;margin-top:2px;', !h[1] && h[0] ? '화살표 뒤에 그 화제가 어떻다는 것인지 써요. 오답 노트에 모아 둘게요.' : !h[0] && h[1] ? '화살표 앞에 무엇에 대한 문장인지 써요. 오답 노트에 모아 둘게요.' : '모범 답을 화살표 앞뒤로 나눠 다시 읽어 봐요. 오답 노트에 모아 둘게요.'));
+  }
+  paint();
+}
+// 쓰기 판 결과: 두 칸을 몇 번 채웠는지 · 자주 빠진 칸
+function mnTwoEnd(card, R) {
+  const T = R.two; if (!T || !T[2]) return;
+  const box = myEl('div', 'border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin:6px 0 10px;background:#F8FAFC;'); box.id = 'mnTwoEnd';
+  box.append(myEl('div', 'font-size:13.5px;font-weight:700;color:#16324F;margin-bottom:6px;', '두 칸 확인 — 이번 판'));
+  MN_TWO.forEach(([name], i) => {
+    const pct = Math.round(T[i] / T[2] * 100);
+    const r = myEl('div', 'display:flex;align-items:center;gap:8px;font-size:12.5px;color:#374151;margin:3px 0;');
+    const bar = myEl('div', 'flex:1;height:8px;border-radius:4px;background:#E5E7EB;overflow:hidden;'); bar.append(myEl('div', `height:100%;width:${pct}%;background:${pct >= 80 ? '#34A853' : pct >= 50 ? '#F2B233' : '#E06666'};`));
+    r.append(myEl('span', 'width:74px;flex:none;font-weight:600;', `${'①②'[i]} ${name}`), bar, myEl('span', 'width:58px;flex:none;text-align:right;', `${T[i]} / ${T[2]}`));
+    box.append(r);
+  });
+  const tip = T[0] === T[2] && T[1] === T[2] ? '두 칸을 모두 잘 채웠어요.'
+    : T[1] < T[0] ? '② 하는 말을 더 자주 빠뜨렸어요. 화살표 뒤에 그 화제가 어떻다는 것인지 꼭 써요. (예: 운동 → 숙면)'
+    : T[0] < T[1] ? '① 화제를 더 자주 놓쳤어요. 화살표 앞에 무엇에 대한 문장인지 먼저 써요.'
+    : '두 칸을 똑같이 놓쳤어요. 화살표 앞(무엇에 대해) · 뒤(어떻다는 것인지)를 하나씩 채워요.';
+  box.append(myEl('div', 'font-size:12.5px;color:#374151;margin-top:6px;line-height:1.6;', tip));
+  card.append(box);
+}
+// ⑦ 연습 단추 한 줄: 수능 몇 번에 쓰는 힘
+function mnSuneungText(kind) {
+  if (kind === 'c' || kind === 'w') return '31 ~ 34번 빈칸 · 40번 요약에 쓰는 힘';
+  if (kind === 'p') return sumSet === 'top' ? '31 ~ 34번 빈칸에 쓰는 힘 — 짝꿍 문장 찾기' : '20번 주장 · 22 ~ 24번 요지 · 주제 · 제목에 쓰는 힘';
+  return '18번 목적 · 19번 심경 · 44 · 45번 장문에 쓰는 힘';
+}
+function mnSuneung(kind, b) {
+  const d = myEl('div', 'display:flex;align-items:baseline;font-size:11.5px;font-weight:600;color:#5B21B6;margin-top:5px;line-height:1.45;'); d.className = 'mnSuneung';
+  d.append(myEl('span', 'flex:none;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:5px;background:#EDE9FE;color:#5B21B6;margin-right:6px;', '수능'), myEl('span', null, mnSuneungText(kind)));
+  b.append(d); return b;
+}
+
 async function renderSumMenu(keep) {
   await sumLoad();
   const mnLv0 = mnIsNew() ? await mnDiagLevel() : null;
@@ -935,10 +1042,10 @@ async function renderSumMenu(keep) {
   // 문항이 아직 없는 연습(새 묶음을 만드는 동안)은 누를 수 없게 하고 「준비 중」이라 알린다
   const prac = (title, list, sub, fn) => { const b = list.length ? btn(title, sub, fn) : btn(title, '준비 중이에요 — 곧 문항이 올라와요', null); if (!list.length) { b.disabled = true; b.style.opacity = '.55'; b.style.cursor = 'default'; } return b; };
   if (!B.choose.length || !B.write.length || !B.paras.length || B.choose.length < 50) card.append(myEl('p', 'font-size:12px;color:' + SUM_SET_COLOR[sumSet] + ';background:#F0FDFA;border:1px solid #99F6E4;border-radius:8px;padding:7px 10px;margin:0 0 10px;line-height:1.6;', `${SUM_SET_NAME[sumSet]} 묶음은 지금 만드는 중이에요. 문항이 차례로 늘어나요.`));
-  card.append(prac('연습 1 · 한 문장 — 축약어 고르기', B.choose, line(sc, '문항') + ` · 한 번에 ${SUM_ROUND}문항씩 섞어서`, () => sumStartRound('c')));
-  card.append(prac('연습 2 · 한 문장 — 축약어 직접 쓰기', B.write, line(sw, '문항') + ' · 쓰고 나서 모범 답과 견줘요', () => sumStartRound('w')));
-  card.append(prac(sumSet === 'top' ? '연습 3 · 수능 단락 — 문장마다 줄이고 빈칸 채우기' : '연습 3 · 단락 — 문장마다 줄이고 주제 찾기', B.paras, line(sp, '단락') + ` · 하나에 약 ${mnMinP()}분` + (sumSet === 'top' ? ' · 역할 · 축약어 · 한 줄 · 수능 빈칸 문제' : ' · 역할 · 축약어 · 한 줄 · 주제 문제'), renderSumParaMenu));
-  card.append(mnGenreBtn(btn));
+  card.append(mnSuneung('c', prac('연습 1 · 한 문장 — 축약어 고르기', B.choose, line(sc, '문항') + ` · 한 번에 ${SUM_ROUND}문항씩 섞어서`, () => sumStartRound('c'))));
+  card.append(mnSuneung('w', prac('연습 2 · 한 문장 — 축약어 직접 쓰기', B.write, line(sw, '문항') + ' · 쓰고 나서 모범 답과 두 칸(화제 · 하는 말)을 견줘요', () => sumStartRound('w'))));
+  card.append(mnSuneung('p', prac(sumSet === 'top' ? '연습 3 · 수능 단락 — 문장마다 줄이고 빈칸 채우기' : '연습 3 · 단락 — 문장마다 줄이고 주제 찾기', B.paras, line(sp, '단락') + ` · 하나에 약 ${mnMinP()}분` + (sumSet === 'top' ? ' · 역할 · 축약어 · 한 줄 · 수능 빈칸 문제' : ' · 역할 · 축약어 · 한 줄 · 주제 문제'), renderSumParaMenu)));
+  card.append(mnSuneung('g', mnGenreBtn(btn)));
   { // 틀린 문제 다시 보기(오답 노트, 2026-11-17)
     const W = sumWrongLists(); const left = W.c.open.length + W.w.open.length + W.p.open.length, fixed = W.c.fixed.length + W.w.fixed.length + W.p.fixed.length;
     const wb = btn('틀린 문제 다시 보기 · 오답 노트', left ? `아직 못 고친 문제 ${left}개${fixed ? ` · 고친 문제 ${fixed}개` : ''} · 친절한 설명과 함께 다시 풀어요` : fixed ? `틀렸던 문제를 모두 고쳤어요(${fixed}개) · 설명을 다시 볼 수 있어요` : '아직 틀린 문제가 없어요', renderSumWrong);
@@ -1069,7 +1176,7 @@ function sumRenderWrite(it) {
   ta.type = 'text'; ta.maxLength = 40; ta.placeholder = '예: 운동 → 숙면';
   const arrow = myEl('button', 'background:#F3F4F6;border:1px solid #D1D5DB;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;margin:2px 0 8px;', '→ 넣기');
   arrow.onclick = () => { ta.value = (ta.value.trim() + ' → ').replace(/^ → $/, '→ '); ta.focus(); };
-  card.append(ta, arrow);
+  card.append(ta, arrow); mnTwoHint(card);
   const show = myEl('button', null, '모범 답 보기'); show.className = 'primary'; show.style.marginTop = '6px';
   const fb = myEl('div'); card.append(show, fb);
   show.onclick = () => {
@@ -1084,19 +1191,7 @@ function sumRenderWrite(it) {
     box.append(myEl('div', 'font-size:12px;color:#6B7280;margin-top:4px;', `이 문장의 신호: ${it.dev}`));
     sumWriteKoVoc(box, it);
     fb.append(box);
-    fb.append(myEl('p', 'font-size:13px;font-weight:600;color:#111827;margin:12px 0 6px;', '내 답은 어땠나요?'));
-    const g = myEl('div', 'display:flex;gap:6px;flex-wrap:wrap;');
-    [['맞게 썼어요', 2, '#E7F6EC', '#1E7B3A'], ['반만 맞았어요', 1, '#FEF7E6', '#92400E'], ['다시 볼래요', 0, '#FDECEC', '#B42318']].forEach(([label, v, bg, fg]) => {
-      const b = myEl('button', `flex:1;min-width:92px;background:${bg};color:${fg};border:1px solid ${fg}33;border-radius:10px;padding:10px 8px;font-size:13px;font-weight:600;cursor:pointer;`, label);
-      b.onclick = () => {
-        const prev = sumState.w[it.id];
-        sumState.w[it.id] = { c: v === 2, g: v, n: ((prev && prev.n) || 0) + 1, t: Date.now() }; mnTally('w', v === 2); sumSave();
-        if (v === 2) R.score++; else { if (v === 1) R.half++; R.miss[it.k] = (R.miss[it.k] || 0) + 1; }
-        R.i++; sumRenderItem();
-      };
-      g.append(b);
-    });
-    fb.append(g);
+    mnTwoCheck(fb, it, ta.value.trim()); // 두 칸 확인표(752번) — 옛 세 단추 매김을 대신함
   };
   sumNavCard(app);
 }
@@ -1106,6 +1201,7 @@ function sumRenderEnd() {
   if (R.trial) { mnTrialEnd(R); return; }
   const { app, card } = sumShell(R.kind === 'c' ? `여백 노트 ${SUM_SET_NAME[sumSet]} · 고르기 결과` : `여백 노트 ${SUM_SET_NAME[sumSet]} · 직접 쓰기 결과`, '', () => sumStartRound(R.kind));
   card.append(myEl('p', 'font-size:18px;font-weight:700;color:#16324F;margin:4px 0 6px;', `${R.list.length}문항 중 ${R.score}문항 맞음${R.half ? ` · 반만 맞음 ${R.half}` : ''}`));
+  if (R.kind === 'w') mnTwoEnd(card, R); // 두 칸 확인 — 이번 판(752번)
   const steps = Object.keys(R.miss).sort();
   if (steps.length) {
     card.append(myEl('p', 'font-size:13px;color:#374151;margin:8px 0 4px;', '놓친 문장은 핵심이 이런 깊이에 숨어 있었어요.'));
@@ -1214,7 +1310,7 @@ function renderSumWrong() {
     head(`연습 2 · 직접 쓰기 (${Wr.length}문항)`);
     Wr.forEach(it => {
       const e = sumState.w[it.id];
-      const w = itemCard(it, e.g === 1 ? '스스로 매김: 반만 맞았어요' : '스스로 매김: 다시 볼래요');
+      const w = itemCard(it, (e.g === 1 ? '스스로 매김: 반만 맞았어요' : '스스로 매김: 다시 볼래요') + mnTwoMiss(e));
       toggle(w, () => {
         const box = myEl('div', 'margin-top:8px;border-radius:10px;padding:12px 13px;line-height:1.7;font-size:13.5px;color:#1F2937;background:#F8FAFC;border:1px solid #CBD5E1;');
         const row = (label, text, color) => { const d = myEl('div', 'margin-bottom:6px;'); d.append(myEl('span', `font-weight:700;color:${color};`, label + ' '), myEl('span', null, text)); box.append(d); };
@@ -1607,7 +1703,7 @@ function mnAgo(ts) {
 function mnMin(sec) { const m = Math.round((sec || 0) / 60); return m < 60 ? m + '분' : Math.floor(m / 60) + '시간 ' + (m % 60) + '분'; }
 // 한 학생 기록 요약
 function mnSummary(st) {
-  const S = { has: !!(st && st.ts), ts: st ? st.ts || 0 : 0, set: st ? st.set : '', tries: 0, right: 0, uniq: 0, first: 0, writes: 0, wg: [0, 0, 0], paras: 0, paraOk: 0, roleOk: 0, roleAll: 0,
+  const S = { has: !!(st && st.ts), ts: st ? st.ts || 0 : 0, set: st ? st.set : '', tries: 0, right: 0, uniq: 0, first: 0, writes: 0, wg: [0, 0, 0], wh: [0, 0, 0], paras: 0, paraOk: 0, roleOk: 0, roleAll: 0,
     depth: {}, week: { n: 0, sec: 0, days: 0 }, all: { n: 0, sec: 0 }, d: (st && st.d) || {} };
   SUM_SET_KEYS.forEach(set => { S.depth[set] = {}; for (let k = 1; k <= 5; k++) S.depth[set][k] = { n: 0, ok: 0, items: 0 }; });
   if (!st) return S;
@@ -1616,7 +1712,7 @@ function mnSummary(st) {
     S.tries += n; S.right += ok; S.uniq++; S.first += (e.f != null ? e.f : (e.c ? 1 : 0));
     if (meta && meta.k && S.depth[meta.set]) { const D = S.depth[meta.set][meta.k]; D.n += n; D.ok += ok; D.items++; }
   });
-  Object.values(st.w || {}).forEach(e => { S.writes++; S.wg[e.g === 2 ? 0 : e.g === 1 ? 1 : 2]++; });
+  Object.values(st.w || {}).forEach(e => { S.writes++; S.wg[e.g === 2 ? 0 : e.g === 1 ? 1 : 2]++; if (Array.isArray(e.h)) { S.wh[0] += e.h[0] ? 1 : 0; S.wh[1] += e.h[1] ? 1 : 0; S.wh[2]++; } });
   Object.entries(st.p || {}).forEach(([id, e]) => { S.paras++; if (e.c) S.paraOk++; const P = MN_ITEM[id] && MN_ITEM[id].it; S.roleOk += e.roles || 0; S.roleAll += e.of || (P && P.sents ? P.sents.length : 0); });
   const today = new Date(); const wk = {}; for (let i = 0; i < 7; i++) wk[mnDay(today.getTime() - i * 86400000)] = 1;
   Object.entries(S.d).forEach(([day, r]) => { const n = (r[0] || 0) + (r[2] || 0) + (r[3] || 0); S.all.n += n; S.all.sec += r[4] || 0; if (wk[day]) { S.week.n += n; S.week.sec += r[4] || 0; if (n) S.week.days++; } });
@@ -1945,6 +2041,7 @@ function mnRenderStudent(p) {
   const ws = myEl('div', 'border:1px solid #E5E7EB;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:#374151;line-height:1.7;');
   ws.append(myEl('div', 'font-size:13px;font-weight:700;color:#111827;margin-bottom:2px;', '연습 2 직접 쓰기 · 연습 3 단락'));
   ws.append(myEl('div', null, S.writes ? `쓰기 ${S.writes}문항 — 학생 스스로 매김: 맞게 썼어요 ${S.wg[0]} · 반만 맞았어요 ${S.wg[1]} · 다시 볼래요 ${S.wg[2]}` : '쓰기는 아직 안 했어요.'));
+  if (S.wh[2]) ws.append(myEl('div', 'font-size:12px;color:#6B7280;', `· 두 칸 확인을 한 ${S.wh[2]}문항(문항마다 마지막 판): ① 화제 있음 ${S.wh[0]} · ② 하는 말 있음 ${S.wh[1]}${S.wh[1] < S.wh[0] ? ' — 하는 말을 더 자주 빠뜨림' : S.wh[0] < S.wh[1] ? ' — 화제를 더 자주 놓침' : ''}`));
   if (S.paras) {
     ws.append(myEl('div', null, `단락 ${S.paras}개 — 끝 문제(주제 · 빈칸) ${S.paraOk}/${S.paras} 맞힘 · 문장 역할 ${S.roleOk}/${S.roleAll} 맞힘`));
     Object.entries(st.p || {}).forEach(([id, e]) => { const m = MN_ITEM[id]; if (!m) { mnGenreTeachLine(ws, id, e); return; } ws.append(myEl('div', 'font-size:12px;color:#6B7280;', `· ${SUM_SET_NAME[m.set]} 「${m.it.title}」: ${m.it.blank != null ? '빈칸' : '주제'} ${e.c ? '맞힘' : '틀림'} · 역할 ${e.roles || 0}/${e.of || m.it.sents.length} · ${e.n || 1}번 풂`)); });
