@@ -2596,7 +2596,7 @@
           <div class="text-xs font-bold text-slate-300 mt-1">팀 고르기 <span class="font-normal text-slate-500">(${f.meta.teams}팀 · ${Math.round((f.meta.dur || 0) / 60)}분${f.meta.status === 'play' ? ' · 이미 시작했어요' : ''})</span></div>
           <div class="grid grid-cols-3 gap-2">${teams.map(n => `<button onclick="teamKeepName();TEAM.form.team=${n};TEAM.form.err='';renderTeamModal()"
             class="rounded-xl py-2.5 font-title-kr text-lg border-2 transition" style="${f.team === n ? `background:${col(n)};color:#0b1120;border-color:${col(n)}` : `border-color:${col(n)}88;color:${col(n)}`}">${n}팀</button>`).join('')}</div>
-          <label class="text-xs font-bold text-slate-300 mt-1">이름 또는 번호 <span class="font-normal text-slate-500">(12자까지 · 교실 화면에 나와요)</span></label>
+          <label class="text-xs font-bold text-slate-300 mt-1">이름 또는 번호 <span class="font-normal text-slate-500">(12자까지 · 교실 화면에 나와요 · 다시 들어올 때도 같은 이름)</span></label>
           <input id="teamName" maxlength="12" autocomplete="off" value="${TeamSync.esc(f.name)}" placeholder="예: 7번"
             class="bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-slate-100 outline-none focus:border-cyan-400" onkeydown="if(event.key==='Enter')teamJoin()">
           <button onclick="teamJoin()" class="btn-arcade btn-amber w-full py-3 rounded-xl font-title-kr text-xl mt-1">👥 들어가기</button>` : ''}
@@ -2628,13 +2628,21 @@
       if (teamBusy()) { f.err = '지금 판을 끝낸 뒤에 들어오세요.'; renderTeamModal(); return; }
       let pid = '';
       try { pid = (JSON.parse(sessionStorage.getItem(TEAM_SESSION) || 'null') || {}).pid || ''; } catch (e) {}
-      if (!pid) pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       try {
         const be = TeamSync.backend(); await be.ready;
-        await be.set(`rooms/${f.code}/players/${pid}`, { team: f.team, name: f.name, step: 'LAUNCH', last: 0, n: 0, diff: state.difficulty, seen: TeamSync.TS });
+        // 같은 팀에 같은 이름이 있으면 그 자리를 이어받는다(QR을 다시 찍었거나 창을 다시 연 학생이 두 번 세어지지 않게)
+        let same = null;
+        if (!pid && TeamSync.samePlayer) { try { same = TeamSync.samePlayer(await be.get(`rooms/${f.code}/players`), f.team, f.name); } catch (e) {} }
+        if (same) { pid = same[0]; f.name = same[1].name || f.name; }
+        if (!pid) pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const entry = { team: f.team, name: f.name, step: 'LAUNCH', diff: state.difficulty, seen: TeamSync.TS };
+        if (same) await be.update(`rooms/${f.code}/players/${pid}`, entry);
+        else await be.set(`rooms/${f.code}/players/${pid}`, Object.assign({ last: 0, n: 0 }, entry));
         teamEnter({ code: f.code, pid, team: f.team, name: f.name, joined: be.now() }, null);
+        if (same) TEAM.n = Math.max(TEAM.n || 0, (same[1] && same[1].n) || 0);
         openTeamModal(false);
-        showToast(f.meta.status === 'play' ? `👥 ${f.team}팀으로 들어왔어요! 바로 쏘세요.` : `👥 ${f.team}팀으로 들어왔어요! 선생님이 시작하면 함께 시작해요.`, 'success');
+        const go = f.meta.status === 'play' ? '바로 쏘세요.' : '선생님이 시작하면 함께 시작해요.';
+        showToast(same ? `👥 ${f.team}팀 원래 자리로 다시 들어왔어요! ${go}` : `👥 ${f.team}팀으로 들어왔어요! ${go}`, 'success');
       } catch (e) { f.err = '들어가지 못했어요. 인터넷 연결을 확인하고 다시 눌러 보세요.'; renderTeamModal(); }
     }
 

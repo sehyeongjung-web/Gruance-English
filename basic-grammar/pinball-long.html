@@ -237,6 +237,16 @@
     .ts-panel { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(51, 65, 85, .9); max-height: 46vh; overflow-y: auto; }
     .ts-tk { background: rgba(15, 23, 42, .9); border: 1px solid rgba(71, 85, 105, .8); border-radius: 12px; padding: 8px 10px; font-size: 13px; color: #e2e8f0; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    /* 한 판을 한 단계씩 따라하기 (v7.5) */
+    .now-do { margin-top: 6px; padding: 9px 12px; border-radius: 12px; background: rgba(8, 47, 73, .78); border-left: 4px solid #22d3ee;
+      font-size: 16px; line-height: 1.55; font-weight: 700; color: #e2e8f0; }
+    .nudge { position: relative; outline: 3px solid rgba(250, 204, 21, .9); outline-offset: 3px; animation: nudgeGlow 1.4s ease-in-out infinite; }
+    .nudge::after { content: attr(data-nudge); position: absolute; right: 10px; top: 0; transform: translateY(-78%);
+      background: #facc15; color: #0b1120; font-weight: 800; font-size: 13px; line-height: 1; letter-spacing: 0; padding: 6px 11px; border-radius: 999px;
+      white-space: nowrap; z-index: 6; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); animation: nudgeBob 1s ease-in-out infinite; }
+    @keyframes nudgeGlow { 0%, 100% { outline-color: rgba(250, 204, 21, .9); } 50% { outline-color: rgba(250, 204, 21, .25); } }
+    @keyframes nudgeBob { 0%, 100% { transform: translateY(-78%); } 50% { transform: translateY(-108%); } }
+    .follow-hide { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col p-2 sm:p-4">
@@ -248,7 +258,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="font-title-kr text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-cyan-300 via-white to-orange-300 bg-clip-text text-transparent">영문법 뼈대 핀볼 · 복잡한 문장 편</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">v7.4 · 팀 대항 · 튕김 장치</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">v7.5 · 한 단계씩 따라하기</span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block">핀볼로 코인과 힌트 표를 모으고, 긴 문장에서 시계를 찾아 뼈대만 남겨 보세요. 짓기에서는 뼈대에 재료를 붙여 긴 문장을 만들어요.</p>
         </div>
@@ -303,7 +313,7 @@
         </button>
       </div>
       <div id="bag" class="arcade-panel rounded-2xl p-3"></div>
-      <div class="arcade-panel rounded-2xl p-3">
+      <div id="lockPanel" class="arcade-panel rounded-2xl p-3">
         <div class="text-xs font-bold text-slate-400 mb-2">🎯 유형 고정 <span class="font-normal text-slate-500">(수업에서 한 유형만 연습할 때)</span></div>
         <div id="lockChips" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -2033,7 +2043,7 @@
     }
 
     function sentenceHTML(mode) {
-      return `<div class="bg-slate-950/70 border border-slate-700 rounded-2xl p-2.5 sm:p-3 leading-loose">${R.s.w.map((w, i) => tokHTML(w, i, mode)).join('')}</div>`;
+      return `<div class="sent-box bg-slate-950/70 border border-slate-700 rounded-2xl p-2.5 sm:p-3 leading-loose">${R.s.w.map((w, i) => tokHTML(w, i, mode)).join('')}</div>`;
     }
 
     function fbHTML() {
@@ -2052,7 +2062,7 @@
         </div>
         <div>
           <h3 class="font-title-kr text-2xl sm:text-[28px] text-white leading-tight">${stepNo}. ${title}</h3>
-          <p class="text-sm text-slate-300 mt-1 leading-relaxed">${desc}</p>
+          <p class="now-do">👉 ${desc}</p>
           ${R.showKr ? `<p class="text-xs text-cyan-200 mt-1 font-bold">🇰🇷 ${R.s.kr}</p>` : ''}
         </div>`;
     }
@@ -2108,7 +2118,60 @@
       return `<div class="stage"><div class="chairs">${chairs}</div>${folds ? `<div class="folded-row">${folds}</div>` : ''}</div>`;
     }
 
-    function renderMission() {
+    /* ── 한 판을 한 단계씩 따라하기 (v7.5): 할 일로 화면을 옮기고, 지금 누를 곳을 짚는다 ── */
+    const FOLLOW = { phase: null };
+    const FOLLOW_ROUND = ['CLOCK', 'CONN', 'FOLD', 'PATTERN', 'TWIST'];
+    function followMark() {
+      const m = document.getElementById('mission');
+      const q = sel => m.querySelector(sel);
+      let t = null, label = '';
+      if (R && FOLLOW_ROUND.concat('DONE').includes(G.phase)) {
+        if (G.phase === 'CLOCK') {
+          if (R.clocks.size) { t = q('button[onclick="clocksDone()"]'); label = '▼ 다 찾았으면 누르세요'; }
+          else { t = q('.sent-box'); label = '▼ 진짜 동사(시계)를 눌러요'; }
+        } else if (G.phase === 'CONN') {
+          t = q('button[onclick="connSkip()"]'); label = '▼ 눌러서 다음으로';
+          if (!t) { t = q('.sent-box'); label = '▼ 고리를 눌러요'; }
+        } else if (G.phase === 'FOLD') {
+          if (R.folded.size) { t = q('button[onclick="foldDone()"]'); label = '▼ 다 접었으면 누르세요'; }
+          else { t = q('.sent-box'); label = '▼ 빼도 되는 말을 눌러요'; }
+        } else if (G.phase === 'PATTERN') {
+          if (R.patDone) { t = q('button[onclick="toTwist()"]') || q('button[onclick="finishRound()"]'); label = '▼ 눌러서 다음으로'; }
+          else { const b = q('button[onclick^="answerPattern"]'); t = b && b.parentElement; label = '▼ 몇 형식인지 골라요'; }
+        } else if (G.phase === 'TWIST') {
+          if (R.twistPick !== null) { t = q('button[onclick="finishRound()"]'); label = '▼ 결과 보기'; }
+          else { const b = q('button[onclick^="answerTwist"]'); t = b && b.parentElement; label = '▼ 답을 골라요'; }
+        } else if (G.phase === 'DONE') { t = q('button[onclick="nextRound()"]'); label = '▼ 다음 판으로'; }
+      }
+      if (t) { t.classList.add('nudge'); t.setAttribute('data-nudge', label); }
+    }
+    function followStep() {
+      const inRound = FOLLOW_ROUND.includes(G.phase);
+      const bag = document.getElementById('bag'), lp = document.getElementById('lockPanel');
+      if (bag) bag.classList.toggle('follow-hide', inRound);
+      if (lp) lp.classList.toggle('follow-hide', inRound);
+      followMark();
+      if (FOLLOW.phase === G.phase) {                  // 같은 단계 안: 다음에 누를 곳이 화면 아래로 숨었으면 보이게
+        const t = document.querySelector('#mission .nudge');
+        if (t) requestAnimationFrame(() => { const r = t.getBoundingClientRect(); if (r.bottom > innerHeight - 6) { try { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { t.scrollIntoView(); } } });
+        return;
+      }
+      const prev = FOLLOW.phase; FOLLOW.phase = G.phase;
+      if (prev === null) return;                       // 처음 열 때는 화면을 옮기지 않음
+      requestAnimationFrame(() => {
+        const go = (el, block) => { try { el.scrollIntoView({ behavior: 'smooth', block }); } catch (e) { el.scrollIntoView(); } };
+        if (FOLLOW_ROUND.includes(G.phase) || G.phase === 'DONE') {
+          const st = document.getElementById('steps').parentElement, r = st.getBoundingClientRect();
+          if (r.top < 0 || r.top > innerHeight * 0.45) go(st, 'start');      // 할 일 칸이 화면 위쪽에 없으면 그리로
+        } else if (G.phase === 'LAUNCH' && (prev === 'DONE' || FOLLOW_ROUND.includes(prev))) {
+          const lb = document.getElementById('launchBtn'), r = lb.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > innerHeight) go(lb, 'end');             // 다음 판: 발사 단추와 핀볼판이 보이게
+        }
+      });
+    }
+
+    function renderMission() { renderMissionCore(); followStep(); }
+    function renderMissionCore() {
       const el = document.getElementById('mission');
       const easy = G.difficulty === 'easy';
       if (G.mode === 'build' && R && R.build && ['LAUNCH', 'BUILD', 'BUILT'].includes(G.phase)) { renderBuildMission(el); return; }
@@ -2132,6 +2195,7 @@
               <div class="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800"><b class="text-slate-200">보조 의자</b> = 빼도 문장이 서는 말. 접으면 뼈대만 남아요.</div>
             </div>
             <div class="helpbar">🪙 범퍼 <b class="text-blue-300">⏰ 시계</b> · <b class="text-yellow-300">🔗 고리</b> · <b class="text-emerald-300">👕 옷</b>을 맞히면 힌트 표를 받아요. 핀과 칸에서 모은 코인으로 가게에서 방패와 고르기권을 살 수 있어요.</div>
+            <div class="now-do">👉 공이 떨어지면 화면이 할 일로 내려가요. <b class="text-amber-300">노란 표시</b>를 따라 하나씩 누르세요.</div>
           </div>`;
         return;
       }
@@ -2352,7 +2416,7 @@
           <div class="text-xs font-bold text-slate-300 mt-1">팀 고르기 <span class="font-normal text-slate-500">(${f.meta.teams}팀 · ${Math.round((f.meta.dur || 0) / 60)}분${f.meta.status === 'play' ? ' · 이미 시작했어요' : ''})</span></div>
           <div class="grid grid-cols-3 gap-2">${teams.map(n => `<button onclick="teamKeepName();TEAM.form.team=${n};TEAM.form.err='';renderTeamModal()"
             class="rounded-xl py-2.5 font-title-kr text-lg border-2 transition" style="${f.team === n ? `background:${col(n)};color:#0b1120;border-color:${col(n)}` : `border-color:${col(n)}88;color:${col(n)}`}">${n}팀</button>`).join('')}</div>
-          <label class="text-xs font-bold text-slate-300 mt-1">이름 또는 번호 <span class="font-normal text-slate-500">(12자까지 · 교실 화면에 나와요)</span></label>
+          <label class="text-xs font-bold text-slate-300 mt-1">이름 또는 번호 <span class="font-normal text-slate-500">(12자까지 · 교실 화면에 나와요 · 다시 들어올 때도 같은 이름)</span></label>
           <input id="teamName" maxlength="12" autocomplete="off" value="${TeamSync.esc(f.name)}" placeholder="예: 7번"
             class="bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-slate-100 outline-none focus:border-cyan-400" onkeydown="if(event.key==='Enter')teamJoin()">
           <button onclick="teamJoin()" class="btn-arcade btn-amber w-full py-3 rounded-xl font-title-kr text-xl mt-1">👥 들어가기</button>` : ''}
@@ -2384,13 +2448,21 @@
       if (teamBusy()) { f.err = '지금 판을 끝낸 뒤에 들어오세요.'; renderTeamModal(); return; }
       let pid = '';
       try { pid = (JSON.parse(sessionStorage.getItem(TEAM_SESSION) || 'null') || {}).pid || ''; } catch (e) {}
-      if (!pid) pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       try {
         const be = TeamSync.backend(); await be.ready;
-        await be.set(`rooms/${f.code}/players/${pid}`, { team: f.team, name: f.name, step: 'LAUNCH', last: 0, n: 0, diff: G.difficulty, mode: G.mode, seen: TeamSync.TS });
+        // 같은 팀에 같은 이름이 있으면 그 자리를 이어받는다(QR을 다시 찍었거나 창을 다시 연 학생이 두 번 세어지지 않게)
+        let same = null;
+        if (!pid && TeamSync.samePlayer) { try { same = TeamSync.samePlayer(await be.get(`rooms/${f.code}/players`), f.team, f.name); } catch (e) {} }
+        if (same) { pid = same[0]; f.name = same[1].name || f.name; }
+        if (!pid) pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const entry = { team: f.team, name: f.name, step: 'LAUNCH', diff: G.difficulty, mode: G.mode, seen: TeamSync.TS };
+        if (same) await be.update(`rooms/${f.code}/players/${pid}`, entry);
+        else await be.set(`rooms/${f.code}/players/${pid}`, Object.assign({ last: 0, n: 0 }, entry));
         teamEnter({ code: f.code, pid, team: f.team, name: f.name, joined: be.now() }, null);
+        if (same) TEAM.n = Math.max(TEAM.n || 0, (same[1] && same[1].n) || 0);
         openTeamModal(false);
-        showToast(f.meta.status === 'play' ? `👥 ${f.team}팀으로 들어왔어요! 바로 쏘세요.` : `👥 ${f.team}팀으로 들어왔어요! 선생님이 시작하면 함께 시작해요.`, 'success');
+        const go = f.meta.status === 'play' ? '바로 쏘세요.' : '선생님이 시작하면 함께 시작해요.';
+        showToast(same ? `👥 ${f.team}팀 원래 자리로 다시 들어왔어요! ${go}` : `👥 ${f.team}팀으로 들어왔어요! ${go}`, 'success');
       } catch (e) { f.err = '들어가지 못했어요. 인터넷 연결을 확인하고 다시 눌러 보세요.'; renderTeamModal(); }
     }
 

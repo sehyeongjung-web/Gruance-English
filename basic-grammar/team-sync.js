@@ -189,12 +189,29 @@
         mistakes: 0, flags: [], tickets: [], effects: [], cool: 0, avg: 0, bonus: 0, score: 0, rank: 0 });
     }
     const byNo = n => teams[(n | 0) - 1];
-    Object.entries(room.players || {}).forEach(([pid, p]) => { const t = p && byNo(p.team); if (t) t.members.push(Object.assign({ pid }, p)); });
-    teams.forEach(t => t.members.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko', { numeric: true })));
-
     const results = Object.values(room.results || {})
       .filter(r => r && typeof r.t === 'number' && start && r.t >= start - 5000 && r.t <= endT + 3000)
       .sort((a, b) => a.t - b.t);
+    const played = {};
+    results.forEach(r => { played[r.pid] = 1; });
+
+    // 같은 팀 · 같은 이름은 한 학생(QR을 다시 찍었거나 창을 다시 연 학생) — 한 자리로 합친다.
+    // 한 판도 안 하고 나간 학생은 팀원으로 세지 않는다(팀 점수는 팀원 평균이라 빈 자리가 점수를 깎지 않게).
+    const groups = {}, repOf = {};
+    Object.entries(room.players || {}).forEach(([pid, p]) => {
+      const t = p && byNo(p.team); if (!t) return;
+      const k = t.no + '|' + nameKey(p.name);
+      (groups[k] || (groups[k] = { t, list: [] })).list.push(Object.assign({ pid }, p));
+    });
+    Object.values(groups).forEach(({ t, list }) => {
+      if (list.every(m => m.step === 'OUT' && !played[m.pid])) return;
+      const live = list.filter(m => m.step !== 'OUT');
+      const rep = (live.length ? live : list).slice().sort((a, b) => (b.seen || 0) - (a.seen || 0))[0];
+      list.forEach(m => { repOf[m.pid] = rep.pid; });
+      t.members.push(Object.assign({}, rep, { pids: list.map(m => m.pid) }));
+    });
+    teams.forEach(t => t.members.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko', { numeric: true })));
+
     const classMiss = {}, perPid = {};
     results.forEach(r => {
       const t = byNo(r.team); if (!t) return;
@@ -202,7 +219,8 @@
       const types = String(r.types || '').split(',').filter(Boolean);
       if (r.stars === 3) types.forEach(k => { if (!t.flags.includes(k)) t.flags.push(k); });
       if (r.miss) types.forEach(k => { classMiss[k] = (classMiss[k] || 0) + r.miss; });
-      const pp = perPid[r.pid] || (perPid[r.pid] = { rounds: 0, perfect: 0, miss: 0, pts: 0 });
+      const who = repOf[r.pid] || r.pid;
+      const pp = perPid[who] || (perPid[who] = { rounds: 0, perfect: 0, miss: 0, pts: 0 });
       pp.rounds++; if (r.stars === 3) pp.perfect++; pp.miss += r.miss || 0; pp.pts += r.pts || 0;
     });
 
@@ -249,9 +267,20 @@
     return me && me.cool ? Math.max(0, me.cool + RULES.SAB_COOL - view.now) : 0;
   }
 
+  // 이름 견주기: 띄어쓰기 · 대소문자 차이는 같은 이름으로 본다
+  function nameKey(s) { return String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  // 같은 팀에 같은 이름으로 이미 들어온 자리(가장 최근 것): [pid, 자리] 또는 null
+  function samePlayer(players, team, name) {
+    const k = nameKey(name); let best = null;
+    Object.entries(players || {}).forEach(([pid, p]) => {
+      if (p && (p.team | 0) === (team | 0) && nameKey(p.name) === k && (!best || (p.seen || 0) > (best[1].seen || 0))) best = [pid, p];
+    });
+    return best;
+  }
+
   function fmt(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 
   W.TeamSync = { configured: !!(CONFIG && CONFIG.databaseURL), isDemo, backend, TS, RULES, typeName, gameOf, typesFor, tdef, compute, points,
-    randomTicket, sabTargets, sabCoolLeft, goldWindow, fmt, esc };
+    randomTicket, sabTargets, sabCoolLeft, goldWindow, fmt, esc, nameKey, samePlayer };
 })(window);
