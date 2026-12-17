@@ -109,9 +109,24 @@ footer div{max-width:960px;margin:0 auto}
     </section>
     <section class="area" data-area="ls-book">
       <h3>듣기·말하기 책</h3>
-      <p class="when">수업 시간</p>
-      <p>2·4교시 수업에서 여는 책 화면이에요.</p>
-      <div class="go"><span class="soon">준비 중</span></div>
+      <p class="when">2·4교시 수업 시간</p>
+      <p>수업에서 여는 책 화면이에요. ▶를 누르면 소리가 나오고 ●를 누르면 녹음해요. 실전 세트는 듣기 연습으로 이어서 풀어요.</p>
+      <div class="go">
+        <label for="bu" class="when" style="width:100%">단원</label>
+        <select id="bu"></select>
+        <a class="btn" id="bgo" href="ls-book.html">열기</a>
+      </div>
+      <script>
+      {
+        const LT=['응답 고르기 ①','대화 ①','안내 방송 ①','강의 ①','응답 고르기 ②','대화 ②','안내 방송 ②','강의 ②','응답 고르기 ③','모듈 연습 ①','강의 ③','대화 ③','안내 방송 ③ + 응답 고르기 ④','모듈 연습 ②','약점 유형 다시 풀기','실전 ①','실전 ②','모의고사'];
+        const ST=['소리 규칙','질문의 억양','인터뷰 기초 ①','인터뷰 기초 ②','1단계 정리','따라 말하기 ①','따라 말하기 ②','따라 말하기 ③','인터뷰 ①','인터뷰 ②','인터뷰 ③','인터뷰 ④','인터뷰 ⑤','따라 말하기 ④','약점 다시 말하기','실전 ①','실전 ②','모의고사'];
+        const sel=document.getElementById('bu'),go=document.getElementById('bgo');
+        let last=1;try{last=+localStorage.getItem('toefl_week')||1;}catch(e){}
+        sel.innerHTML=LT.map((t,i)=>`<option value="${i+1}"${i+1===last?' selected':''}>${i+1}단원 ${t===ST[i]?t:t+' · '+ST[i]}</option>`).join('');
+        const upd=()=>{go.href='ls-book.html#u'+sel.value;try{localStorage.setItem('toefl_week',sel.value);}catch(e){}};
+        sel.addEventListener('change',upd);upd();
+      }
+      </script>
     </section>
   </div>
 
