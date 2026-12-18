@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>그루앙스 토플 연습</title>
+<script>
+/* 책 열쇠: 책 머리말 QR(…/toefl/#k=열쇠)로 들어오면 이 기기에 열쇠를 받아 두고 주소에서는 지움 → 네 영역 앱이 묻지 않고 열림 (2026-12-18 선생님 결정) */
+(function(){try{var m=/(^#|&)k=([A-Za-z0-9-]+)/.exec(location.hash||'');if(!m)return;
+var c=m[2].toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===12)localStorage.setItem('gruance_toefl_bookkey',c);
+var rest=location.hash.replace(/(^#|&)k=[A-Za-z0-9-]+/,'$1').replace(/^#&/,'#').replace(/&$/,'');if(rest==='#')rest='';
+history.replaceState(null,'',location.pathname+location.search+rest);}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
