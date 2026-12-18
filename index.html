@@ -3371,11 +3371,14 @@ const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxDOZb
 // 맞는지 확인하는 일도 구글 쪽에서 한다. 아래 변수는 이번 접속에서 맞은 값을 들고 있고,
 // 이 기기의 브라우저에 12시간 기억해 여백 노트 · 시범 시험 선생님 화면에서도 다시 묻지 않는다(아래 토막, 인계문서 669번).
 let _teacherPw = '';
-// ===== 선생님 비밀번호 한 번만 넣기 (2026-11-24, 인계문서 669번) =====
+// ===== 선생님 비밀번호 한 번만 넣기 (2026-11-24, 인계문서 669번 · 2026-12-18 고침 756번) =====
 // 수능영어코치(index.html) · 여백 노트(margin-note.html) · 시범 시험(pilot-test.html)은 같은 주소(sehyeongjung-web.github.io)라
 // 이 기기의 브라우저 저장소를 함께 쓴다. 한 곳에서 비밀번호가 맞으면 12시간 동안 다른 곳에서도 다시 묻지 않는다.
 // 「선생님 모드 나가기」를 누르면 세 곳 모두에서 지워진다. 맞는지는 지금처럼 구글 쪽(teacher_login)이 확인한다.
 // 저장된 값이 틀리면(다른 기기에서 비밀번호를 바꾼 경우) 지우고 다시 묻는다. 세 파일의 이 토막은 똑같이 둔다.
+// 756번: 브라우저 기본 물음 창(prompt) 대신 화면 안 창 — ① 확인하는 동안 「확인하는 중…」을 보이고 단추를 막음(단추를 또 눌러 창이 두 번 뜨던 길)
+//   ② 이미 확인 중이면 새로 묻지 않고 그 결과를 함께 기다림 ③ 앞뒤 빈칸은 떼고 확인(빈칸 없이 틀리면 넣은 그대로 한 번 더) · 빈 칸은 구글 쪽에 보내지 않음
+//   ④ 틀림 · 연결 안 됨을 창 안에 따로 보이고 그 자리에서 다시 넣게 함 ⑤ 글자는 가리고 · 첫 글자 대문자 · 자동 고침을 끔.
 const GRU_TPW_KEY = 'gruance-teacher-login', GRU_TPW_HOURS = 12;
 const GRU_TPW_ASK = '선생님 모드 비밀번호를 입력하세요.\n(한 번 맞으면 이 기기에서 12시간 동안 수능영어코치 · 여백 노트 · 시범 시험 어디서나 다시 묻지 않습니다.)';
 function gruTpwLoad() {
@@ -3388,20 +3391,72 @@ function gruTpwLoad() {
 }
 function gruTpwSave(pw) { try { localStorage.setItem(GRU_TPW_KEY, JSON.stringify({ pw: pw, until: Date.now() + GRU_TPW_HOURS * 3600000 })); } catch (e) { /* 무시 */ } }
 function gruTpwClear() { try { localStorage.removeItem(GRU_TPW_KEY); } catch (e) { /* 무시 */ } }
-// check(pw) → { ok, msg, net }. 저장된 값이 맞으면 묻지 않고 그 값을, 아니면 한 번 물어 맞은 값을 돌려준다(취소 · 틀림이면 null).
-async function gruTpwLogin(check) {
-  const saved = gruTpwLoad();
-  if (saved) {
-    const r = await check(saved);
-    if (r.ok) return saved;
-    if (!r.net) gruTpwClear(); // 비밀번호가 바뀌었음 → 지우고 묻기(연결 문제면 지우지 않음)
-  }
-  const pw = prompt(GRU_TPW_ASK);
-  if (pw === null) return null;
-  const r = await check(pw);
-  if (!r.ok) { alert(r.msg); return null; }
-  gruTpwSave(pw);
-  return pw;
+// 화면 안 비밀번호 창: 맞으면 그 값을, 취소하면 null을 돌려준다. 틀림 · 연결 안 됨은 창 안에 보이고 다시 넣게 한다.
+function gruTpwAsk(check) {
+  return new Promise(resolve => {
+    const mk = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
+    const lines = GRU_TPW_ASK.split('\n');
+    const wrap = mk('div', 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;');
+    wrap.id = 'gruTpwBox';
+    const box = mk('div', 'background:#fff;border-radius:14px;padding:18px 16px 14px;width:100%;max-width:360px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:inherit;');
+    const title = mk('p', 'font-size:15px;font-weight:700;color:#16324F;margin:0 0 6px;', '🔑 ' + lines[0]);
+    const sub = mk('p', 'font-size:12px;color:#6B7280;margin:0 0 12px;line-height:1.55;', (lines[1] || '').replace(/^\(|\)$/g, ''));
+    const inp = mk('input', 'display:block;width:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;margin:0 0 8px;background:#fff;color:#111827;');
+    inp.type = 'password'; inp.id = 'gruTpwInput'; inp.autocomplete = 'current-password';
+    inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false; inp.setAttribute('enterkeyhint', 'done');
+    const msg = mk('p', 'font-size:12.5px;line-height:1.5;margin:0 0 10px;min-height:18px;color:#6B7280;', '');
+    msg.id = 'gruTpwMsg';
+    const row = mk('div', 'display:flex;gap:8px;');
+    const btnCss = 'flex:1;width:auto;margin:0;padding:10px 0;font-size:14px;font-weight:700;border-radius:10px;cursor:pointer;';
+    const ok = mk('button', btnCss + 'border:none;background:#16324F;color:#fff;', '확인'); ok.type = 'button'; ok.id = 'gruTpwOk';
+    const no = mk('button', btnCss + 'border:1px solid #CBD5E1;background:#fff;color:#374151;', '취소'); no.type = 'button'; no.id = 'gruTpwNo';
+    row.append(ok, no); box.append(title, sub, inp, msg, row); wrap.append(box); document.body.append(wrap);
+    let busy = false, done = false;
+    const say = (t, color) => { msg.textContent = t; msg.style.color = color || '#6B7280'; };
+    const end = v => { if (done) return; done = true; wrap.remove(); resolve(v); };
+    const go = async () => {
+      if (busy || done) return;
+      const raw = inp.value, pw = raw.trim();
+      if (!pw) { say('비밀번호를 넣어 주세요.', '#B45309'); inp.focus(); return; }
+      busy = true; ok.disabled = true; ok.style.opacity = '.6'; inp.disabled = true; say('확인하는 중… 잠시만 기다려 주세요.', '#16324F');
+      let r, used = pw;
+      try {
+        r = await check(pw);
+        if (!r.ok && !r.net && raw !== pw) { r = await check(raw); used = raw; } // 빈칸까지 비밀번호인 드문 경우
+      } catch (e) { r = { ok: false, net: true, msg: '비밀번호를 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.' }; }
+      if (done) return; // 확인하는 사이 취소함
+      busy = false; ok.disabled = false; ok.style.opacity = ''; inp.disabled = false;
+      if (r.ok) { end(used); return; }
+      if (r.net) say((r.msg || '비밀번호를 확인하지 못했습니다.') + ' 다시 「확인」을 눌러 주세요.', '#B45309');
+      else { say(r.msg || '비밀번호가 틀렸습니다.', '#B91C1C'); inp.value = ''; }
+      inp.focus();
+    };
+    ok.onclick = go;
+    no.onclick = () => end(null);
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    setTimeout(() => { try { inp.focus(); } catch (e) { /* 무시 */ } }, 50);
+  });
+}
+// check(pw) → { ok, msg, net }. 저장된 값이 맞으면 묻지 않고 그 값을, 아니면 화면 안 창으로 물어 맞은 값을 돌려준다(취소면 null).
+// 이미 확인하는 중이면 새로 묻지 않고 같은 결과를 기다린다(창이 두 번 뜨지 않게).
+let _gruTpwBusy = null;
+function gruTpwLogin(check) {
+  if (_gruTpwBusy) return _gruTpwBusy;
+  _gruTpwBusy = (async () => {
+    const saved = gruTpwLoad();
+    if (saved) {
+      const r = await check(saved);
+      if (r.ok) return saved;
+      if (!r.net) gruTpwClear(); // 비밀번호가 바뀌었음 → 지우고 묻기(연결 문제면 지우지 않음)
+    }
+    const pw = await gruTpwAsk(check);
+    if (pw === null) return null;
+    gruTpwSave(pw);
+    return pw;
+  })();
+  const p = _gruTpwBusy;
+  p.then(() => { _gruTpwBusy = null; }, () => { _gruTpwBusy = null; });
+  return p;
 }
 function teacherLogout() {
   gruTpwClear(); _teacherPw = '';
